@@ -17,6 +17,24 @@
             4: 'Good, what I expected',
             5: 'Amazing, above expectations!'
         },
+        liveOverallProgress: {{ (int) $overallProgress }},
+        liveCompletedCount: {{ (int) collect($progressMap)->where('is_completed', true)->count() }},
+        liveTotalCount: {{ (int) $course->lessons->count() }},
+        handleLiveScormProgress(detail) {
+            if (!detail || this.liveTotalCount <= 0) return;
+            if (detail.completed) {
+                if (this.liveCompletedCount < this.liveTotalCount) {
+                    this.liveCompletedCount = Math.min(this.liveTotalCount, this.liveCompletedCount + 1);
+                }
+                this.liveOverallProgress = Math.round((this.liveCompletedCount / this.liveTotalCount) * 100);
+                return;
+            }
+            const partial = Math.max(0, Math.min(99, Number(detail.progressPercent || 0)));
+            const blended = Math.min(99, Math.round(((this.liveCompletedCount + (partial / 100)) / this.liveTotalCount) * 100));
+            if (blended > this.liveOverallProgress) {
+                this.liveOverallProgress = blended;
+            }
+        },
         loadNote(lessonId) {
             if (!lessonId) { this.lessonNote = ''; return; }
             try {
@@ -34,6 +52,7 @@
     }"
     x-init="loadNote({{ $activeLesson?->id ?? 'null' }})"
     @rating-saved.window="setTimeout(() => { ratingModalOpen = false; }, 900)"
+    @scorm-progress-updated.window="handleLiveScormProgress($event.detail)"
     @keydown.escape.window="ratingModalOpen = false"
     class="flex min-h-dvh lg:h-screen w-full flex-col bg-white text-slate-900 font-sans antialiased lg:overflow-hidden"
 >
@@ -70,13 +89,13 @@
                 <span class="hidden sm:inline" x-text="selectedRating > 0 ? 'Your rating (' + selectedRating + '/5)' : 'Leave a rating'"></span>
             </button>
 
-            {{-- Progress Indicator --}}
+            {{-- Progress Indicator (updates live in real time) --}}
             <div class="flex items-center gap-2 text-xs text-slate-200">
-                <div class="relative flex items-center justify-center w-7 h-7 rounded-full border-2 border-teal-500/40 bg-slate-900">
-                    <span class="text-[10px] font-bold text-teal-300">{{ $overallProgress }}%</span>
+                <div class="relative flex items-center justify-center w-8 h-8 rounded-full border-2 border-teal-500/50 bg-slate-900">
+                    <span class="text-[10px] font-bold text-teal-300" x-text="Math.max(liveOverallProgress, {{ (int) $overallProgress }}) + '%'">{{ $overallProgress }}%</span>
                 </div>
                 <span class="hidden sm:inline text-xs font-medium text-slate-300">
-                    Your progress <span class="text-slate-400">({{ $completedCount }}/{{ $totalLessonCount }})</span>
+                    Your progress <span class="text-slate-400">(<span x-text="Math.max(liveCompletedCount, {{ (int) $completedCount }})">{{ $completedCount }}</span>/{{ $totalLessonCount }})</span>
                 </span>
             </div>
 

@@ -289,9 +289,92 @@ class ScormPackageService
             if ($lesson) {
                 app(ProgressionService::class)->completeAndAdvance($attempt->user, $lesson);
             }
+        } elseif ($attempt->lesson_id && $attempt->user) {
+            $partialPct = $this->estimateProgressPercent($attempt, $cmiData);
+            if ($partialPct > 0) {
+                $lesson = Lesson::find($attempt->lesson_id);
+                if ($lesson && $lesson->course) {
+                    $totalLessons = max(1, $lesson->course->lessons()->count());
+                    $completedLessons = \App\Models\LessonProgress::where('user_id', $attempt->user_id)
+                        ->where('course_id', $lesson->course_id)
+                        ->where('is_completed', true)
+                        ->count();
+                    $blended = min(99, (int) round((($completedLessons + ($partialPct / 100)) / $totalLessons) * 100));
+                    $enrollment = $attempt->user->enrollments()->where('course_id', $lesson->course_id)->first();
+                    if ($enrollment && $blended > (int) ($enrollment->progress_percentage ?? 0)) {
+                        $enrollment->update(['progress_percentage' => $blended]);
+                    }
+                }
+            }
         }
 
         return $attempt;
+    }
+
+    /**
+     * Estimate 0-100 progress percentage for a SCORM attempt from its CMI elements.
+     *
+     * @param  array<string, mixed>  $cmiData
+     */
+    public function estimateProgressPercent(ScormAttempt $attempt, array $cmiData = []): int
+    {
+        if ($attempt->isCompletedOrPassed()) {
+            return 100;
+        }
+
+        // 1. SCORM 2004 cmi.progress_measure (0.0 - 1.0)
+        $pm = $cmiData['cmi.progress_measure'] ?? null;
+        if (is_numeric($pm)) {
+            $val = (float) $pm;
+            $pct = $val <= 1.0 ? (int) round($val * 100) : (int) round($val);
+            return max(0, min(99, $pct));
+        }
+
+        // 2. JSON suspend_data progress hints (step/total, slide/total, map)
+        $suspend = (string) ($cmiData['cmi.suspend_data'] ?? $attempt->suspend_data ?? '');
+        if ($suspend !== '' && str_starts_with(trim($suspend), '{')) {
+            $decoded = json_decode($suspend, true);
+            if (is_array($decoded)) {
+                if (isset($decoded['map']) && is_array($decoded['map']) && count($decoded['map']) > 0) {
+                    $done = 0;
+                    foreach ($decoded['map'] as $entry) {
+                        $st = strtolower((string) ($entry['status'] ?? ''));
+                        if (in_array($st, ['completed', 'passed'], true)) {
+                            $done++;
+                        }
+                    }
+                    $total = max(count($decoded['map']), (int) ($decoded['total'] ?? count($decoded['map'])));
+                    return max(0, min(99, (int) round(($done / max(1, $total)) * 100)));
+                }
+                $step = $decoded['step'] ?? $decoded['slide'] ?? $decoded['currentStep'] ?? $decoded['current'] ?? null;
+                $total = $decoded['total'] ?? $decoded['totalSteps'] ?? $decoded['totalSlides'] ?? $decoded['count'] ?? null;
+                if (is_numeric($step) && is_numeric($total) && (float) $total > 0) {
+                    return max(0, min(99, (int) round(((float) $step / (float) $total) * 100)));
+                }
+            }
+        }
+
+        // 3. Fraction in lesson_location (e.g. "2/8" or "step 2 of 8")
+        $loc = trim((string) ($cmiData['cmi.core.lesson_location'] ?? $cmiData['cmi.location'] ?? $attempt->lesson_location ?? ''));
+        if ($loc !== '' && preg_match('/(\d+)\s*(?:\/|of)\s*(\d+)/i', $loc, $m)) {
+            $cur = (int) $m[1];
+            $tot = (int) $m[2];
+            if ($tot > 0 && $cur > 0) {
+                return max(0, min(99, (int) round(($cur / $tot) * 100)));
+            }
+        }
+
+        // 4. Failed attempt with a numeric score
+        if ($attempt->lesson_status === 'failed' && $attempt->score_raw !== null) {
+            return max(10, min(95, (int) round((float) $attempt->score_raw)));
+        }
+
+        // 5. Incomplete attempt with a saved bookmark location
+        if ($attempt->lesson_status === 'incomplete' && $loc !== '') {
+            return 15;
+        }
+
+        return 0;
     }
 
     /**
