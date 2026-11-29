@@ -28,6 +28,37 @@ class ScormPlayer extends Component
         }
     }
 
+    public function retakeAttempt(): void
+    {
+        $user = Auth::user();
+        if (! $user) {
+            return;
+        }
+
+        $resolvedLessonId = $this->lessonId ?? $this->package->lesson_id;
+
+        $latestNumber = (int) ScormAttempt::query()
+            ->where('scorm_package_id', $this->package->id)
+            ->where('user_id', $user->id)
+            ->when($resolvedLessonId, fn ($q) => $q->where('lesson_id', $resolvedLessonId))
+            ->max('attempt_number');
+
+        $this->attempt = ScormAttempt::create([
+            'scorm_package_id' => $this->package->id,
+            'user_id' => $user->id,
+            'lesson_id' => $resolvedLessonId,
+            'tenant_id' => $this->package->tenant_id ?? $user->tenant_id,
+            'attempt_number' => $latestNumber + 1,
+            'lesson_status' => 'not attempted',
+            'started_at' => now(),
+        ]);
+
+        $this->dispatch('scorm-attempt-reset', [
+            'commitUrl' => route('scorm.commit', $this->attempt),
+            'xapiUrl' => route('scorm.xapi', $this->attempt),
+        ]);
+    }
+
     public function render()
     {
         $lessonEntries = is_array($this->package->manifest_meta['lesson_entries'] ?? null)

@@ -194,6 +194,62 @@
 
             this.ready = true;
         },
+        resetFromServer(detail) {
+            if (!detail) return;
+            this.status = 'not attempted';
+            this.scoreRaw = null;
+            this.location = '';
+            this.suspendData = '';
+            this.commitUrl = detail.commitUrl || this.commitUrl;
+            this.xapiUrl = detail.xapiUrl || this.xapiUrl;
+            this.dirtyCmi = {};
+            this.cmiStore = {
+                'cmi.core.lesson_status': 'not attempted',
+                'cmi.completion_status': 'not attempted',
+                'cmi.core.lesson_location': '',
+                'cmi.location': '',
+                'cmi.suspend_data': '',
+                'cmi.core.score.raw': '',
+                'cmi.score.raw': '',
+                'cmi.core.student_name': @js(auth()->user()?->name ?? 'Learner'),
+                'cmi.core.student_id': @js((string) (auth()->id() ?? '0')),
+            };
+            const frame = this.$refs.scormFrame;
+            if (frame && this.launchUrl) {
+                const sep = this.launchUrl.includes('?') ? '&' : '?';
+                frame.src = this.launchUrl + sep + '_retake=' + Date.now();
+            }
+        },
+        fitIframeToFullWidth() {
+            try {
+                const frame = this.$refs.scormFrame;
+                const doc = frame?.contentDocument || frame?.contentWindow?.document;
+                if (!doc || !doc.head || doc.getElementById('thinker-scorm-fullwidth')) return;
+                const style = doc.createElement('style');
+                style.id = 'thinker-scorm-fullwidth';
+                style.textContent = `
+                    html, body {
+                        width: 100% !important;
+                        max-width: 100% !important;
+                        min-height: 100% !important;
+                        margin: 0 !important;
+                        box-sizing: border-box !important;
+                    }
+                    body > main,
+                    body > section,
+                    body > article,
+                    body > div:not([class*="modal"]):not([class*="toast"]):not([class*="overlay"]),
+                    .container, .wrapper, .shell, .page, .course, .card-shell, #app, #root {
+                        max-width: 100% !important;
+                        width: 100% !important;
+                        margin-left: 0 !important;
+                        margin-right: 0 !important;
+                        border-radius: 0 !important;
+                    }
+                `;
+                doc.head.appendChild(style);
+            } catch (_) {}
+        },
         toggleFullscreen() {
             const el = this.$refs.scormStage;
             if (!el) return;
@@ -205,6 +261,7 @@
         }
     }"
     x-ref="scormStage"
+    @scorm-attempt-reset.window="resetFromServer($event.detail[0] || $event.detail)"
     class="flex w-full flex-col bg-[#0b1c22]"
 >
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#0b1c22] px-4 py-2 text-xs text-slate-300">
@@ -215,11 +272,23 @@
             <span class="font-medium text-white truncate">{{ $package->title }}</span>
         </div>
         <div class="flex items-center gap-3 shrink-0">
-            <span>Status: <strong class="text-emerald-400" x-text="status"></strong></span>
+            <span>Status: <strong :class="status === 'failed' ? 'text-rose-400' : 'text-emerald-400'" x-text="status"></strong></span>
             <template x-if="scoreRaw !== null && scoreRaw !== ''">
                 <span>Score: <strong class="text-amber-300" x-text="scoreRaw"></strong></span>
             </template>
             <span x-show="saving" class="text-slate-400">Syncing...</span>
+            <template x-if="status === 'failed' || status === 'completed' || status === 'passed'">
+                <button
+                    type="button"
+                    wire:click="retakeAttempt"
+                    wire:loading.attr="disabled"
+                    class="inline-flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-bold transition"
+                    :class="status === 'failed' ? 'bg-amber-500 hover:bg-amber-400 text-slate-950' : 'border border-slate-700 bg-slate-800/80 hover:bg-slate-700 text-slate-200'"
+                >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span x-text="status === 'failed' ? 'Retake' : 'Restart'"></span>
+                </button>
+            </template>
             <button
                 type="button"
                 @click="toggleFullscreen()"
@@ -232,9 +301,10 @@
         </div>
     </div>
 
-    <div class="relative w-full h-[calc(100dvh-9.5rem)] min-h-[540px] bg-[#0f172a]">
+    <div class="relative w-full h-[calc(100dvh-9.5rem)] min-h-[540px] bg-white">
         <iframe
             x-ref="scormFrame"
+            @load="fitIframeToFullWidth()"
             :src="ready ? launchUrl : 'about:blank'"
             title="{{ $package->title }}"
             class="h-full w-full border-0 block"
