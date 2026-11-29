@@ -81,6 +81,7 @@ class ScormRuntimeController extends Controller
         ]);
 
         $updated = $this->scormService->commitCmiData($attempt, $validated['cmi']);
+        $progressPercent = $this->scormService->estimateProgressPercent($updated, $validated['cmi']);
 
         return response()->json([
             'status' => 'ok',
@@ -88,6 +89,7 @@ class ScormRuntimeController extends Controller
             'lesson_status' => $updated->lesson_status,
             'score_raw' => $updated->score_raw,
             'lesson_location' => $updated->lesson_location,
+            'progress_percent' => $progressPercent,
             'completed' => $updated->isCompletedOrPassed(),
         ]);
     }

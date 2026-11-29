@@ -26,11 +26,47 @@
             };
 
             const self = this;
+            const detectIframeStepPercent = () => {
+                try {
+                    const frame = self.$refs.scormFrame;
+                    const doc = frame?.contentDocument || frame?.contentWindow?.document;
+                    const text = doc?.body?.innerText || '';
+                    const match = text.match(/\b(?:step|slide|page|section)\s+(\d+)\s+of\s+(\d+)\b/i);
+                    if (match) {
+                        const cur = parseInt(match[1], 10);
+                        const tot = parseInt(match[2], 10);
+                        if (tot > 0 && cur > 0) {
+                            return Math.min(99, Math.round((cur / tot) * 100));
+                        }
+                    }
+                } catch (_) {}
+                return 0;
+            };
+
+            const emitProgressEvent = (progressPercent, completed) => {
+                window.dispatchEvent(new CustomEvent('scorm-progress-updated', {
+                    detail: {
+                        lessonId: @js($lessonId),
+                        progressPercent: completed ? 100 : Math.max(0, Math.min(99, Number(progressPercent || 0))),
+                        status: self.status,
+                        scoreRaw: self.scoreRaw,
+                        completed: Boolean(completed),
+                    },
+                }));
+            };
+
             const commitToServer = () => {
                 if (!self.commitUrl) return 'false';
                 const payloadCmi = Object.keys(self.dirtyCmi).length > 0 ? { ...self.dirtyCmi } : { ...self.cmiStore };
                 self.dirtyCmi = {};
                 self.saving = true;
+
+                // Optimistically update the top progress ring immediately from iframe step indicator if available
+                const localStepPct = detectIframeStepPercent();
+                if (localStepPct > 0 && self.status !== 'passed' && self.status !== 'completed') {
+                    emitProgressEvent(localStepPct, false);
+                }
+
                 fetch(self.commitUrl, {
                     method: 'POST',
                     credentials: 'same-origin',
@@ -48,6 +84,11 @@
                 .then(data => {
                     if (data.lesson_status) self.status = data.lesson_status;
                     if (data.score_raw !== undefined && data.score_raw !== null) self.scoreRaw = data.score_raw;
+
+                    const serverPct = typeof data.progress_percent === 'number' ? data.progress_percent : 0;
+                    const bestPct = data.completed ? 100 : Math.max(serverPct, detectIframeStepPercent());
+                    emitProgressEvent(bestPct, Boolean(data.completed));
+
                     if (data.completed) {
                         window.dispatchEvent(new CustomEvent('scorm-completed'));
                         if (window.Livewire && typeof window.Livewire.dispatch === 'function') {
@@ -193,6 +234,7 @@
 
     <div class="relative w-full h-[calc(100dvh-9.5rem)] min-h-[540px] bg-[#0f172a]">
         <iframe
+            x-ref="scormFrame"
             :src="ready ? launchUrl : 'about:blank'"
             title="{{ $package->title }}"
             class="h-full w-full border-0 block"
