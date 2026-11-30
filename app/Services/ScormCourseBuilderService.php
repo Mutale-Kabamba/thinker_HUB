@@ -676,50 +676,103 @@ class ScormCourseBuilderService
     }
 
     /**
-     * Parse quiz questions directly from a CSV, Excel (.xlsx), or JSON file for the Interactive Quiz Builder.
+     * Smart-parse quiz file (.csv, .xlsx, .json) into one or more grouped Quiz definitions,
+     * automatically extracting Target Module (`module`) and Quiz Title (`quiz_title`) from
+     * file columns, JSON metadata, Excel sheet names, or the uploaded filename.
      *
-     * @return array<int, array<string, mixed>>
+     * @return array<int, array{module: ?string, quiz_title: string, pass_percentage: int, questions: array<int, array<string, mixed>>}>
      */
-    public function parseQuizQuestionsFromFile(string $filePath, string $originalFilename): array
+    public function parseQuizGroupsFromFile(string $filePath, string $originalFilename): array
     {
         if (! is_file($filePath)) {
             throw new InvalidArgumentException('Uploaded quiz file could not be found.');
         }
 
         $ext = strtolower(pathinfo($originalFilename ?: $filePath, PATHINFO_EXTENSION));
+        [$fallbackModule, $fallbackQuizTitle] = $this->inferModuleAndQuizFromFilename($originalFilename ?: basename($filePath));
 
         if ($ext === 'json') {
             $decoded = json_decode((string) file_get_contents($filePath), true, 512, JSON_THROW_ON_ERROR);
             if (! is_array($decoded)) {
-                throw new InvalidArgumentException('Quiz JSON must be an array of question objects.');
-            }
-            $list = isset($decoded['questions']) && is_array($decoded['questions']) ? $decoded['questions'] : $decoded;
-            // Support both native {options, correct_index} and tabular {option_a..d, answer} JSON rows
-            if (! empty($list) && isset($list[0]) && is_array($list[0]) && ! isset($list[0]['options']) && (isset($list[0]['option_a']) || isset($list[0]['a']))) {
-                return $this->extractQuestionsFromAssocRows($list);
+                throw new InvalidArgumentException('Quiz JSON must be an object or array of question objects.');
             }
 
-            return $this->normalizeQuestionsArray($list);
+            // 1. { "quizzes": [ { "module": "...", "quiz_title": "...", "questions": [...] } ] } or [ { "questions": [...] }, ... ]
+            $quizBlocks = null;
+            if (isset($decoded['quizzes']) && is_array($decoded['quizzes'])) {
+                $quizBlocks = $decoded['quizzes'];
+            } elseif (array_is_list($decoded) && isset($decoded[0]) && is_array($decoded[0]) && isset($decoded[0]['questions']) && is_array($decoded[0]['questions'])) {
+                $quizBlocks = $decoded;
+            }
+
+            if ($quizBlocks !== null) {
+                $groups = [];
+                foreach ($quizBlocks as $idx => $block) {
+                    if (! is_array($block)) {
+                        continue;
+                    }
+                    $mod = $this->cleanNullableString($block['module'] ?? $block['target_module'] ?? $block['section'] ?? $fallbackModule);
+                    $qTitle = $this->cleanNullableString($block['quiz_title'] ?? $block['title'] ?? $block['name'] ?? null)
+                        ?? ($idx === 0 ? $fallbackQuizTitle : ($fallbackQuizTitle . ' ' . ($idx + 1)));
+                    $rawList = is_array($block['questions'] ?? null) ? $block['questions'] : [];
+                    $qs = $this->parseJsonQuestionList($rawList);
+                    if (! empty($qs)) {
+                        $groups[] = [
+                            'module' => $mod,
+                            'quiz_title' => $qTitle,
+                            'pass_percentage' => max(1, min(100, (int) ($block['pass_percentage'] ?? 70))),
+                            'questions' => $qs,
+                        ];
+                    }
+                }
+                if (empty($groups)) {
+                    throw new InvalidArgumentException('No valid question rows were found in the uploaded JSON file.');
+                }
+
+                return $groups;
+            }
+
+            // 2. { "module": "...", "quiz_title": "...", "questions": [...] } or flat [ { "question": "...", ... } ]
+            $topModule = $this->cleanNullableString($decoded['module'] ?? $decoded['target_module'] ?? $decoded['section'] ?? $fallbackModule);
+            $topTitle = $this->cleanNullableString($decoded['quiz_title'] ?? $decoded['title'] ?? $decoded['name'] ?? null) ?? $fallbackQuizTitle;
+            $topPass = max(1, min(100, (int) ($decoded['pass_percentage'] ?? 70)));
+            $list = isset($decoded['questions']) && is_array($decoded['questions']) ? $decoded['questions'] : $decoded;
+
+            return $this->groupQuestionsFromJsonOrAssocList($list, $topModule, $topTitle, $topPass);
         }
 
         if ($ext === 'xlsx') {
-            $grid = $this->readXlsxRows($filePath);
-            if (count($grid) < 2) {
-                throw new InvalidArgumentException('Excel sheet must include a header row and at least one question row.');
-            }
-            $headers = array_map(fn ($h) => strtolower(trim((string) $h)), array_shift($grid));
-            $assocRows = [];
-            foreach ($grid as $r) {
-                $assoc = [];
-                foreach ($headers as $i => $h) {
-                    if ($h !== '') {
-                        $assoc[$h] = trim((string) ($r[$i] ?? ''));
+            $sheets = $this->readXlsxSheets($filePath);
+            $groups = [];
+            foreach ($sheets as $sheet) {
+                $grid = $sheet['rows'];
+                if (count($grid) < 2) {
+                    continue;
+                }
+                $sheetMod = $fallbackModule;
+                $sheetQuizTitle = $fallbackQuizTitle;
+                $sheetName = trim((string) $sheet['name']);
+                if ($sheetName !== '' && ! preg_match('/^(?:sheet|worksheet|quiz_template)\s*\d*$/i', $sheetName)) {
+                    [$inferredSheetMod, $inferredSheetTitle] = $this->inferModuleAndQuizFromLabel($sheetName);
+                    if ($inferredSheetMod !== null) {
+                        $sheetMod = $inferredSheetMod;
+                    }
+                    if ($inferredSheetTitle !== '') {
+                        $sheetQuizTitle = $inferredSheetTitle;
                     }
                 }
-                $assocRows[] = $assoc;
+
+                $assocRows = $this->gridToAssocRows($grid);
+                foreach ($this->groupAssocQuestionRows($assocRows, $sheetMod, $sheetQuizTitle) as $g) {
+                    $groups[] = $g;
+                }
             }
 
-            return $this->extractQuestionsFromAssocRows($assocRows);
+            if (empty($groups)) {
+                throw new InvalidArgumentException('Excel sheet must include a header row and at least one valid question row.');
+            }
+
+            return $groups;
         }
 
         if ($ext === 'csv' || $ext === 'txt') {
@@ -728,63 +781,77 @@ class ScormCourseBuilderService
             if (count($grid) < 2) {
                 throw new InvalidArgumentException('CSV file must include a header row and at least one question row.');
             }
-            $headers = array_map(fn ($h) => strtolower(trim((string) $h)), array_shift($grid));
-            $assocRows = [];
-            foreach ($grid as $r) {
-                $assoc = [];
-                foreach ($headers as $i => $h) {
-                    if ($h !== '') {
-                        $assoc[$h] = trim((string) ($r[$i] ?? ''));
-                    }
-                }
-                $assocRows[] = $assoc;
-            }
+            $assocRows = $this->gridToAssocRows($grid);
 
-            return $this->extractQuestionsFromAssocRows($assocRows);
+            return $this->groupAssocQuestionRows($assocRows, $fallbackModule, $fallbackQuizTitle);
         }
 
         throw new InvalidArgumentException('Unsupported quiz file format. Upload a .csv, .xlsx, or .json file.');
     }
 
     /**
-     * Generate a downloadable starter Quiz Template in CSV, XLSX (Excel), or JSON format.
+     * Parse quiz questions directly from a CSV, Excel (.xlsx), or JSON file for the Interactive Quiz Builder.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function parseQuizQuestionsFromFile(string $filePath, string $originalFilename): array
+    {
+        $groups = $this->parseQuizGroupsFromFile($filePath, $originalFilename);
+        $flat = [];
+        foreach ($groups as $group) {
+            foreach ($group['questions'] as $q) {
+                $flat[] = $q;
+            }
+        }
+
+        return $flat;
+    }
+
+    /**
+     * Generate a downloadable starter Quiz Template in CSV, XLSX (Excel), or JSON format
+     * including `module` and `quiz_title` columns for automatic routing.
      */
     public function downloadQuizTemplate(string $format): \Symfony\Component\HttpFoundation\StreamedResponse|\Symfony\Component\HttpFoundation\BinaryFileResponse
     {
-        $headers = ['type', 'question', 'option_a', 'option_b', 'option_c', 'option_d', 'answer', 'sample_answer', 'explanation'];
+        $headers = ['module', 'quiz_title', 'type', 'question', 'option_a', 'option_b', 'option_c', 'option_d', 'answer', 'sample_answer', 'explanation'];
         $sampleRows = [
-            ['mcq', 'Which keyboard shortcut saves a document immediately?', 'Ctrl + P', 'Ctrl + S', 'Ctrl + Z', 'Ctrl + X', 'B', '', 'Ctrl + S saves changes immediately.'],
-            ['tf', 'Cloud storage allows files to be accessed across multiple devices.', 'True', 'False', '', '', 'A', '', 'Cloud storage syncs files across devices.'],
-            ['short', 'What does PDF stand for?', '', '', '', '', '', 'Portable Document Format', 'PDF stands for Portable Document Format.'],
+            ['Module 1: Getting Started', 'Module 1 Knowledge Check', 'mcq', 'Which keyboard shortcut saves a document immediately?', 'Ctrl + P', 'Ctrl + S', 'Ctrl + Z', 'Ctrl + X', 'B', '', 'Ctrl + S saves changes immediately.'],
+            ['Module 1: Getting Started', 'Module 1 Knowledge Check', 'tf', 'Cloud storage allows files to be accessed across multiple devices.', 'True', 'False', '', '', 'A', '', 'Cloud storage syncs files across devices.'],
+            ['Module 1: Getting Started', 'Module 1 Knowledge Check', 'short', 'What does PDF stand for?', '', '', '', '', '', 'Portable Document Format', 'PDF stands for Portable Document Format.'],
         ];
 
         $fmt = strtolower(trim($format));
 
         if ($fmt === 'json') {
             $jsonPayload = [
-                [
-                    'type' => 'mcq',
-                    'question' => 'Which keyboard shortcut saves a document immediately?',
-                    'options' => ['Ctrl + P', 'Ctrl + S', 'Ctrl + Z', 'Ctrl + X'],
-                    'correct_index' => 1,
-                    'sample_answer' => '',
-                    'explanation' => 'Ctrl + S saves changes immediately.',
-                ],
-                [
-                    'type' => 'tf',
-                    'question' => 'Cloud storage allows files to be accessed across multiple devices.',
-                    'options' => ['True', 'False'],
-                    'correct_index' => 0,
-                    'sample_answer' => '',
-                    'explanation' => 'Cloud storage syncs files across devices.',
-                ],
-                [
-                    'type' => 'short',
-                    'question' => 'What does PDF stand for?',
-                    'options' => [],
-                    'correct_index' => 0,
-                    'sample_answer' => 'Portable Document Format',
-                    'explanation' => 'PDF stands for Portable Document Format.',
+                'module' => 'Module 1: Getting Started',
+                'quiz_title' => 'Module 1 Knowledge Check',
+                'pass_percentage' => 70,
+                'questions' => [
+                    [
+                        'type' => 'mcq',
+                        'question' => 'Which keyboard shortcut saves a document immediately?',
+                        'options' => ['Ctrl + P', 'Ctrl + S', 'Ctrl + Z', 'Ctrl + X'],
+                        'correct_index' => 1,
+                        'sample_answer' => '',
+                        'explanation' => 'Ctrl + S saves changes immediately.',
+                    ],
+                    [
+                        'type' => 'tf',
+                        'question' => 'Cloud storage allows files to be accessed across multiple devices.',
+                        'options' => ['True', 'False'],
+                        'correct_index' => 0,
+                        'sample_answer' => '',
+                        'explanation' => 'Cloud storage syncs files across devices.',
+                    ],
+                    [
+                        'type' => 'short',
+                        'question' => 'What does PDF stand for?',
+                        'options' => [],
+                        'correct_index' => 0,
+                        'sample_answer' => 'Portable Document Format',
+                        'explanation' => 'PDF stands for Portable Document Format.',
+                    ],
                 ],
             ];
 
@@ -878,28 +945,256 @@ class ScormCourseBuilderService
         return $questions;
     }
 
+    private function cleanNullableString(mixed $val): ?string
+    {
+        if (! is_scalar($val)) {
+            return null;
+        }
+        $trimmed = trim((string) $val);
+
+        return $trimmed !== '' ? $trimmed : null;
+    }
+
     /**
-     * Read rows from an Excel (.xlsx) workbook using OpenSpout.
-     *
-     * @return array<int, array<int, string>>
+     * @return array{0: ?string, 1: string}
      */
-    private function readXlsxRows(string $xlsxPath): array
+    private function inferModuleAndQuizFromFilename(string $originalFilename): array
+    {
+        $stem = trim((string) pathinfo($originalFilename, PATHINFO_FILENAME));
+
+        return $this->inferModuleAndQuizFromLabel($stem);
+    }
+
+    /**
+     * Smartly extract [Target Module, Quiz Title] from a filename or Excel sheet tab label.
+     *
+     * @return array{0: ?string, 1: string}
+     */
+    private function inferModuleAndQuizFromLabel(string $rawLabel): array
+    {
+        $normalized = str_replace('__', ' - ', trim($rawLabel));
+        if ($normalized === '' || strtolower($normalized) === 'thinkerhub-quiz-template') {
+            return [null, 'Module Knowledge Check'];
+        }
+
+        // Pattern 1: "Module 2 - Excel Formulas Quiz" or "Module 2: Reports — Weekly Quiz"
+        if (preg_match('/^((?:module|mod|unit|week|section)\s*\d+(?:\s*:\s*[^—\-]+)?)\s*(?:—|--|\s-\s)\s*(.+)$/i', $normalized, $m)) {
+            $modPart = trim(str_replace('_', ' ', $m[1]));
+            $titlePart = trim(str_replace(['_', '-'], ' ', $m[2]));
+
+            return [
+                $modPart !== '' ? $modPart : null,
+                $titlePart !== '' ? Str::title($titlePart) : 'Module Knowledge Check',
+            ];
+        }
+
+        // Pattern 2: Filename mentions module/unit/week number e.g. "module_2_quiz" or "week-one-check"
+        $wordMap = [
+            'one' => 1, 'two' => 2, 'three' => 3, 'four' => 4, 'five' => 5,
+            'six' => 6, 'seven' => 7, 'eight' => 8, 'nine' => 9, 'ten' => 10,
+        ];
+        $inferredMod = null;
+        if (preg_match('/\b(?:module|mod|unit|week|section)[\s_-]*(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\b/i', $normalized, $m)) {
+            $token = strtolower($m[1]);
+            $num = is_numeric($token) ? (int) $token : ($wordMap[$token] ?? null);
+            if ($num !== null && $num > 0) {
+                $inferredMod = 'Module ' . $num;
+            }
+        }
+
+        $headline = Str::headline($normalized);
+
+        return [$inferredMod, $headline !== '' ? $headline : 'Module Knowledge Check'];
+    }
+
+    /**
+     * @param  array<int, array<int, string>>  $grid
+     * @return array<int, array<string, string>>
+     */
+    private function gridToAssocRows(array $grid): array
+    {
+        $headers = array_map(fn ($h) => strtolower(trim((string) $h)), array_shift($grid) ?: []);
+        $assocRows = [];
+        foreach ($grid as $r) {
+            $assoc = [];
+            foreach ($headers as $i => $h) {
+                if ($h !== '') {
+                    $assoc[$h] = trim((string) ($r[$i] ?? ''));
+                }
+            }
+            $assocRows[] = $assoc;
+        }
+
+        return $assocRows;
+    }
+
+    /**
+     * @param  array<int, mixed>  $list
+     * @return array<int, array<string, mixed>>
+     */
+    private function parseJsonQuestionList(array $list): array
+    {
+        if (! empty($list) && isset($list[0]) && is_array($list[0]) && ! isset($list[0]['options']) && (isset($list[0]['option_a']) || isset($list[0]['a']) || isset($list[0]['answer']))) {
+            return $this->extractQuestionsFromAssocRows($list);
+        }
+
+        return $this->normalizeQuestionsArray($list);
+    }
+
+    /**
+     * @param  array<int, mixed>  $list
+     * @return array<int, array{module: ?string, quiz_title: string, pass_percentage: int, questions: array<int, array<string, mixed>>}>
+     */
+    private function groupQuestionsFromJsonOrAssocList(array $list, ?string $defaultModule, string $defaultQuizTitle, int $defaultPass = 70): array
+    {
+        $buckets = [];
+        $carryMod = $defaultModule;
+        $carryTitle = $defaultQuizTitle;
+
+        foreach ($list as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+            $rowMod = $this->cleanNullableString($item['module'] ?? $item['target_module'] ?? $item['module_title'] ?? $item['section'] ?? null);
+            $rowTitle = $this->cleanNullableString($item['quiz_title'] ?? $item['quiz'] ?? $item['assessment'] ?? null);
+
+            if ($rowMod !== null) {
+                $carryMod = $rowMod;
+            }
+            if ($rowTitle !== null) {
+                $carryTitle = $rowTitle;
+            }
+
+            $key = strtolower(($carryMod ?? '') . '||' . $carryTitle);
+            if (! isset($buckets[$key])) {
+                $buckets[$key] = [
+                    'module' => $carryMod,
+                    'quiz_title' => $carryTitle,
+                    'pass_percentage' => max(1, min(100, (int) ($item['pass_percentage'] ?? $defaultPass))),
+                    'raw_items' => [],
+                ];
+            }
+            $buckets[$key]['raw_items'][] = $item;
+        }
+
+        $groups = [];
+        foreach ($buckets as $b) {
+            $qs = $this->parseJsonQuestionList($b['raw_items']);
+            if (! empty($qs)) {
+                $groups[] = [
+                    'module' => $b['module'],
+                    'quiz_title' => $b['quiz_title'],
+                    'pass_percentage' => $b['pass_percentage'],
+                    'questions' => $qs,
+                ];
+            }
+        }
+
+        if (empty($groups)) {
+            throw new InvalidArgumentException('No valid question rows were found in the uploaded file.');
+        }
+
+        return $groups;
+    }
+
+    /**
+     * @param  array<int, array<string, string>>  $assocRows
+     * @return array<int, array{module: ?string, quiz_title: string, pass_percentage: int, questions: array<int, array<string, mixed>>}>
+     */
+    private function groupAssocQuestionRows(array $assocRows, ?string $defaultModule, string $defaultQuizTitle, int $defaultPass = 70): array
+    {
+        $buckets = [];
+        $carryMod = $defaultModule;
+        $carryTitle = $defaultQuizTitle;
+
+        foreach ($assocRows as $assoc) {
+            $qText = trim((string) ($assoc['question'] ?? $assoc['question_text'] ?? ''));
+            if ($qText === '') {
+                continue;
+            }
+
+            $rowMod = $this->cleanNullableString($assoc['module'] ?? $assoc['target_module'] ?? $assoc['module_title'] ?? $assoc['section'] ?? null);
+            $rowTitle = $this->cleanNullableString($assoc['quiz_title'] ?? $assoc['quiz'] ?? $assoc['title'] ?? $assoc['assessment'] ?? null);
+
+            if ($rowMod !== null) {
+                $carryMod = $rowMod;
+            }
+            if ($rowTitle !== null) {
+                $carryTitle = $rowTitle;
+            }
+
+            $key = strtolower(($carryMod ?? '') . '||' . $carryTitle);
+            if (! isset($buckets[$key])) {
+                $buckets[$key] = [
+                    'module' => $carryMod,
+                    'quiz_title' => $carryTitle,
+                    'pass_percentage' => max(1, min(100, (int) ($assoc['pass_percentage'] ?? $defaultPass))),
+                    'rows' => [],
+                ];
+            }
+            $buckets[$key]['rows'][] = $assoc;
+        }
+
+        $groups = [];
+        foreach ($buckets as $b) {
+            $qs = $this->extractQuestionsFromAssocRows($b['rows']);
+            if (! empty($qs)) {
+                $groups[] = [
+                    'module' => $b['module'],
+                    'quiz_title' => $b['quiz_title'],
+                    'pass_percentage' => $b['pass_percentage'],
+                    'questions' => $qs,
+                ];
+            }
+        }
+
+        if (empty($groups)) {
+            throw new InvalidArgumentException('No valid question rows were found in the uploaded file.');
+        }
+
+        return $groups;
+    }
+
+    /**
+     * Read all non-empty sheets from an Excel (.xlsx) workbook using OpenSpout.
+     *
+     * @return array<int, array{name: string, rows: array<int, array<int, string>>}>
+     */
+    private function readXlsxSheets(string $xlsxPath): array
     {
         $reader = new \OpenSpout\Reader\XLSX\Reader;
         $reader->open($xlsxPath);
-        $rows = [];
+        $sheets = [];
         foreach ($reader->getSheetIterator() as $sheet) {
+            $rows = [];
             foreach ($sheet->getRowIterator() as $row) {
                 $vals = array_map(fn ($cell) => trim((string) $cell->getValue()), $row->getCells());
                 if (! empty(array_filter($vals, fn ($v) => $v !== ''))) {
                     $rows[] = $vals;
                 }
             }
-            break;
+            if (! empty($rows)) {
+                $sheets[] = [
+                    'name' => method_exists($sheet, 'getName') ? (string) $sheet->getName() : '',
+                    'rows' => $rows,
+                ];
+            }
         }
         $reader->close();
 
-        return $rows;
+        return $sheets;
+    }
+
+    /**
+     * Read rows from the first non-empty sheet of an Excel (.xlsx) workbook.
+     *
+     * @return array<int, array<int, string>>
+     */
+    private function readXlsxRows(string $xlsxPath): array
+    {
+        $sheets = $this->readXlsxSheets($xlsxPath);
+
+        return $sheets[0]['rows'] ?? [];
     }
 
     /**

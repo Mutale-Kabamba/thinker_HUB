@@ -13,7 +13,7 @@
                 <a
                     href="{{ $publishedClassroomUrl }}"
                     target="_blank"
-                    class="inline-flex items-center justify-center rounded-xl bg-[#0A2D27] hover:bg-teal-800 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition shrink-0"
+                    class="inline-flex items-center justify-center rounded-xl bg-teal-600 hover:bg-teal-500 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition shrink-0"
                 >
                     Open Live Classroom &rarr;
                 </a>
@@ -159,7 +159,7 @@
                     </div>
 
                     <div class="pt-2 flex justify-end">
-                        <button type="button" wire:click="$set('activeStep', 2)" class="rounded-xl bg-[#0A2D27] hover:bg-teal-800 px-4 py-2 text-xs font-bold text-white transition">
+                        <button type="button" wire:click="$set('activeStep', 2)" class="rounded-xl bg-teal-600 hover:bg-teal-500 px-4 py-2 text-xs font-bold text-white transition">
                             Continue to Curriculum &rarr;
                         </button>
                     </div>
@@ -219,7 +219,7 @@
                     <div wire:key="mod-{{ $mIdx }}" class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900 space-y-4">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
                             <div class="flex items-center gap-2.5 flex-1">
-                                <span class="rounded-lg bg-[#0A2D27] px-2.5 py-1 text-xs font-bold text-teal-300 shrink-0">Section {{ $mIdx + 1 }}</span>
+                                <span class="rounded-lg bg-teal-600 px-2.5 py-1 text-xs font-bold text-white shrink-0">Section {{ $mIdx + 1 }}</span>
                                 <input
                                     type="text"
                                     wire:model="modules.{{ $mIdx }}.title"
@@ -355,7 +355,7 @@
                     <button
                         type="button"
                         wire:click="$set('activeStep', 3)"
-                        class="rounded-xl bg-[#0A2D27] hover:bg-teal-800 px-5 py-2.5 text-xs font-bold text-white transition"
+                        class="rounded-xl bg-teal-600 hover:bg-teal-500 px-5 py-2.5 text-xs font-bold text-white transition"
                     >
                         Next: Interactive Quiz Builder &rarr;
                     </button>
@@ -368,12 +368,12 @@
         {{-- ========================================== --}}
         @if($activeStep === 3)
             <div class="space-y-5">
-                {{-- Starter Templates & Direct Bulk Quiz Import Bar --}}
+                {{-- Starter Templates & Smart Bulk Quiz Import Bar --}}
                 <div class="rounded-2xl border border-teal-200/80 bg-teal-50/50 p-4 sm:p-5 dark:border-teal-900/60 dark:bg-slate-900 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
-                            <p class="text-xs font-bold text-slate-900 dark:text-white">Bulk Quiz Import &amp; Starter Templates</p>
-                            <p class="text-[11px] text-slate-600 dark:text-slate-400">Download a starter template, fill in your Multiple Choice, True/False, or Short Answer questions, and click Import Quiz below.</p>
+                            <p class="text-xs font-bold text-slate-900 dark:text-white">Smart Quiz Import &amp; Starter Templates</p>
+                            <p class="text-[11px] text-slate-600 dark:text-slate-400">Target Module and Quiz Title are detected automatically from the <code>module</code> &amp; <code>quiz_title</code> columns, sheet tabs, JSON metadata, or filename.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
                             <button type="button" wire:click="downloadQuizTemplate('csv')" class="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition">
@@ -388,53 +388,45 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end border-t border-teal-200/70 pt-4 dark:border-slate-800">
-                        <div class="md:col-span-3">
-                            <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Target Module</label>
-                            <select
-                                wire:model="topQuizTargetModule"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-                            >
-                                @foreach($modules as $mOptionIdx => $mOption)
-                                    <option value="{{ $mOptionIdx }}">{{ $mOption['title'] ?? ('Module ' . ($mOptionIdx + 1)) }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="md:col-span-3">
-                            <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Quiz Title (Optional)</label>
-                            <input
-                                type="text"
-                                wire:model="topQuizTitle"
-                                placeholder="e.g. Module 1 Assessment"
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-                            />
-                        </div>
-
-                        <div class="md:col-span-4">
-                            <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Choose CSV, Excel (.xlsx), or JSON File</label>
+                    <div class="flex flex-col sm:flex-row sm:items-end gap-3 border-t border-teal-200/70 pt-4 dark:border-slate-800">
+                        <div class="flex-1">
+                            <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Upload CSV, Excel (.xlsx), or JSON Quiz File</label>
                             <input
                                 type="file"
                                 wire:model="topQuizImportFile"
                                 accept=".csv,.xlsx,.json"
-                                class="block w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-600 file:mr-2.5 file:rounded-lg file:border-0 file:bg-teal-600 file:px-3 file:py-1 file:text-xs file:font-bold file:text-white hover:file:bg-teal-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
+                                class="block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-teal-600 file:px-3.5 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-teal-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
                             />
                         </div>
 
-                        <div class="md:col-span-2">
+                        <div class="shrink-0">
                             <button
                                 type="button"
                                 wire:click="importNewQuizFromFile"
                                 wire:loading.attr="disabled"
                                 wire:target="topQuizImportFile,importNewQuizFromFile"
-                                class="w-full rounded-xl bg-[#0A2D27] hover:bg-teal-800 disabled:opacity-60 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition"
+                                class="w-full sm:w-auto rounded-xl bg-teal-600 hover:bg-teal-500 disabled:opacity-60 px-6 py-2.5 text-xs font-bold text-white shadow-xs transition"
                             >
                                 <span wire:loading.remove wire:target="topQuizImportFile,importNewQuizFromFile">Import Quiz</span>
-                                <span wire:loading wire:target="topQuizImportFile">Uploading...</span>
+                                <span wire:loading wire:target="topQuizImportFile">Analyzing File...</span>
                                 <span wire:loading wire:target="importNewQuizFromFile">Importing...</span>
                             </button>
                         </div>
                     </div>
+
+                    @if(!empty($detectedQuizPreview))
+                        <div class="flex flex-wrap items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200">
+                            <span class="font-bold">Detected from file:</span>
+                            @foreach($detectedQuizPreview as $preview)
+                                <span class="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-800 shadow-2xs dark:bg-slate-900 dark:text-slate-200">
+                                    <span>{{ $preview['module'] }}</span>
+                                    <span class="text-teal-600">&rarr;</span>
+                                    <span class="font-bold">{{ $preview['quiz_title'] }}</span>
+                                    <span class="text-slate-500">({{ $preview['count'] }} Qs)</span>
+                                </span>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
 
                 @php $foundQuiz = false; @endphp
@@ -480,7 +472,7 @@
                                             wire:click="importQuizQuestions({{ $mIdx }}, {{ $iIdx }})"
                                             wire:loading.attr="disabled"
                                             wire:target="quizImportFiles.{{ $mIdx }}.{{ $iIdx }},importQuizQuestions({{ $mIdx }}, {{ $iIdx }})"
-                                            class="rounded-lg bg-[#0A2D27] hover:bg-teal-800 disabled:opacity-60 px-4 py-2 text-xs font-bold text-white transition"
+                                            class="rounded-lg bg-teal-600 hover:bg-teal-500 disabled:opacity-60 px-4 py-2 text-xs font-bold text-white transition"
                                         >
                                             <span wire:loading.remove wire:target="quizImportFiles.{{ $mIdx }}.{{ $iIdx }},importQuizQuestions({{ $mIdx }}, {{ $iIdx }})">Import Questions</span>
                                             <span wire:loading wire:target="quizImportFiles.{{ $mIdx }}.{{ $iIdx }}">Uploading...</span>
@@ -563,7 +555,7 @@
                 @endif
 
                 <div class="flex justify-end">
-                    <button type="button" wire:click="$set('activeStep', 4)" class="rounded-xl bg-[#0A2D27] hover:bg-teal-800 px-5 py-2.5 text-xs font-bold text-white transition">
+                    <button type="button" wire:click="$set('activeStep', 4)" class="rounded-xl bg-teal-600 hover:bg-teal-500 px-5 py-2.5 text-xs font-bold text-white transition">
                         Next: Configure Classroom Tabs &amp; Publish &rarr;
                     </button>
                 </div>
@@ -728,7 +720,7 @@
                         type="button"
                         wire:click="publishCourse"
                         wire:loading.attr="disabled"
-                        class="rounded-xl bg-[#0A2D27] hover:bg-teal-800 px-6 py-3 text-xs font-extrabold uppercase tracking-wider text-white shadow-md transition"
+                        class="rounded-xl bg-teal-600 hover:bg-teal-500 px-6 py-3 text-xs font-extrabold uppercase tracking-wider text-white shadow-md transition"
                     >
                         <span wire:loading.remove wire:target="publishCourse">Publish Course to Classroom &rarr;</span>
                         <span wire:loading wire:target="publishCourse">Building &amp; Publishing...</span>

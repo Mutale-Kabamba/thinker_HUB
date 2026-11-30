@@ -47,15 +47,9 @@ class ScormCourseCreator extends Page
     // Per-item media upload staging
     public array $itemMediaUploads = [];
 
-    // Top-level Step 3 Quiz File Uploader (.csv, .xlsx, .json)
+    // Top-level Step 3 Smart Quiz Uploader (.csv, .xlsx, .json)
     public $topQuizImportFile = null;
-    public int $topQuizTargetModule = 0;
-    public string $topQuizTitle = '';
-
-    // Top-level Step 3 Quiz File Uploader (.csv, .xlsx, .json)
-    public $topQuizImportFile = null;
-    public int $topQuizTargetModule = 0;
-    public string $topQuizTitle = '';
+    public array $detectedQuizPreview = [];
 
     // Per-quiz question file upload staging (.csv, .xlsx, .json)
     public array $quizImportFiles = [];
@@ -356,60 +350,29 @@ class ScormCourseCreator extends Page
         return $builder->downloadQuizTemplate($format);
     }
 
-    public function importNewQuizFromFile(ScormCourseBuilderService $builder): void
+    public function updatedTopQuizImportFile(): void
     {
+        $this->detectedQuizPreview = [];
         if (! $this->topQuizImportFile) {
-            Notification::make()
-                ->title('Select a Quiz File First')
-                ->body('Choose a .csv, .xlsx, or .json quiz file before clicking Import Quiz.')
-                ->warning()
-                ->send();
-
             return;
         }
 
         try {
-            $originalName = $this->topQuizImportFile->getClientOriginalName();
-            $imported = $builder->parseQuizQuestionsFromFile(
+            $groups = app(ScormCourseBuilderService::class)->parseQuizGroupsFromFile(
                 $this->topQuizImportFile->getRealPath(),
-                $originalName
+                $this->topQuizImportFile->getClientOriginalName()
             );
 
-            if (empty($this->modules)) {
-                $this->modules = [
-                    [
-                        'title' => 'Module 1: Course Content',
-                        'items' => [],
-                    ],
+            $fallbackModTitle = $this->modules[max(0, count($this->modules) - 1)]['title'] ?? 'Module 1: Getting Started';
+            foreach ($groups as $g) {
+                $this->detectedQuizPreview[] = [
+                    'module' => $g['module'] ?: $fallbackModTitle,
+                    'quiz_title' => $g['quiz_title'],
+                    'count' => count($g['questions']),
                 ];
             }
-
-            $mIdx = isset($this->modules[$this->topQuizTargetModule])
-                ? $this->topQuizTargetModule
-                : max(0, count($this->modules) - 1);
-
-            $baseFilename = trim((string) pathinfo($originalName, PATHINFO_FILENAME));
-            $defaultTitle = $baseFilename !== '' ? Str::headline($baseFilename) : 'Module Knowledge Check';
-            $quizTitle = trim($this->topQuizTitle) !== '' ? trim($this->topQuizTitle) : $defaultTitle;
-
-            $newQuiz = $this->blankItem('quiz', $quizTitle);
-            $newQuiz['questions'] = $imported;
-
-            $this->modules[$mIdx]['items'][] = $newQuiz;
-            $this->topQuizImportFile = null;
-            $this->topQuizTitle = '';
-
-            Notification::make()
-                ->title('Quiz Imported Successfully')
-                ->body('Created "' . $quizTitle . '" with ' . count($imported) . ' question(s).')
-                ->success()
-                ->send();
-        } catch (\Throwable $e) {
-            Notification::make()
-                ->title('Quiz Import Failed')
-                ->body($e->getMessage())
-                ->danger()
-                ->send();
+        } catch (\Throwable) {
+            $this->detectedQuizPreview = [];
         }
     }
 
@@ -427,7 +390,7 @@ class ScormCourseCreator extends Page
 
         try {
             $originalName = $this->topQuizImportFile->getClientOriginalName();
-            $imported = $builder->parseQuizQuestionsFromFile(
+            $groups = $builder->parseQuizGroupsFromFile(
                 $this->topQuizImportFile->getRealPath(),
                 $originalName
             );
@@ -435,30 +398,49 @@ class ScormCourseCreator extends Page
             if (empty($this->modules)) {
                 $this->modules = [
                     [
-                        'title' => 'Module 1: Course Content',
+                        'title' => 'Module 1: Getting Started',
                         'items' => [],
                     ],
                 ];
             }
 
-            $mIdx = isset($this->modules[$this->topQuizTargetModule])
-                ? $this->topQuizTargetModule
-                : max(0, count($this->modules) - 1);
+            $totalQuestions = 0;
+            $importedLabels = [];
 
-            $baseFilename = trim((string) pathinfo($originalName, PATHINFO_FILENAME));
-            $defaultTitle = $baseFilename !== '' ? Str::headline($baseFilename) : 'Module Knowledge Check';
-            $quizTitle = trim($this->topQuizTitle) !== '' ? trim($this->topQuizTitle) : $defaultTitle;
+            foreach ($groups as $group) {
+                $mIdx = $this->resolveOrCreateTargetModuleIndex($group['module']);
+                $quizTitle = $group['quiz_title'];
+                $questions = $group['questions'];
+                $passPct = (int) ($group['pass_percentage'] ?? 70);
+                $totalQuestions += count($questions);
 
-            $newQuiz = $this->blankItem('quiz', $quizTitle);
-            $newQuiz['questions'] = $imported;
+                $existingQuizIdx = null;
+                foreach (($this->modules[$mIdx]['items'] ?? []) as $iIdx => $existingItem) {
+                    if (($existingItem['type'] ?? '') === 'quiz' && strcasecmp(trim((string) ($existingItem['title'] ?? '')), $quizTitle) === 0) {
+                        $existingQuizIdx = $iIdx;
+                        break;
+                    }
+                }
 
-            $this->modules[$mIdx]['items'][] = $newQuiz;
+                if ($existingQuizIdx !== null) {
+                    $this->modules[$mIdx]['items'][$existingQuizIdx]['questions'] = $questions;
+                    $this->modules[$mIdx]['items'][$existingQuizIdx]['pass_percentage'] = $passPct;
+                } else {
+                    $newQuiz = $this->blankItem('quiz', $quizTitle);
+                    $newQuiz['pass_percentage'] = $passPct;
+                    $newQuiz['questions'] = $questions;
+                    $this->modules[$mIdx]['items'][] = $newQuiz;
+                }
+
+                $importedLabels[] = '"' . $quizTitle . '" → ' . ($this->modules[$mIdx]['title'] ?? ('Module ' . ($mIdx + 1)));
+            }
+
             $this->topQuizImportFile = null;
-            $this->topQuizTitle = '';
+            $this->detectedQuizPreview = [];
 
             Notification::make()
-                ->title('Quiz Imported Successfully')
-                ->body('Created "' . $quizTitle . '" with ' . count($imported) . ' question(s).')
+                ->title('Quiz Imported Automatically')
+                ->body('Imported ' . $totalQuestions . ' question(s): ' . implode('; ', $importedLabels) . '.')
                 ->success()
                 ->send();
         } catch (\Throwable $e) {
@@ -468,6 +450,73 @@ class ScormCourseCreator extends Page
                 ->danger()
                 ->send();
         }
+    }
+
+    protected function resolveOrCreateTargetModuleIndex(?string $moduleHint): int
+    {
+        if ($moduleHint === null || trim($moduleHint) === '') {
+            return max(0, count($this->modules) - 1);
+        }
+
+        $hint = trim($moduleHint);
+        $hintLower = strtolower($hint);
+
+        // 1. Exact case-insensitive title match
+        foreach ($this->modules as $idx => $mod) {
+            if (strtolower(trim((string) ($mod['title'] ?? ''))) === $hintLower) {
+                return $idx;
+            }
+        }
+
+        // 2. Pure numeric module reference ("1", "2", ...)
+        if (ctype_digit($hint)) {
+            $zeroIdx = max(0, ((int) $hint) - 1);
+            if (isset($this->modules[$zeroIdx])) {
+                return $zeroIdx;
+            }
+        }
+
+        // 3. Smart prefix / substring / numbered module match
+        if (preg_match('/^(?:module|mod|unit|week|section)\s*(\d+)(?:\s*:\s*(.+))?$/i', $hint, $m)) {
+            $modNum = (int) $m[1];
+            $customSub = trim((string) ($m[2] ?? ''));
+
+            foreach ($this->modules as $idx => $mod) {
+                $existingTitle = trim((string) ($mod['title'] ?? ''));
+                if (preg_match('/^(?:module|mod|unit|week|section)\s*' . $modNum . '\b/i', $existingTitle)) {
+                    // If existing module is untouched default and uploaded file provides a specific module title, adopt it
+                    if ($customSub !== '' && $existingTitle === 'Module 1: Getting Started') {
+                        $this->modules[$idx]['title'] = $hint;
+                    }
+                    if ($customSub === '' || stripos($existingTitle, $customSub) !== false || $existingTitle === 'Module 1: Getting Started') {
+                        return $idx;
+                    }
+                }
+            }
+
+            if ($customSub === '' && $modNum >= 1 && isset($this->modules[$modNum - 1])) {
+                return $modNum - 1;
+            }
+        }
+
+        foreach ($this->modules as $idx => $mod) {
+            $existingLower = strtolower(trim((string) ($mod['title'] ?? '')));
+            if ($existingLower !== '' && (str_contains($existingLower, $hintLower) || str_contains($hintLower, $existingLower))) {
+                return $idx;
+            }
+        }
+
+        // 4. Auto-create new target module when file specifies one that doesn't exist yet
+        $newTitle = preg_match('/^(?:module|mod|unit|week|section)\b/i', $hint)
+            ? $hint
+            : ('Module ' . (count($this->modules) + 1) . ': ' . $hint);
+
+        $this->modules[] = [
+            'title' => $newTitle,
+            'items' => [],
+        ];
+
+        return count($this->modules) - 1;
     }
 
     public function importQuizQuestions(int $mIdx, int $iIdx, ScormCourseBuilderService $builder): void

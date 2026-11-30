@@ -128,31 +128,19 @@ class ScormCourseCreatorTest extends TestCase
             ->assertSee('Can I study this course offline?');
     }
 
-    public function test_step_three_shows_import_quiz_button_and_creates_quiz_from_uploaded_file(): void
+    public function test_step_three_smart_quiz_import_auto_detects_target_module_and_quiz_title(): void
     {
         $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
         $this->actingAs($admin);
 
-        $jsonPayload = json_encode([
-            [
-                'type' => 'mcq',
-                'question' => 'Which protocol tracks Experience API statements?',
-                'option_a' => 'FTP',
-                'option_b' => 'xAPI',
-                'option_c' => 'SMTP',
-                'option_d' => 'IMAP',
-                'answer' => 'B',
-                'explanation' => 'xAPI records Actor-Verb-Object statements.',
-            ],
-            [
-                'type' => 'tf',
-                'question' => 'SCORM 1.2 uses window.API.',
-                'answer' => 'True',
-                'explanation' => 'SCORM 1.2 exposes window.API to the SCO.',
-            ],
+        // 1. Multi-module CSV with `module` & `quiz_title` columns (no manual Target Module or Quiz Title input needed)
+        $csvContent = implode("\n", [
+            'module,quiz_title,type,question,option_a,option_b,option_c,option_d,answer,sample_answer,explanation',
+            'Module 1: Getting Started,Week 1 Mastery Quiz,mcq,Which protocol tracks Experience API statements?,FTP,xAPI,SMTP,IMAP,B,,xAPI records Actor-Verb-Object statements.',
+            'Module 2: Cloud Security,Security Audit Quiz,tf,Multi-factor authentication reduces account takeover risk.,True,False,,,A,,MFA adds a second verification factor.',
         ]);
 
-        $uploadedFile = UploadedFile::fake()->createWithContent('week-one-check.json', (string) $jsonPayload);
+        $uploadedCsv = UploadedFile::fake()->createWithContent('course-quizzes.csv', $csvContent);
 
         $component = Livewire::test(ScormCourseCreator::class)
             ->set('activeStep', 3)
@@ -160,19 +148,49 @@ class ScormCourseCreatorTest extends TestCase
             ->assertSee('Excel (.xlsx) Template')
             ->assertSee('JSON Template')
             ->assertSee('Import Quiz')
-            ->set('topQuizTitle', 'Week 1 Mastery Quiz')
-            ->set('topQuizImportFile', $uploadedFile)
+            ->assertDontSee('Quiz Title (Optional)')
+            ->set('topQuizImportFile', $uploadedCsv)
+            ->assertSee('Detected from file:')
+            ->assertSee('Week 1 Mastery Quiz')
+            ->assertSee('Module 2: Cloud Security')
             ->call('importNewQuizFromFile')
             ->assertSee('Week 1 Mastery Quiz')
+            ->assertSee('Security Audit Quiz')
             ->assertSee('Import Questions');
 
         $modules = $component->get('modules');
-        $quizItems = array_values(array_filter($modules[0]['items'], fn (array $item) => ($item['type'] ?? '') === 'quiz'));
+        $this->assertCount(2, $modules);
+        $this->assertSame('Module 1: Getting Started', $modules[0]['title']);
+        $this->assertSame('Module 2: Cloud Security', $modules[1]['title']);
 
-        $this->assertCount(1, $quizItems);
-        $this->assertSame('Week 1 Mastery Quiz', $quizItems[0]['title']);
-        $this->assertCount(2, $quizItems[0]['questions']);
-        $this->assertSame('Which protocol tracks Experience API statements?', $quizItems[0]['questions'][0]['question']);
-        $this->assertSame(1, $quizItems[0]['questions'][0]['correct_index']);
+        $mod1Quizzes = array_values(array_filter($modules[0]['items'], fn (array $item) => ($item['type'] ?? '') === 'quiz'));
+        $mod2Quizzes = array_values(array_filter($modules[1]['items'], fn (array $item) => ($item['type'] ?? '') === 'quiz'));
+
+        $this->assertCount(1, $mod1Quizzes);
+        $this->assertSame('Week 1 Mastery Quiz', $mod1Quizzes[0]['title']);
+        $this->assertSame(1, $mod1Quizzes[0]['questions'][0]['correct_index']);
+
+        $this->assertCount(1, $mod2Quizzes);
+        $this->assertSame('Security Audit Quiz', $mod2Quizzes[0]['title']);
+        $this->assertSame('tf', $mod2Quizzes[0]['questions'][0]['type']);
+
+        // 2. Filename-only fallback (when file has no module/quiz_title columns: "Module 2 - Zero Trust Check.json")
+        $legacyJson = json_encode([
+            [
+                'type' => 'short',
+                'question' => 'Name the principle of granting minimum required permissions.',
+                'sample_answer' => 'Least privilege',
+            ],
+        ]);
+        $filenameUpload = UploadedFile::fake()->createWithContent('Module 2 - Zero Trust Check.json', (string) $legacyJson);
+
+        $component->set('topQuizImportFile', $filenameUpload)
+            ->call('importNewQuizFromFile')
+            ->assertSee('Zero Trust Check');
+
+        $updatedModules = $component->get('modules');
+        $mod2QuizzesAfter = array_values(array_filter($updatedModules[1]['items'], fn (array $item) => ($item['type'] ?? '') === 'quiz'));
+        $this->assertCount(2, $mod2QuizzesAfter);
+        $this->assertSame('Zero Trust Check', $mod2QuizzesAfter[1]['title']);
     }
 }
