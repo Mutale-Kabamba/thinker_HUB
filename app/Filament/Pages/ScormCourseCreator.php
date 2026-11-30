@@ -8,6 +8,7 @@ use App\Services\ScormCourseBuilderService;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Str;
 use Livewire\WithFileUploads;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -45,6 +46,20 @@ class ScormCourseCreator extends Page
 
     // Per-item media upload staging
     public array $itemMediaUploads = [];
+
+    // Top-level Step 3 Quiz File Uploader (.csv, .xlsx, .json)
+    public $topQuizImportFile = null;
+    public int $topQuizTargetModule = 0;
+    public string $topQuizTitle = '';
+
+    // Top-level Step 3 Quiz File Uploader (.csv, .xlsx, .json)
+    public $topQuizImportFile = null;
+    public int $topQuizTargetModule = 0;
+    public string $topQuizTitle = '';
+
+    // Per-quiz question file upload staging (.csv, .xlsx, .json)
+    public array $quizImportFiles = [];
+    public array $quizImportAppend = [];
 
     // Modules & SCO Items
     public array $modules = [];
@@ -334,6 +349,167 @@ class ScormCourseCreator extends Page
     {
         unset($this->modules[$mIdx]['items'][$iIdx]['questions'][$qIdx]);
         $this->modules[$mIdx]['items'][$iIdx]['questions'] = array_values($this->modules[$mIdx]['items'][$iIdx]['questions'] ?? []);
+    }
+
+    public function downloadQuizTemplate(string $format, ScormCourseBuilderService $builder)
+    {
+        return $builder->downloadQuizTemplate($format);
+    }
+
+    public function importNewQuizFromFile(ScormCourseBuilderService $builder): void
+    {
+        if (! $this->topQuizImportFile) {
+            Notification::make()
+                ->title('Select a Quiz File First')
+                ->body('Choose a .csv, .xlsx, or .json quiz file before clicking Import Quiz.')
+                ->warning()
+                ->send();
+
+            return;
+        }
+
+        try {
+            $originalName = $this->topQuizImportFile->getClientOriginalName();
+            $imported = $builder->parseQuizQuestionsFromFile(
+                $this->topQuizImportFile->getRealPath(),
+                $originalName
+            );
+
+            if (empty($this->modules)) {
+                $this->modules = [
+                    [
+                        'title' => 'Module 1: Course Content',
+                        'items' => [],
+                    ],
+                ];
+            }
+
+            $mIdx = isset($this->modules[$this->topQuizTargetModule])
+                ? $this->topQuizTargetModule
+                : max(0, count($this->modules) - 1);
+
+            $baseFilename = trim((string) pathinfo($originalName, PATHINFO_FILENAME));
+            $defaultTitle = $baseFilename !== '' ? Str::headline($baseFilename) : 'Module Knowledge Check';
+            $quizTitle = trim($this->topQuizTitle) !== '' ? trim($this->topQuizTitle) : $defaultTitle;
+
+            $newQuiz = $this->blankItem('quiz', $quizTitle);
+            $newQuiz['questions'] = $imported;
+
+            $this->modules[$mIdx]['items'][] = $newQuiz;
+            $this->topQuizImportFile = null;
+            $this->topQuizTitle = '';
+
+            Notification::make()
+                ->title('Quiz Imported Successfully')
+                ->body('Created "' . $quizTitle . '" with ' . count($imported) . ' question(s).')
+                ->success()
+                ->send();
+        } catch (\Throwable $e) {
+            Notification::make()
+                ->title('Quiz Import Failed')
+                ->body($e->getMessage())
+                ->danger()
+                ->send();
+        }
+    }
+
+    public function importNewQuizFromFile(ScormCourseBuilderService $builder): void
+    {
+        if (! $this->topQuizImportFile) {
+            Notification::make()
+                ->title('Select a Quiz File First')
+                ->body('Choose a .csv, .xlsx, or .json quiz file before clicking Import Quiz.')
+                ->warning()
+                ->send();
+
+            return;
+        }
+
+        try {
+            $originalName = $this->topQuizImportFile->getClientOriginalName();
+            $imported = $builder->parseQuizQuestionsFromFile(
+                $this->topQuizImportFile->getRealPath(),
+                $originalName
+            );
+
+            if (empty($this->modules)) {
+                $this->modules = [
+                    [
+                        'title' => 'Module 1: Course Content',
+                        'items' => [],
+                    ],
+                ];
+            }
+
+            $mIdx = isset($this->modules[$this->topQuizTargetModule])
+                ? $this->topQuizTargetModule
+                : max(0, count($this->modules) - 1);
+
+            $baseFilename = trim((string) pathinfo($originalName, PATHINFO_FILENAME));
+            $defaultTitle = $baseFilename !== '' ? Str::headline($baseFilename) : 'Module Knowledge Check';
+            $quizTitle = trim($this->topQuizTitle) !== '' ? trim($this->topQuizTitle) : $defaultTitle;
+
+            $newQuiz = $this->blankItem('quiz', $quizTitle);
+            $newQuiz['questions'] = $imported;
+
+            $this->modules[$mIdx]['items'][] = $newQuiz;
+            $this->topQuizImportFile = null;
+            $this->topQuizTitle = '';
+
+            Notification::make()
+                ->title('Quiz Imported Successfully')
+                ->body('Created "' . $quizTitle . '" with ' . count($imported) . ' question(s).')
+                ->success()
+                ->send();
+        } catch (\Throwable $e) {
+            Notification::make()
+                ->title('Quiz Import Failed')
+                ->body($e->getMessage())
+                ->danger()
+                ->send();
+        }
+    }
+
+    public function importQuizQuestions(int $mIdx, int $iIdx, ScormCourseBuilderService $builder): void
+    {
+        $uploaded = $this->quizImportFiles[$mIdx][$iIdx] ?? null;
+        if (! $uploaded) {
+            Notification::make()
+                ->title('Select a Quiz File First')
+                ->body('Choose a .csv, .xlsx, or .json quiz file before clicking Import.')
+                ->warning()
+                ->send();
+
+            return;
+        }
+
+        try {
+            $imported = $builder->parseQuizQuestionsFromFile(
+                $uploaded->getRealPath(),
+                $uploaded->getClientOriginalName()
+            );
+
+            $append = ! empty($this->quizImportAppend[$mIdx][$iIdx]);
+            $existing = $this->modules[$mIdx]['items'][$iIdx]['questions'] ?? [];
+
+            $this->modules[$mIdx]['items'][$iIdx]['questions'] = $append
+                ? array_values(array_merge($existing, $imported))
+                : $imported;
+
+            unset($this->quizImportFiles[$mIdx][$iIdx]);
+
+            Notification::make()
+                ->title('Quiz Questions Imported')
+                ->body('Imported ' . count($imported) . ' question(s) successfully.')
+                ->success()
+                ->send();
+        } catch (\Throwable $e) {
+            Notification::make()
+                ->title('Quiz Import Failed')
+                ->body($e->getMessage())
+                ->danger()
+                ->send();
+        }
     }
 
     public function addChecklistItem(int $mIdx, int $iIdx): void

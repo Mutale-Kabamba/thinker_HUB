@@ -182,7 +182,7 @@
                         <input
                             type="file"
                             wire:model="importFile"
-                            accept=".docx,.md,.txt,.json,.csv,.html,.htm,.zip"
+                            accept=".docx,.xlsx,.md,.txt,.json,.csv,.html,.htm,.zip"
                             class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-teal-600 file:px-3.5 file:py-2 file:text-xs file:font-bold file:text-white hover:file:bg-teal-500 dark:text-slate-300"
                         />
                     </div>
@@ -368,6 +368,75 @@
         {{-- ========================================== --}}
         @if($activeStep === 3)
             <div class="space-y-5">
+                {{-- Starter Templates & Direct Bulk Quiz Import Bar --}}
+                <div class="rounded-2xl border border-teal-200/80 bg-teal-50/50 p-4 sm:p-5 dark:border-teal-900/60 dark:bg-slate-900 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <p class="text-xs font-bold text-slate-900 dark:text-white">Bulk Quiz Import &amp; Starter Templates</p>
+                            <p class="text-[11px] text-slate-600 dark:text-slate-400">Download a starter template, fill in your Multiple Choice, True/False, or Short Answer questions, and click Import Quiz below.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button type="button" wire:click="downloadQuizTemplate('csv')" class="rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 transition">
+                                CSV Template
+                            </button>
+                            <button type="button" wire:click="downloadQuizTemplate('xlsx')" class="rounded-lg border border-emerald-600 bg-white hover:bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 dark:bg-slate-800 dark:text-emerald-300 transition">
+                                Excel (.xlsx) Template
+                            </button>
+                            <button type="button" wire:click="downloadQuizTemplate('json')" class="rounded-lg border border-amber-500 bg-white hover:bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 dark:bg-slate-800 dark:text-amber-300 transition">
+                                JSON Template
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end border-t border-teal-200/70 pt-4 dark:border-slate-800">
+                        <div class="md:col-span-3">
+                            <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Target Module</label>
+                            <select
+                                wire:model="topQuizTargetModule"
+                                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                            >
+                                @foreach($modules as $mOptionIdx => $mOption)
+                                    <option value="{{ $mOptionIdx }}">{{ $mOption['title'] ?? ('Module ' . ($mOptionIdx + 1)) }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="md:col-span-3">
+                            <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Quiz Title (Optional)</label>
+                            <input
+                                type="text"
+                                wire:model="topQuizTitle"
+                                placeholder="e.g. Module 1 Assessment"
+                                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
+                            />
+                        </div>
+
+                        <div class="md:col-span-4">
+                            <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Choose CSV, Excel (.xlsx), or JSON File</label>
+                            <input
+                                type="file"
+                                wire:model="topQuizImportFile"
+                                accept=".csv,.xlsx,.json"
+                                class="block w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-600 file:mr-2.5 file:rounded-lg file:border-0 file:bg-teal-600 file:px-3 file:py-1 file:text-xs file:font-bold file:text-white hover:file:bg-teal-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
+                            />
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <button
+                                type="button"
+                                wire:click="importNewQuizFromFile"
+                                wire:loading.attr="disabled"
+                                wire:target="topQuizImportFile,importNewQuizFromFile"
+                                class="w-full rounded-xl bg-[#0A2D27] hover:bg-teal-800 disabled:opacity-60 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition"
+                            >
+                                <span wire:loading.remove wire:target="topQuizImportFile,importNewQuizFromFile">Import Quiz</span>
+                                <span wire:loading wire:target="topQuizImportFile">Uploading...</span>
+                                <span wire:loading wire:target="importNewQuizFromFile">Importing...</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 @php $foundQuiz = false; @endphp
                 @foreach($modules as $mIdx => $module)
                     @foreach(($module['items'] ?? []) as $iIdx => $item)
@@ -387,6 +456,36 @@
                                         <button type="button" wire:click="addQuestion({{ $mIdx }}, {{ $iIdx }}, 'mcq')" class="rounded-lg bg-teal-600 hover:bg-teal-500 px-3 py-1.5 text-xs font-bold text-white">+ Multiple Choice</button>
                                         <button type="button" wire:click="addQuestion({{ $mIdx }}, {{ $iIdx }}, 'tf')" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200">+ True / False</button>
                                         <button type="button" wire:click="addQuestion({{ $mIdx }}, {{ $iIdx }}, 'short')" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 dark:border-slate-700 dark:text-slate-200">+ Short Answer</button>
+                                    </div>
+                                </div>
+
+                                {{-- Per-Quiz File Importer (.csv, .xlsx, .json) --}}
+                                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
+                                    <div class="flex-1">
+                                        <label class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-500">Import Questions from CSV, Excel (.xlsx), or JSON</label>
+                                        <input
+                                            type="file"
+                                            wire:model="quizImportFiles.{{ $mIdx }}.{{ $iIdx }}"
+                                            accept=".csv,.xlsx,.json"
+                                            class="block w-full text-xs text-slate-600 file:mr-2.5 file:rounded-lg file:border-0 file:bg-slate-200 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-slate-800 hover:file:bg-slate-300 dark:text-slate-300"
+                                        />
+                                    </div>
+                                    <div class="flex items-center gap-3 shrink-0">
+                                        <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer">
+                                            <input type="checkbox" wire:model="quizImportAppend.{{ $mIdx }}.{{ $iIdx }}" class="rounded accent-teal-600" />
+                                            <span>Append to existing</span>
+                                        </label>
+                                        <button
+                                            type="button"
+                                            wire:click="importQuizQuestions({{ $mIdx }}, {{ $iIdx }})"
+                                            wire:loading.attr="disabled"
+                                            wire:target="quizImportFiles.{{ $mIdx }}.{{ $iIdx }},importQuizQuestions({{ $mIdx }}, {{ $iIdx }})"
+                                            class="rounded-lg bg-[#0A2D27] hover:bg-teal-800 disabled:opacity-60 px-4 py-2 text-xs font-bold text-white transition"
+                                        >
+                                            <span wire:loading.remove wire:target="quizImportFiles.{{ $mIdx }}.{{ $iIdx }},importQuizQuestions({{ $mIdx }}, {{ $iIdx }})">Import Questions</span>
+                                            <span wire:loading wire:target="quizImportFiles.{{ $mIdx }}.{{ $iIdx }}">Uploading...</span>
+                                            <span wire:loading wire:target="importQuizQuestions({{ $mIdx }}, {{ $iIdx }})">Importing...</span>
+                                        </button>
                                     </div>
                                 </div>
 
@@ -452,13 +551,13 @@
                 @if(!$foundQuiz)
                     <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900 space-y-3">
                         <p class="text-sm font-bold text-slate-800 dark:text-white">No Quiz SCOs added yet</p>
-                        <p class="text-xs text-slate-500">Click below to add an Interactive Quiz to your last module right now.</p>
+                        <p class="text-xs text-slate-500">Choose a CSV, Excel (.xlsx), or JSON file above and click Import Quiz, or start a blank quiz manually below.</p>
                         <button
                             type="button"
                             wire:click="addItem({{ max(0, count($modules) - 1) }}, 'quiz')"
                             class="rounded-xl bg-amber-500 hover:bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 transition"
                         >
-                            + Add Interactive Quiz to Module {{ count($modules) }}
+                            + Add Blank Interactive Quiz to Module {{ count($modules) }}
                         </button>
                     </div>
                 @endif

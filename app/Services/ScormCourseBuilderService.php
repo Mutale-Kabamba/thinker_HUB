@@ -35,6 +35,7 @@ class ScormCourseBuilderService
             return match ($ext) {
                 'json' => $this->parseJsonBlueprint((string) file_get_contents($fileAbsolutePath)),
                 'csv' => $this->parseCsvContent((string) file_get_contents($fileAbsolutePath), $originalFilename ?: 'Imported CSV'),
+                'xlsx' => $this->parseXlsxFile($fileAbsolutePath, $originalFilename ?: 'Imported Excel'),
                 'docx' => $this->parseDocxFile($fileAbsolutePath, $originalFilename ?: 'Imported Document'),
                 'zip' => $this->parseZipArchive($fileAbsolutePath, $originalFilename ?: 'Imported Archive'),
                 'html', 'htm' => $this->parseHtmlContent((string) file_get_contents($fileAbsolutePath), $originalFilename ?: 'Imported HTML'),
@@ -672,6 +673,253 @@ class ScormCourseBuilderService
         }
 
         return ['title' => $title, 'modules' => $modules];
+    }
+
+    /**
+     * Parse quiz questions directly from a CSV, Excel (.xlsx), or JSON file for the Interactive Quiz Builder.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function parseQuizQuestionsFromFile(string $filePath, string $originalFilename): array
+    {
+        if (! is_file($filePath)) {
+            throw new InvalidArgumentException('Uploaded quiz file could not be found.');
+        }
+
+        $ext = strtolower(pathinfo($originalFilename ?: $filePath, PATHINFO_EXTENSION));
+
+        if ($ext === 'json') {
+            $decoded = json_decode((string) file_get_contents($filePath), true, 512, JSON_THROW_ON_ERROR);
+            if (! is_array($decoded)) {
+                throw new InvalidArgumentException('Quiz JSON must be an array of question objects.');
+            }
+            $list = isset($decoded['questions']) && is_array($decoded['questions']) ? $decoded['questions'] : $decoded;
+            // Support both native {options, correct_index} and tabular {option_a..d, answer} JSON rows
+            if (! empty($list) && isset($list[0]) && is_array($list[0]) && ! isset($list[0]['options']) && (isset($list[0]['option_a']) || isset($list[0]['a']))) {
+                return $this->extractQuestionsFromAssocRows($list);
+            }
+
+            return $this->normalizeQuestionsArray($list);
+        }
+
+        if ($ext === 'xlsx') {
+            $grid = $this->readXlsxRows($filePath);
+            if (count($grid) < 2) {
+                throw new InvalidArgumentException('Excel sheet must include a header row and at least one question row.');
+            }
+            $headers = array_map(fn ($h) => strtolower(trim((string) $h)), array_shift($grid));
+            $assocRows = [];
+            foreach ($grid as $r) {
+                $assoc = [];
+                foreach ($headers as $i => $h) {
+                    if ($h !== '') {
+                        $assoc[$h] = trim((string) ($r[$i] ?? ''));
+                    }
+                }
+                $assocRows[] = $assoc;
+            }
+
+            return $this->extractQuestionsFromAssocRows($assocRows);
+        }
+
+        if ($ext === 'csv' || $ext === 'txt') {
+            $raw = preg_replace('/^\xEF\xBB\xBF/', '', (string) file_get_contents($filePath)) ?? '';
+            $grid = array_values(array_filter(array_map('str_getcsv', preg_split('/\r\n|\r|\n/', trim($raw)) ?: []), fn ($r) => ! empty(array_filter($r))));
+            if (count($grid) < 2) {
+                throw new InvalidArgumentException('CSV file must include a header row and at least one question row.');
+            }
+            $headers = array_map(fn ($h) => strtolower(trim((string) $h)), array_shift($grid));
+            $assocRows = [];
+            foreach ($grid as $r) {
+                $assoc = [];
+                foreach ($headers as $i => $h) {
+                    if ($h !== '') {
+                        $assoc[$h] = trim((string) ($r[$i] ?? ''));
+                    }
+                }
+                $assocRows[] = $assoc;
+            }
+
+            return $this->extractQuestionsFromAssocRows($assocRows);
+        }
+
+        throw new InvalidArgumentException('Unsupported quiz file format. Upload a .csv, .xlsx, or .json file.');
+    }
+
+    /**
+     * Generate a downloadable starter Quiz Template in CSV, XLSX (Excel), or JSON format.
+     */
+    public function downloadQuizTemplate(string $format): \Symfony\Component\HttpFoundation\StreamedResponse|\Symfony\Component\HttpFoundation\BinaryFileResponse
+    {
+        $headers = ['type', 'question', 'option_a', 'option_b', 'option_c', 'option_d', 'answer', 'sample_answer', 'explanation'];
+        $sampleRows = [
+            ['mcq', 'Which keyboard shortcut saves a document immediately?', 'Ctrl + P', 'Ctrl + S', 'Ctrl + Z', 'Ctrl + X', 'B', '', 'Ctrl + S saves changes immediately.'],
+            ['tf', 'Cloud storage allows files to be accessed across multiple devices.', 'True', 'False', '', '', 'A', '', 'Cloud storage syncs files across devices.'],
+            ['short', 'What does PDF stand for?', '', '', '', '', '', 'Portable Document Format', 'PDF stands for Portable Document Format.'],
+        ];
+
+        $fmt = strtolower(trim($format));
+
+        if ($fmt === 'json') {
+            $jsonPayload = [
+                [
+                    'type' => 'mcq',
+                    'question' => 'Which keyboard shortcut saves a document immediately?',
+                    'options' => ['Ctrl + P', 'Ctrl + S', 'Ctrl + Z', 'Ctrl + X'],
+                    'correct_index' => 1,
+                    'sample_answer' => '',
+                    'explanation' => 'Ctrl + S saves changes immediately.',
+                ],
+                [
+                    'type' => 'tf',
+                    'question' => 'Cloud storage allows files to be accessed across multiple devices.',
+                    'options' => ['True', 'False'],
+                    'correct_index' => 0,
+                    'sample_answer' => '',
+                    'explanation' => 'Cloud storage syncs files across devices.',
+                ],
+                [
+                    'type' => 'short',
+                    'question' => 'What does PDF stand for?',
+                    'options' => [],
+                    'correct_index' => 0,
+                    'sample_answer' => 'Portable Document Format',
+                    'explanation' => 'PDF stands for Portable Document Format.',
+                ],
+            ];
+
+            return response()->streamDownload(function () use ($jsonPayload): void {
+                echo json_encode($jsonPayload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+            }, 'thinkerhub-quiz-template.json', ['Content-Type' => 'application/json; charset=UTF-8']);
+        }
+
+        if ($fmt === 'xlsx') {
+            $tempPath = tempnam(sys_get_temp_dir(), 'thub_quiz_tpl_') . '.xlsx';
+            $writer = new \OpenSpout\Writer\XLSX\Writer;
+            $writer->openToFile($tempPath);
+            $writer->addRow(\OpenSpout\Common\Entity\Row::fromValues($headers));
+            foreach ($sampleRows as $row) {
+                $writer->addRow(\OpenSpout\Common\Entity\Row::fromValues($row));
+            }
+            $writer->close();
+
+            return response()->download($tempPath, 'thinkerhub-quiz-template.xlsx', [
+                'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ])->deleteFileAfterSend(true);
+        }
+
+        return response()->streamDownload(function () use ($headers, $sampleRows): void {
+            $out = fopen('php://output', 'w');
+            if ($out === false) {
+                return;
+            }
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, $headers);
+            foreach ($sampleRows as $row) {
+                fputcsv($out, $row);
+            }
+            fclose($out);
+        }, 'thinkerhub-quiz-template.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $assocRows
+     * @return array<int, array<string, mixed>>
+     */
+    private function extractQuestionsFromAssocRows(array $assocRows): array
+    {
+        $questions = [];
+        foreach ($assocRows as $assoc) {
+            $qText = trim((string) ($assoc['question'] ?? $assoc['question_text'] ?? ''));
+            if ($qText === '') {
+                continue;
+            }
+
+            $qType = strtolower(trim((string) ($assoc['type'] ?? 'mcq')));
+            if (! in_array($qType, ['mcq', 'tf', 'short'], true)) {
+                $qType = 'mcq';
+            }
+
+            $opts = array_values(array_filter([
+                trim((string) ($assoc['option_a'] ?? $assoc['a'] ?? '')),
+                trim((string) ($assoc['option_b'] ?? $assoc['b'] ?? '')),
+                trim((string) ($assoc['option_c'] ?? $assoc['c'] ?? '')),
+                trim((string) ($assoc['option_d'] ?? $assoc['d'] ?? '')),
+            ], fn ($v) => $v !== ''));
+
+            if ($qType === 'tf' && empty($opts)) {
+                $opts = ['True', 'False'];
+            } elseif ($qType === 'mcq' && empty($opts)) {
+                $opts = ['True', 'False'];
+            }
+
+            $ansRaw = strtoupper(trim((string) ($assoc['answer'] ?? $assoc['correct'] ?? 'A')));
+            $correctIdx = match ($ansRaw) {
+                'B', '2', 'FALSE' => 1,
+                'C', '3' => 2,
+                'D', '4' => 3,
+                default => 0,
+            };
+
+            $questions[] = [
+                'type' => $qType,
+                'question' => $qText,
+                'options' => $qType === 'short' ? [] : $opts,
+                'correct_index' => $qType === 'short' ? 0 : min($correctIdx, max(0, count($opts) - 1)),
+                'sample_answer' => trim((string) ($assoc['sample_answer'] ?? ($qType === 'short' ? ($assoc['answer'] ?? '') : ''))),
+                'explanation' => trim((string) ($assoc['explanation'] ?? '')),
+            ];
+        }
+
+        if (empty($questions)) {
+            throw new InvalidArgumentException('No valid question rows were found in the uploaded file.');
+        }
+
+        return $questions;
+    }
+
+    /**
+     * Read rows from an Excel (.xlsx) workbook using OpenSpout.
+     *
+     * @return array<int, array<int, string>>
+     */
+    private function readXlsxRows(string $xlsxPath): array
+    {
+        $reader = new \OpenSpout\Reader\XLSX\Reader;
+        $reader->open($xlsxPath);
+        $rows = [];
+        foreach ($reader->getSheetIterator() as $sheet) {
+            foreach ($sheet->getRowIterator() as $row) {
+                $vals = array_map(fn ($cell) => trim((string) $cell->getValue()), $row->getCells());
+                if (! empty(array_filter($vals, fn ($v) => $v !== ''))) {
+                    $rows[] = $vals;
+                }
+            }
+            break;
+        }
+        $reader->close();
+
+        return $rows;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function parseXlsxFile(string $xlsxPath, string $filename): array
+    {
+        $grid = $this->readXlsxRows($xlsxPath);
+        if (count($grid) < 2) {
+            throw new InvalidArgumentException('Excel sheet must include a header row and at least one data row.');
+        }
+        $csvBuffer = fopen('php://temp', 'r+');
+        foreach ($grid as $r) {
+            fputcsv($csvBuffer, $r);
+        }
+        rewind($csvBuffer);
+        $csvText = (string) stream_get_contents($csvBuffer);
+        fclose($csvBuffer);
+
+        return $this->parseCsvContent($csvText, $filename);
     }
 
     /**

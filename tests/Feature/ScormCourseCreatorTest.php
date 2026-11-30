@@ -14,6 +14,7 @@ use App\Models\ScormPackage;
 use App\Models\User;
 use App\Services\ScormCourseBuilderService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -69,6 +70,19 @@ class ScormCourseCreatorTest extends TestCase
         } finally {
             @unlink($docxPath);
         }
+
+        // 4. Quiz Builder CSV, Excel (.xlsx), and JSON template generation + roundtrip import
+        $xlsxResponse = $builder->downloadQuizTemplate('xlsx');
+        $xlsxFilePath = $xlsxResponse->getFile()->getPathname();
+        $xlsxQuestions = $builder->parseQuizQuestionsFromFile($xlsxFilePath, 'thinkerhub-quiz-template.xlsx');
+        @unlink($xlsxFilePath);
+
+        $this->assertCount(3, $xlsxQuestions);
+        $this->assertSame('mcq', $xlsxQuestions[0]['type']);
+        $this->assertSame(1, $xlsxQuestions[0]['correct_index']);
+        $this->assertSame('tf', $xlsxQuestions[1]['type']);
+        $this->assertSame('short', $xlsxQuestions[2]['type']);
+        $this->assertSame('Portable Document Format', $xlsxQuestions[2]['sample_answer']);
     }
 
     public function test_scorm_course_creator_publishes_multi_sco_course_with_quiz_and_all_classroom_tabs(): void
@@ -112,5 +126,53 @@ class ScormCourseCreatorTest extends TestCase
             ->assertSee('4. Module Mastery Quiz')
             ->assertSee('Welcome to Practical AI & Workplace Automation!')
             ->assertSee('Can I study this course offline?');
+    }
+
+    public function test_step_three_shows_import_quiz_button_and_creates_quiz_from_uploaded_file(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+        $this->actingAs($admin);
+
+        $jsonPayload = json_encode([
+            [
+                'type' => 'mcq',
+                'question' => 'Which protocol tracks Experience API statements?',
+                'option_a' => 'FTP',
+                'option_b' => 'xAPI',
+                'option_c' => 'SMTP',
+                'option_d' => 'IMAP',
+                'answer' => 'B',
+                'explanation' => 'xAPI records Actor-Verb-Object statements.',
+            ],
+            [
+                'type' => 'tf',
+                'question' => 'SCORM 1.2 uses window.API.',
+                'answer' => 'True',
+                'explanation' => 'SCORM 1.2 exposes window.API to the SCO.',
+            ],
+        ]);
+
+        $uploadedFile = UploadedFile::fake()->createWithContent('week-one-check.json', (string) $jsonPayload);
+
+        $component = Livewire::test(ScormCourseCreator::class)
+            ->set('activeStep', 3)
+            ->assertSee('CSV Template')
+            ->assertSee('Excel (.xlsx) Template')
+            ->assertSee('JSON Template')
+            ->assertSee('Import Quiz')
+            ->set('topQuizTitle', 'Week 1 Mastery Quiz')
+            ->set('topQuizImportFile', $uploadedFile)
+            ->call('importNewQuizFromFile')
+            ->assertSee('Week 1 Mastery Quiz')
+            ->assertSee('Import Questions');
+
+        $modules = $component->get('modules');
+        $quizItems = array_values(array_filter($modules[0]['items'], fn (array $item) => ($item['type'] ?? '') === 'quiz'));
+
+        $this->assertCount(1, $quizItems);
+        $this->assertSame('Week 1 Mastery Quiz', $quizItems[0]['title']);
+        $this->assertCount(2, $quizItems[0]['questions']);
+        $this->assertSame('Which protocol tracks Experience API statements?', $quizItems[0]['questions'][0]['question']);
+        $this->assertSame(1, $quizItems[0]['questions'][0]['correct_index']);
     }
 }
