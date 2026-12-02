@@ -104,7 +104,7 @@
                     <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold tabular-nums shadow-sm" style="background-color: #ffffff; color: #5b21b6; border: 1.5px solid #ddd6fe;">
                         {{ $hasMultipleOptions ? 'From ' : '' }}K{{ number_format($startingFee, 0) }}
                     </span>
-                @elseif ($isOpenEnrollment)
+                @elseif ($isFreeCourse || $isOpenEnrollment)
                     <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold shadow-sm" style="background-color: #ecfdf5; color: #047857; border: 1.5px solid #a7f3d0;">
                         Free
                     </span>
@@ -188,12 +188,9 @@
                 <span class="mt-1 inline-block text-lg sm:text-xl font-extrabold tabular-nums leading-none" style="color: #7c3aed;">
                     K{{ number_format($startingFee, 0) }}
                 </span>
-            @elseif ($isOpenEnrollment)
-                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 leading-none">Tuition</span>
-                <span class="mt-1 inline-block text-lg font-extrabold leading-none" style="color: #10b981;">Free</span>
             @else
-                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 leading-none">Access</span>
-                <span class="mt-1 inline-block text-xs font-extrabold text-slate-600 leading-none">Selected Cohort</span>
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 leading-none">Course Fee</span>
+                <span class="mt-1 inline-block text-lg font-extrabold leading-none" style="color: #10b981;">Free</span>
             @endif
         </div>
 

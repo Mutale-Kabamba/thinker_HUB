@@ -182,6 +182,18 @@ class ModernEdtechThemeSmokeTest extends TestCase
             'is_open_enrollment' => true,
         ]);
 
+        $jsonFreeRepeaterCourse = Course::create([
+            'title' => 'AI Literacy Starter Cohort',
+            'slug' => 'ai-literacy-starter-cohort',
+            'code' => 'AIL-102',
+            'overview' => 'Free starter cohort with duration in amount field.',
+            'fees' => json_encode([
+                ['category' => 'group', 'level' => 'Beginner', 'amount' => 'Free (6 Weeks)', 'duration' => '6 Weeks'],
+            ]),
+            'is_active' => true,
+            'is_open_enrollment' => false,
+        ]);
+
         $this->assertTrue($nullFeeCourse->isFreeCourse());
         $this->assertFalse($nullFeeCourse->isPayable());
         $this->assertSame(0.0, $nullFeeCourse->getNumericFeeForOption('Beginner'));
@@ -190,13 +202,20 @@ class ModernEdtechThemeSmokeTest extends TestCase
         $this->assertFalse($textFreeCourse->isPayable());
         $this->assertSame(0.0, $textFreeCourse->getNumericFeeForOption('Beginner'));
 
-        // Public catalog & course detail must show Free and NOT invent K1,500 or K4
+        $this->assertTrue($jsonFreeRepeaterCourse->isFreeCourse());
+        $this->assertFalse($jsonFreeRepeaterCourse->isPayable());
+        $this->assertSame(0.0, $jsonFreeRepeaterCourse->getNumericFee());
+
+        // Public catalog & course detail must show Free and NOT invent K1,500, K4, or K6
         $this->get(route('landing.courses'))
             ->assertOk()
             ->assertSee('Open Web Literacy')
+            ->assertSee('AI Literacy Starter Cohort')
             ->assertSee('Free')
             ->assertDontSee('K1,500')
-            ->assertDontSee('K4');
+            ->assertDontSee('K4')
+            ->assertDontSee('K6')
+            ->assertDontSee('Selected Cohort');
 
         $this->get(route('landing.courses.show', ['course' => $nullFeeCourse->id, 'slug' => 'open-web-literacy']))
             ->assertOk()
