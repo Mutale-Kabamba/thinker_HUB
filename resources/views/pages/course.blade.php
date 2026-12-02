@@ -772,15 +772,18 @@
                     @php
                         $avgRating = (float) ($course->average_rating ?? ($course->ratings_avg_rating ?? 0));
                         $ratingCount = (int) ($course->review_count ?? ($course->ratings_count ?? 0));
-                        $feeOptions = $course->getFeeOptions();
+                        $isFreeCourse = $course->isFreeCourse();
+                        $feeOptions = $isFreeCourse ? [] : $course->getFeeOptions();
                         $hasMultipleOptions = count($feeOptions) > 1;
                         $positiveHeroAmounts = array_values(array_filter(
                             array_map(static fn (array $opt): float => (float) ($opt['amount'] ?? 0), $feeOptions),
                             static fn (float $amt): bool => $amt > 0
                         ));
-                        $heroDisplayFee = ! empty($positiveHeroAmounts)
-                            ? (float) min($positiveHeroAmounts)
-                            : (float) $course->getNumericFee();
+                        $heroDisplayFee = $isFreeCourse
+                            ? 0.0
+                            : (! empty($positiveHeroAmounts)
+                                ? (float) min($positiveHeroAmounts)
+                                : (float) $course->getNumericFee());
                     @endphp
                     <div class="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-600 relative z-10">
                         <x-rating-stars :rating="$avgRating" :count="$ratingCount" size="sm" />
@@ -855,9 +858,9 @@
                                     <span>Enroll &amp; Pay (Instant Access)</span>
                                 </button>
                             @else
-                                <a href="{{ route('checkout.show', $singleOptionParams) }}" class="et-btn-orange inline-flex items-center gap-2 px-7 py-3.5 text-xs sm:text-sm font-bold">
-                                    <i class="fa-solid fa-credit-card"></i>
-                                    <span>Enroll &amp; Pay (Instant Access)</span>
+                                <a href="{{ $heroDisplayFee > 0 ? route('checkout.show', $singleOptionParams) : route('register', ['course' => $course->id]) }}" class="et-btn-orange inline-flex items-center gap-2 px-7 py-3.5 text-xs sm:text-sm font-bold">
+                                    <i class="fa-solid {{ $heroDisplayFee > 0 ? 'fa-credit-card' : 'fa-graduation-cap' }}"></i>
+                                    <span>{{ $heroDisplayFee > 0 ? 'Enroll & Pay (Instant Access)' : 'Enroll Free (Instant Access)' }}</span>
                                 </a>
                             @endif
                         @else
@@ -1061,7 +1064,7 @@
                         <div class="rounded-2xl border border-slate-200/90 bg-white p-6 space-y-5 shadow-2xs">
                             <div class="flex items-center justify-between gap-2 flex-wrap">
                                 <div class="flex items-center gap-2">
-                                    <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-teal-50 text-teal-600 text-xs"><i class="fa-solid fa-tags"></i></span>
+                                    <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-purple-50 text-purple-600 text-xs"><i class="fa-solid fa-tags"></i></span>
                                     <h3 class="text-base font-bold text-slate-900">Tuition &amp; Fee Structure</h3>
                                 </div>
                                 <span class="text-[11px] font-medium text-slate-500">Click any level to inspect its progression roadmap</span>
@@ -1073,7 +1076,7 @@
                                         <div class="flex items-center gap-2">
                                             <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">{{ $section['label'] }}</h4>
                                             @if(!empty($section['badge']))
-                                                <span class="rounded-full bg-teal-50 px-2.5 py-0.5 text-[10px] font-semibold text-teal-700 border border-teal-200/60">{{ $section['badge'] }}</span>
+                                                <span class="rounded-full bg-purple-50 px-2.5 py-0.5 text-[10px] font-semibold text-purple-700 border border-purple-200/60">{{ $section['badge'] }}</span>
                                             @endif
                                         </div>
                                         <div class="overflow-hidden rounded-xl border border-slate-200/90 divide-y divide-slate-100">
@@ -1087,7 +1090,7 @@
                                                     $levelName = $row['level'] !== '' ? $row['level'] : 'Level';
                                                     $levelInfo = $getLevelGuidelines($levelName);
                                                 @endphp
-                                                <div class="hub-fee-row grid grid-cols-[1fr_95px_75px] sm:grid-cols-[1fr_130px_100px] w-full items-center gap-2 sm:gap-4 bg-white px-4 py-3 transition hover:bg-teal-50/30">
+                                                <div class="hub-fee-row grid grid-cols-[1fr_95px_75px] sm:grid-cols-[1fr_130px_100px] w-full items-center gap-2 sm:gap-4 bg-white px-4 py-3 transition hover:bg-purple-50/30">
                                                     <div class="min-w-0 text-left">
                                                         <button
                                                             type="button"
@@ -1096,10 +1099,10 @@
                                                             class="group/level inline-flex flex-wrap items-center gap-2 text-left focus:outline-none cursor-pointer max-w-full"
                                                             title="Click to view {{ $levelName }} Progression Roadmap"
                                                         >
-                                                            <span class="text-xs sm:text-sm font-bold text-slate-800 group-hover/level:text-teal-700 transition leading-snug">
+                                                            <span class="text-xs sm:text-sm font-bold text-slate-800 group-hover/level:text-purple-700 transition leading-snug">
                                                                 {{ $row['level'] !== '' ? $row['level'] : '-' }}
                                                             </span>
-                                                            <span class="inline-flex items-center gap-1 rounded-full bg-teal-50 border border-teal-200/80 px-2 py-0.5 text-[10px] font-semibold text-teal-700 group-hover/level:bg-teal-600 group-hover/level:text-white group-hover/level:border-teal-600 transition-colors whitespace-nowrap">
+                                                            <span class="inline-flex items-center gap-1 rounded-full bg-purple-50 border border-purple-200/80 px-2 py-0.5 text-[10px] font-semibold text-purple-700 group-hover/level:bg-purple-600 group-hover/level:text-white group-hover/level:border-purple-600 transition-colors whitespace-nowrap">
                                                                 <i class="fa-regular fa-eye text-[9px]"></i>
                                                                 <span>Roadmap</span>
                                                             </span>
@@ -1200,7 +1203,7 @@
                             <dd class="font-bold text-slate-900 text-right truncate max-w-[180px]" title="{{ $course->instructor_label }}">
                                 @if ($course->instructors->isNotEmpty())
                                     @foreach ($course->instructors as $inst)
-                                        <a href="{{ route('landing.instructors.show', ['instructor' => $inst->id, 'slug' => \Illuminate\Support\Str::slug($inst->name ?: (string) $inst->id)]) }}" class="text-teal-700 hover:text-[#0a2d27] hover:underline underline-offset-2 transition">{{ $inst->name }}</a>@if (! $loop->last)<span class="text-slate-400"> / </span>@endif
+                                        <a href="{{ route('landing.instructors.show', ['instructor' => $inst->id, 'slug' => \Illuminate\Support\Str::slug($inst->name ?: (string) $inst->id)]) }}" class="font-bold text-purple-700 hover:text-purple-900 hover:underline underline-offset-2 transition">{{ $inst->name }}</a>@if (! $loop->last)<span class="text-slate-400"> / </span>@endif
                                     @endforeach
                                 @else
                                     {{ $course->instructor_label }}

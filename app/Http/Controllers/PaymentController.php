@@ -92,11 +92,11 @@ class PaymentController extends Controller
             $feeAmount = (float) $matchedOption['amount'];
         } else {
             $feeAmount = $course->getNumericFeeForOption($selectedLevel, $selectedMode);
-            if ($feeAmount <= 0) {
+            if ($feeAmount <= 0 && ! $course->isFreeCourse()) {
                 $feeAmount = $course->getNumericFee();
             }
-            if ($feeAmount <= 0) {
-                $feeAmount = 1500.00;
+            if ($course->isFreeCourse()) {
+                $feeAmount = 0.0;
             }
         }
 
@@ -137,11 +137,11 @@ class PaymentController extends Controller
         $email = $request->input('email') ? (string) $request->input('email') : (Auth::user()?->email);
 
         $feeAmount = $course->getNumericFeeForOption($track, $mode);
-        if ($feeAmount <= 0) {
+        if ($feeAmount <= 0 && ! $course->isFreeCourse()) {
             $feeAmount = $course->getNumericFee();
         }
-        if ($feeAmount <= 0) {
-            $feeAmount = 1500.00;
+        if ($course->isFreeCourse()) {
+            $feeAmount = 0.0;
         }
 
         $result = $promoCodeService->validateCode(
@@ -192,11 +192,11 @@ class PaymentController extends Controller
             $track = (string) $request->input('track', 'Beginner');
             $mode = (string) $request->input('mode', 'group');
             $feeAmount = $course->getNumericFeeForOption($track, $mode);
-            if ($feeAmount <= 0) {
+            if ($feeAmount <= 0 && ! $course->isFreeCourse()) {
                 $feeAmount = $course->getNumericFee();
             }
-            if ($feeAmount <= 0) {
-                $feeAmount = 1500.00;
+            if ($course->isFreeCourse()) {
+                $feeAmount = 0.0;
             }
 
             $email = $currentUser ? $currentUser->email : (string) $request->input('email');

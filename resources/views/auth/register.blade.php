@@ -149,7 +149,8 @@
                                     data-requires-payment="{{ ! empty($course->requires_payment_approval) ? '1' : '0' }}"
                                     data-payment-message="{{ $course->payment_contact_message }}"
                                     data-title="{{ $course->title }}"
-                                    data-fee="{{ method_exists($course, 'getNumericFee') ? $course->getNumericFee() : 1500 }}"
+                                    data-free="{{ method_exists($course, 'isFreeCourse') && $course->isFreeCourse() ? '1' : '0' }}"
+                                    data-fee="{{ method_exists($course, 'getNumericFee') ? $course->getNumericFee() : 0 }}"
                                     data-fees-by-level="{{ json_encode($feesByLevel) }}"
                                     data-fee-options="{{ json_encode($courseFeeOptions) }}"
                                     @selected((string) old('course_id') === (string) $course->id)
@@ -285,7 +286,8 @@
                                 data-requires-payment="{{ ! empty($course->requires_payment_approval) ? '1' : '0' }}"
                                 data-payment-message="{{ $course->payment_contact_message }}"
                                 data-title="{{ $course->title }}"
-                                data-fee="{{ method_exists($course, 'getNumericFee') ? $course->getNumericFee() : 1500 }}"
+                                data-free="{{ method_exists($course, 'isFreeCourse') && $course->isFreeCourse() ? '1' : '0' }}"
+                                data-fee="{{ method_exists($course, 'getNumericFee') ? $course->getNumericFee() : 0 }}"
                                 data-fees-by-level="{{ json_encode($feesByLevel) }}"
                                 data-fee-options="{{ json_encode($courseFeeOptions) }}"
                                 @disabled($isLockedCourse)>
@@ -435,7 +437,7 @@
                     });
                 } else {
                     ['Beginner', 'Intermediate', 'Advanced'].forEach(function (lvl) {
-                        var amt = feesByLevel[lvl] ? parseFloat(feesByLevel[lvl]) : (opt ? (parseFloat(opt.getAttribute('data-fee') || '0') || 1500) : 0);
+                        var amt = feesByLevel && typeof feesByLevel[lvl] !== 'undefined' ? parseFloat(feesByLevel[lvl]) : (opt ? (parseFloat(opt.getAttribute('data-fee') || '0') || 0) : 0);
                         var formatted = amt > 0 ? ' — ZMW ' + Number(amt).toLocaleString('en-ZM', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
                         items.push({
                             level: lvl,
@@ -475,6 +477,8 @@
                 var opt = courseSelect.options[courseSelect.selectedIndex];
                 if (!opt) return 0;
 
+                if (opt.getAttribute('data-free') === '1') return 0;
+
                 if (trackSelect && trackSelect.selectedIndex >= 0) {
                     var selTrackOpt = trackSelect.options[trackSelect.selectedIndex];
                     if (selTrackOpt && selTrackOpt.hasAttribute('data-amount')) {
@@ -484,11 +488,11 @@
                 }
 
                 var track = trackSelect && trackSelect.value ? trackSelect.value : 'Beginner';
-                var defaultFee = parseFloat(opt.getAttribute('data-fee') || '0') || 1500;
+                var defaultFee = parseFloat(opt.getAttribute('data-fee') || '0') || 0;
                 try {
                     var map = JSON.parse(opt.getAttribute('data-fees-by-level') || '{}');
-                    if (track && map && map[track]) {
-                        return parseFloat(map[track]);
+                    if (track && map && typeof map[track] !== 'undefined') {
+                        return parseFloat(map[track]) || 0;
                     }
                 } catch (e) {}
                 return defaultFee;
@@ -765,7 +769,7 @@
                     const track = trackEl ? trackEl.value : 'Beginner';
                     const fee = typeof window.getFeeForSelection === 'function'
                         ? window.getFeeForSelection(selectEl, trackEl)
-                        : (option.getAttribute('data-fee') || 1500);
+                        : (option.getAttribute('data-free') === '1' ? 0 : (option.getAttribute('data-fee') || 0));
 
                     // The user is authenticated on the backend now, so hide guest fields
                     const guestFields = document.getElementById('chk-guest-fields');

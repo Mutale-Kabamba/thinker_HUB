@@ -111,7 +111,8 @@
                                 data-requires-payment="{{ ! empty($course->requires_payment_approval) ? '1' : '0' }}"
                                 data-payment-message="{{ $course->payment_contact_message }}"
                                 data-title="{{ $course->title }}"
-                                data-fee="{{ method_exists($course, 'getNumericFee') ? $course->getNumericFee() : 1500 }}"
+                                data-free="{{ method_exists($course, 'isFreeCourse') && $course->isFreeCourse() ? '1' : '0' }}"
+                                data-fee="{{ method_exists($course, 'getNumericFee') ? $course->getNumericFee() : 0 }}"
                                 data-fees-by-level="{{ json_encode($feesByLevel) }}"
                                 @disabled($isLockedCourse)>
                                 {{ $course->code }} - {{ $course->title }}{{ $isLockedCourse ? ' (Locked)' : '' }}
@@ -200,12 +201,13 @@
                 if (!courseSelect || !courseSelect.value) return 0;
                 var opt = courseSelect.options[courseSelect.selectedIndex];
                 if (!opt) return 0;
+                if (opt.getAttribute('data-free') === '1') return 0;
                 var track = trackSelect ? trackSelect.value : 'Beginner';
-                var defaultFee = parseFloat(opt.getAttribute('data-fee') || '0') || 1500;
+                var defaultFee = parseFloat(opt.getAttribute('data-fee') || '0') || 0;
                 try {
                     var map = JSON.parse(opt.getAttribute('data-fees-by-level') || '{}');
-                    if (track && map && map[track]) {
-                        return parseFloat(map[track]);
+                    if (track && map && typeof map[track] !== 'undefined') {
+                        return parseFloat(map[track]) || 0;
                     }
                 } catch (e) {}
                 return defaultFee;
