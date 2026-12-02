@@ -9,7 +9,7 @@
             'slug' => \Illuminate\Support\Str::slug($course->title ?: ($course->code ?: (string) $course->id)),
         ]);
         $seoCourseDesc = $course->overview ?: ($course->description ?: 'Tutor-led, practical course on think.er HUB for learners ready to upskill.');
-        $seoStartingFee = (float) $course->getNumericFee();
+        $seoStartingFee = $course->isFreeCourse() ? 0.0 : (float) $course->getNumericFee();
         $seoAvgRating = (float) ($course->average_rating ?? ($course->ratings_avg_rating ?? 0));
         $seoRatingCount = (int) ($course->review_count ?? ($course->ratings_count ?? 0));
         $kType = '@' . 'type';
@@ -811,10 +811,8 @@
                                     K{{ number_format($heroDisplayFee, 0) }}
                                 </span>
                                 <span class="text-xs font-semibold text-slate-400 ml-0.5">ZMW</span>
-                            @elseif (! $isLockedCourse)
-                                <span class="text-2xl font-extrabold" style="color: #10b981;">Free Enrollment</span>
                             @else
-                                <span class="text-base font-extrabold text-slate-700">Selected Cohort</span>
+                                <span class="text-2xl font-extrabold" style="color: #10b981;">Free Enrollment</span>
                             @endif
                         </div>
 
@@ -1170,10 +1168,8 @@
                                 </span>
                                 <span class="text-xs font-bold text-slate-400">ZMW</span>
                             </div>
-                        @elseif (! $isLockedCourse)
-                            <p class="mt-1 text-2xl font-extrabold leading-none" style="color: #10b981;">Free</p>
                         @else
-                            <p class="mt-1 text-base font-extrabold text-slate-700 leading-none">Cohort Tuition</p>
+                            <p class="mt-1 text-2xl font-extrabold leading-none" style="color: #10b981;">Free</p>
                         @endif
 
                         @if (($hasMultipleOptions ?? false) && ! empty($feeOptions))

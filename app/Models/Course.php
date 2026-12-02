@@ -440,6 +440,35 @@ class Course extends Model
         ];
     }
 
+    private static function parseMonetaryAmount(mixed $raw): float
+    {
+        if (is_numeric($raw)) {
+            $val = (float) $raw;
+            return $val > 0 ? $val : 0.0;
+        }
+
+        if (! is_string($raw)) {
+            return 0.0;
+        }
+
+        $trimmed = trim($raw);
+        if ($trimmed === '') {
+            return 0.0;
+        }
+
+        if (preg_match('/\bfree\b/i', $trimmed) === 1 && preg_match('/(?:ZMW|K|USD|\$)\s*[\d,]*[1-9][\d.,]*/i', $trimmed) !== 1) {
+            return 0.0;
+        }
+
+        if (preg_match('/(?:ZMW|K|USD|\$)\s*([\d,]+(?:\.\d+)?)/i', $trimmed, $m) === 1) {
+            $val = (float) str_replace(',', '', (string) $m[1]);
+            return $val > 0 ? $val : 0.0;
+        }
+
+        $clean = (float) str_replace(',', '', (string) preg_replace('/[^\d.,]/', '', $trimmed));
+        return $clean > 0 ? $clean : 0.0;
+    }
+
     public function getNumericFee(): float
     {
         $fees = trim((string) $this->fees);
@@ -458,26 +487,14 @@ class Course extends Model
         $decoded = json_decode($fees, true);
         if (is_array($decoded)) {
             $extractFromEntry = static function (mixed $entry): float {
-                if (is_numeric($entry)) {
-                    return (float) $entry > 0 ? (float) $entry : 0.0;
-                }
-                if (is_string($entry)) {
-                    if (preg_match('/(?:ZMW|K|USD|\$)\s*([\d,]+(?:\.\d+)?)/i', $entry, $m) === 1) {
-                        return (float) str_replace(',', '', $m[1]);
-                    }
-                    $clean = (float) str_replace(',', '', (string) preg_replace('/[^\d.,]/', '', $entry));
-                    return $clean > 0 ? $clean : 0.0;
-                }
                 if (is_array($entry)) {
-                    $raw = $entry['amount'] ?? $entry['fee'] ?? null;
-                    if ($raw !== null) {
-                        $clean = (float) str_replace(',', '', (string) preg_replace('/[^\d.,]/', '', (string) $raw));
-                        if ($clean > 0) {
-                            return $clean;
-                        }
+                    if (array_key_exists('amount', $entry) || array_key_exists('fee', $entry)) {
+                        $raw = $entry['amount'] ?? $entry['fee'] ?? null;
+                        return $raw !== null ? self::parseMonetaryAmount($raw) : 0.0;
                     }
+                    return 0.0;
                 }
-                return 0.0;
+                return self::parseMonetaryAmount($entry);
             };
 
             foreach (['group', 'one_on_one', 'self_paced'] as $sectionKey) {
@@ -497,10 +514,12 @@ class Course extends Model
                     if ($val > 0) {
                         return $val;
                     }
-                    foreach ($entry as $subEntry) {
-                        $val = $extractFromEntry($subEntry);
-                        if ($val > 0) {
-                            return $val;
+                    if (! array_key_exists('amount', $entry) && ! array_key_exists('fee', $entry)) {
+                        foreach ($entry as $subEntry) {
+                            $val = $extractFromEntry($subEntry);
+                            if ($val > 0) {
+                                return $val;
+                            }
                         }
                     }
                 } else {
@@ -510,6 +529,8 @@ class Course extends Model
                     }
                 }
             }
+
+            return 0.0;
         }
 
         if (preg_match('/(?:ZMW|K|USD|\$)\s*([\d,]+(?:\.\d+)?)/i', $fees, $currencyMatch) === 1) {
@@ -577,14 +598,7 @@ class Course extends Model
             return \App\Filament\Resources\Courses\Schemas\CourseForm::normalizeLevel($raw);
         };
 
-        $parseAmount = static function (mixed $raw): float {
-            if (is_numeric($raw)) return (float) $raw;
-            if (is_string($raw)) {
-                $clean = (float) str_replace(',', '', (string) preg_replace('/[^\d.,]/', '', $raw));
-                return $clean > 0 ? $clean : 0.0;
-            }
-            return 0.0;
-        };
+        $parseAmount = static fn (mixed $raw): float => self::parseMonetaryAmount($raw);
 
         $levelRegex = 'Advanced\s*\(\s*Beginner\s+to\s+Advanced\s*\)|Advanced\s*\(\s*Intermediate\s+to\s+Advanced\s*\)|Intermediate\s*\(\s*Beginner\s+to\s+Intermediate\s*\)|Beginner|Intermediate|Advanced';
 
