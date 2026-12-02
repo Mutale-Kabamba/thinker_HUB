@@ -35,11 +35,11 @@ class StudentPanelProvider extends PanelProvider
             ->brandLogoHeight('2.1rem')
             ->login(SharedLogin::class)
             ->colors([
-                'primary' => Color::Teal,
+                'primary' => Color::Violet,
                 'gray' => Color::Slate,
-                'info' => Color::Sky,
+                'info' => Color::Indigo,
                 'success' => Color::Emerald,
-                'warning' => Color::Amber,
+                'warning' => Color::Orange,
                 'danger' => Color::Rose,
             ])
             ->font('Plus Jakarta Sans', url: 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap')
@@ -91,7 +91,7 @@ class StudentPanelProvider extends PanelProvider
             )
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
-                fn (): string => view('filament.partials.panel-theme')->render(),
+                fn (): string => view('filament.partials.panel-theme')->render() . view('filament.student.partials.student-theme')->render(),
             )
             ->renderHook(
                 PanelsRenderHook::HEAD_END,

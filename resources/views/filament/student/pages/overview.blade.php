@@ -77,7 +77,7 @@
                                     </span>
                                 </div>
 
-                                <h1 class="text-sm sm:text-xl md:text-2xl font-black text-white tracking-tight leading-snug line-clamp-1 sm:line-clamp-2">
+                                <h1 class="et-serif text-base sm:text-xl md:text-2xl font-extrabold text-white tracking-tight leading-snug line-clamp-1 sm:line-clamp-2">
                                     {{ $banner['title'] }}
                                 </h1>
 
@@ -167,9 +167,9 @@
             </div>
 
             {{-- Right "My ranking" Card (~30% / 4 cols on LG) --}}
-            <div id="tour-student-ranking" class="lg:col-span-4 edtech-card bg-white dark:bg-[#102028] rounded-2xl p-5 border border-slate-100 dark:border-[#233842] shadow-sm flex flex-col justify-between">
+            <div id="tour-student-ranking" class="lg:col-span-4 edtech-card bg-white dark:bg-[#171329] rounded-3xl p-5 border border-[#ede9fe] dark:border-[#2a2447] shadow-sm flex flex-col justify-between">
                 <div class="space-y-3">
-                    <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">My ranking</h2>
+                    <h2 class="et-serif text-base font-extrabold text-slate-900 dark:text-slate-100">My Ranking</h2>
 
                     <div class="divide-y divide-slate-100 dark:divide-[#233842]">
                         @forelse ($rankingList as $ranked)
@@ -217,7 +217,7 @@
 
                 {{-- STATUS SECTION: 3 PASTEL KPI CARDS (MATERIALS, ASSIGNMENTS, ASSESSMENTS) --}}
                 <div id="tour-student-status" class="space-y-3">
-                    <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">Status</h2>
+                    <h2 class="et-serif text-base font-extrabold text-slate-900 dark:text-slate-100">Learning <span style="color: #7c3aed;">Status</span></h2>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         
@@ -339,19 +339,19 @@
                 </div>
 
                 {{-- MY COURSES SECTION (TABLE / LIST) --}}
-                <div id="tour-student-courses-card" class="edtech-card bg-white dark:bg-[#102028] rounded-2xl p-5 border border-slate-100 dark:border-[#233842] shadow-sm space-y-4">
+                <div id="tour-student-courses-card" class="edtech-card bg-white dark:bg-[#171329] rounded-3xl p-5 border border-[#ede9fe] dark:border-[#2a2447] shadow-sm space-y-4">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">My Courses</h2>
+                        <h2 class="et-serif text-base font-extrabold text-slate-900 dark:text-slate-100">My Courses</h2>
 
                         {{-- Active / Completed Pill Tabs --}}
-                        <div class="flex items-center gap-1 p-1 bg-slate-100/80 dark:bg-slate-800/90 rounded-xl">
+                        <div class="flex items-center gap-1 p-1 bg-[#f5f3ff] dark:bg-[#211c3a] rounded-full border border-[#ede9fe] dark:border-[#2a2447]">
                             <button
                                 type="button"
                                 @click="activeTab = 'active'"
                                 :class="activeTab === 'active' 
                                     ? 'bg-[#7C3AED] text-white shadow-xs' 
-                                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'"
-                                class="px-3.5 py-1 text-xs font-bold rounded-lg transition-all"
+                                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white'"
+                                class="px-4 py-1 text-xs font-bold rounded-full transition-all"
                             >
                                 Active
                             </button>
@@ -360,8 +360,8 @@
                                 @click="activeTab = 'completed'"
                                 :class="activeTab === 'completed' 
                                     ? 'bg-[#7C3AED] text-white shadow-xs' 
-                                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white'"
-                                class="px-3.5 py-1 text-xs font-bold rounded-lg transition-all"
+                                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-300 dark:hover:text-white'"
+                                class="px-4 py-1 text-xs font-bold rounded-full transition-all"
                             >
                                 Completed
                             </button>
@@ -844,17 +844,17 @@
 
                     {{-- Reading Material Session --}}
                     @if (($selectedSessionDetails['delivery_mode'] ?? '') === 'read')
-                        <div class="p-3.5 rounded-xl bg-teal-50/60 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-900 flex items-center justify-between gap-3">
+                        <div class="p-3.5 rounded-xl bg-purple-50/60 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900 flex items-center justify-between gap-3">
                             <div class="min-w-0 flex-1">
-                                <p class="text-xs font-bold text-teal-900 dark:text-teal-200">Reading Material Session</p>
-                                <p class="text-[11px] text-teal-700/80 dark:text-teal-300/80">
+                                <p class="text-xs font-bold text-purple-900 dark:text-purple-200">Reading Material Session</p>
+                                <p class="text-[11px] text-purple-700/80 dark:text-purple-300/80">
                                     Read actively for at least {{ $selectedSessionDetails['required_duration_minutes'] ?? 15 }} mins to mark attendance.
                                 </p>
                             </div>
                             @if (!empty($selectedSessionDetails['viewer_url']))
                                 <a 
                                     href="{{ $selectedSessionDetails['viewer_url'] }}" 
-                                    class="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition-all no-underline inline-flex items-center gap-1.5"
+                                    class="px-4 py-1.5 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-bold shadow-sm transition-all no-underline inline-flex items-center gap-1.5"
                                 >
                                     <span>Read Guide</span>
                                 </a>

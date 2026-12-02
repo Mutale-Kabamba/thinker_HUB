@@ -169,14 +169,14 @@
 
                 {{-- Progress Bar --}}
                 <div class="bg-slate-200 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden mb-4">
-                    <div class="h-full rounded-full bg-teal-600 dark:bg-teal-400 transition-all duration-300 ease-out" :style="'width:' + (((currentQuestion + 1) / totalQuestions) * 100) + '%'"></div>
+                    <div class="h-full rounded-full bg-purple-600 dark:bg-purple-400 transition-all duration-300 ease-out" :style="'width:' + (((currentQuestion + 1) / totalQuestions) * 100) + '%'"></div>
                 </div>
 
                 {{-- Questions --}}
                 @foreach ($questions as $index => $question)
                     <div x-show="currentQuestion === {{ $index }}" x-cloak class="hub-card p-4 sm:p-6 mb-4">
                         <div class="flex gap-3 items-start mb-4">
-                            <span class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center text-xs sm:text-sm font-bold shrink-0 shadow-xs">{{ $index + 1 }}</span>
+                            <span class="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center text-xs sm:text-sm font-bold shrink-0 shadow-xs">{{ $index + 1 }}</span>
                             <div class="flex-1 min-w-0">
                                 <p class="font-bold text-slate-900 dark:text-white m-0 text-sm sm:text-base leading-relaxed">{{ $question['question'] }}</p>
                                 <span class="hub-chip mt-1.5 inline-flex {{ $question['type'] === 'multiple_choice' ? 'hub-chip-blue' : ($question['type'] === 'theory' ? 'hub-chip-amber' : 'hub-chip-primary') }}">{{ ucfirst(str_replace('_', ' ', $question['type'])) }} &middot; {{ $question['points'] }} {{ $question['points'] === 1 ? 'point' : 'points' }}</span>
@@ -188,20 +188,20 @@
                                 @foreach ($question['options'] as $option)
                                     <label
                                         class="flex items-center gap-3 p-3 sm:p-4 rounded-xl border-2 cursor-pointer transition min-h-[48px] bg-white dark:bg-slate-900 active:scale-99"
-                                        :class="$wire.answers[{{ $question['id'] }}] == '{{ $option['id'] }}' ? 'border-teal-600 bg-teal-50/50 dark:bg-teal-950/20 dark:border-teal-400 shadow-sm' : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'"
+                                        :class="$wire.answers[{{ $question['id'] }}] == '{{ $option['id'] }}' ? 'border-purple-600 bg-purple-50/50 dark:bg-purple-950/20 dark:border-purple-400 shadow-sm' : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'"
                                     >
-                                        <input type="radio" name="question_{{ $question['id'] }}" value="{{ $option['id'] }}" wire:model="answers.{{ $question['id'] }}" class="text-teal-600 focus:ring-teal-500 w-5 h-5 shrink-0">
+                                        <input type="radio" name="question_{{ $question['id'] }}" value="{{ $option['id'] }}" wire:model="answers.{{ $question['id'] }}" class="text-purple-600 focus:ring-purple-500 w-5 h-5 shrink-0">
                                         <span class="text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 flex-1">{{ $option['text'] }}</span>
                                     </label>
                                 @endforeach
                             </div>
                         @elseif ($question['type'] === 'theory')
-                            <textarea wire:model="answers.{{ $question['id'] }}" rows="6" placeholder="Write your detailed answer here…" class="w-full p-3.5 border-2 border-slate-200 dark:border-slate-800 rounded-xl text-sm text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:border-teal-500 focus:ring-0 transition resize-y"></textarea>
+                            <textarea wire:model="answers.{{ $question['id'] }}" rows="6" placeholder="Write your detailed answer here…" class="w-full p-3.5 border-2 border-slate-200 dark:border-slate-800 rounded-xl text-sm text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:border-purple-500 focus:ring-0 transition resize-y"></textarea>
                         @elseif ($question['type'] === 'practical')
                             <div class="mb-2 p-3 bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 rounded-xl text-xs text-purple-700 dark:text-purple-300 font-medium">
                                 <strong>Practical Task:</strong> Write your solution or code below.
                             </div>
-                            <textarea wire:model="answers.{{ $question['id'] }}" rows="8" placeholder="Write your code or practical solution here…" class="w-full p-3.5 border-2 border-slate-200 dark:border-slate-800 rounded-xl text-xs sm:text-sm font-mono text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:border-teal-500 focus:ring-0 transition resize-y"></textarea>
+                            <textarea wire:model="answers.{{ $question['id'] }}" rows="8" placeholder="Write your code or practical solution here…" class="w-full p-3.5 border-2 border-slate-200 dark:border-slate-800 rounded-xl text-xs sm:text-sm font-mono text-slate-900 dark:text-white bg-white dark:bg-slate-900 focus:border-purple-500 focus:ring-0 transition resize-y"></textarea>
                         @endif
 
                         {{-- Question Actions Navigation Bar --}}
@@ -228,7 +228,7 @@
                             @click="currentQuestion = {{ $index }}"
                             type="button"
                             class="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl border-2 font-bold text-xs flex items-center justify-center transition active:scale-95"
-                            :class="currentQuestion === {{ $index }} ? 'bg-teal-600 text-white border-teal-600 shadow-sm' : ($wire.answers[{{ $question['id'] }}] ? 'bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300')"
+                            :class="currentQuestion === {{ $index }} ? 'bg-purple-600 text-white border-purple-600 shadow-sm' : ($wire.answers[{{ $question['id'] }}] ? 'bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300')"
                         >
                             {{ $index + 1 }}
                         </button>

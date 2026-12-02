@@ -5,7 +5,7 @@
             
             {{-- Big Score & Summary (4 Cols) --}}
             <div class="md:col-span-4 text-center md:text-left border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800 pb-6 md:pb-0 md:pr-6">
-                <span class="text-xs font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
+                <span class="text-xs font-bold uppercase tracking-wider" style="color: #7c3aed;">
                     Community Feedback
                 </span>
                 <div class="mt-2 flex items-baseline justify-center md:justify-start gap-2">
@@ -26,7 +26,7 @@
                 @auth
                     <div class="mt-4">
                         <a href="{{ route('reviews.create', ['type' => $targetType ?: 'platform', 'id' => $targetId]) }}"
-                           class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-teal-700 transition">
+                           class="et-btn-purple w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold">
                             <svg class="w-4 h-4 text-amber-300" fill="currentColor" viewBox="0 0 20 20">
                                 <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                             </svg>
@@ -179,12 +179,12 @@
                  style="scrollbar-width: none; -ms-overflow-style: none; -webkit-overflow-scrolling: touch;">
                 
                 @foreach ($reviews as $review)
-                    <article class="w-full max-w-[360px] sm:w-[360px] md:w-[380px] flex-shrink-0 snap-center rounded-2xl border border-slate-300 bg-white p-6 sm:p-7 transition-all duration-200 flex flex-col justify-between select-none relative group">
+                    <article class="w-full max-w-[360px] sm:w-[360px] md:w-[380px] flex-shrink-0 snap-center rounded-3xl border border-slate-100 bg-white p-6 sm:p-7 transition-all duration-200 flex flex-col justify-between select-none relative group" style="box-shadow: 0 12px 32px -14px rgba(30, 27, 75, 0.08);">
                         
-                        {{-- Top Row: Avatar + Info (Left) and Double Quote Icon (Right) --}}
+                        {{-- Top Row: Avatar + Info (Left) --}}
                         <div class="flex items-start justify-between gap-3">
                             <div class="flex items-center gap-3 min-w-0">
-                                <div class="w-12 h-12 rounded-full bg-slate-800 text-white flex items-center justify-center font-bold text-sm uppercase flex-shrink-0">
+                                <div class="w-11 h-11 rounded-full text-white flex items-center justify-center font-extrabold text-sm uppercase flex-shrink-0" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
                                     @if ($review->is_anonymous)
                                         A
                                     @else
@@ -199,19 +199,18 @@
                                             {{ $review->user?->name ?? 'Verified Learner' }}
                                         @endif
                                     </h4>
-                                    <p class="text-xs text-slate-500 truncate font-medium mt-0.5">
+                                    <p class="text-xs text-slate-400 truncate font-medium mt-0.5">
                                         @if ($review->is_anonymous)
                                             Verified Community Member
                                         @else
-                                            {{ $review->user?->track ? $review->user->track . ' Track' : 'Livingstone, Zambia' }}
+                                            {{ $review->user?->track ? $review->user->track . ' Track' : 'think.er HUB Learner' }}
                                         @endif
                                     </p>
                                 </div>
                             </div>
 
-                            {{-- Large Double Quotation Mark Icon --}}
-                            <div class="text-slate-700 flex-shrink-0 leading-none pl-2">
-                                <i class="fa-solid fa-quote-right text-2xl sm:text-3xl"></i>
+                            <div class="flex-shrink-0 leading-none pl-2" style="color: #ddd6fe;">
+                                <i class="fa-solid fa-quote-right text-2xl"></i>
                             </div>
                         </div>
 
@@ -222,22 +221,22 @@
                                     {{ $review->title }}
                                 </h5>
                             @endif
-                            <p class="text-xs sm:text-[13px] leading-relaxed text-slate-600 line-clamp-4 whitespace-pre-line">
+                            <p class="text-xs sm:text-[13px] leading-relaxed text-slate-500 line-clamp-4 whitespace-pre-line">
                                 {{ $review->comment ?: ($review->title ?: 'Excellent practical course experience with clear tutor instruction and immediate skill improvement.') }}
                             </p>
                         </div>
 
-                        {{-- Bottom Row: Centered Star Rating --}}
-                        <div class="pt-3 border-t border-slate-100 flex items-center justify-center">
+                        {{-- Bottom Row: Left-aligned Gold Star Rating --}}
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-start">
                             @php
                                 $rScore = round((float) ($review->rating ?: 5));
                             @endphp
-                            <div class="flex items-center justify-center gap-1 text-slate-800 text-sm">
+                            <div class="flex items-center gap-1 text-sm">
                                 @for ($i = 1; $i <= 5; $i++)
                                     @if ($i <= $rScore)
-                                        <i class="fa-solid fa-star text-xs sm:text-sm text-slate-800"></i>
+                                        <i class="fa-solid fa-star text-xs sm:text-sm text-amber-400"></i>
                                     @else
-                                        <i class="fa-regular fa-star text-xs sm:text-sm text-slate-400"></i>
+                                        <i class="fa-regular fa-star text-xs sm:text-sm text-slate-300"></i>
                                     @endif
                                 @endfor
                             </div>
@@ -247,21 +246,21 @@
             </div>
 
             {{-- Bottom Center Slider Controls --}}
-            <div class="flex items-center justify-center gap-4 pt-4">
-                {{-- Left Outline Arrow Button --}}
+            <div class="flex items-center justify-center gap-3.5 pt-3">
                 <button type="button"
                         @click="slidePrev()"
-                        class="inline-flex items-center justify-center w-11 h-11 rounded-full border-2 border-slate-800 text-slate-800 hover:bg-slate-100 transition-all duration-200 cursor-pointer active:scale-95"
+                        class="inline-flex items-center justify-center w-10 h-10 rounded-full border bg-white hover:bg-purple-50 transition-all duration-200 cursor-pointer active:scale-95"
+                        style="border-color: #ddd6fe; color: #7c3aed;"
                         aria-label="Previous Reviews">
-                    <i class="fa-solid fa-arrow-left text-sm"></i>
+                    <i class="fa-solid fa-arrow-left text-xs"></i>
                 </button>
 
-                {{-- Right Solid Dark Arrow Button --}}
                 <button type="button"
                         @click="slideNext()"
-                        class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-slate-800 text-white hover:bg-slate-900 transition-all duration-200 cursor-pointer active:scale-95"
+                        class="inline-flex items-center justify-center w-10 h-10 rounded-full text-white transition-all duration-200 cursor-pointer active:scale-95 shadow-sm"
+                        style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);"
                         aria-label="Next Reviews">
-                    <i class="fa-solid fa-arrow-right text-sm"></i>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
                 </button>
             </div>
 

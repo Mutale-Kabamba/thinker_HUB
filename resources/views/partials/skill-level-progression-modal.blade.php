@@ -42,7 +42,7 @@
         x-transition:leave-end="opacity-0 translate-y-6 scale-95"
     >
         {{-- Top Gradient Header --}}
-        <div class="bg-gradient-to-r from-[#0a2d27] via-[#0d3b33] to-[#134e48] px-6 py-5 text-white relative overflow-hidden flex-shrink-0">
+        <div class="bg-gradient-to-r from-[#6d28d9] via-[#0d3b33] to-[#134e48] px-6 py-5 text-white relative overflow-hidden flex-shrink-0">
             <div class="absolute -right-8 -bottom-8 w-32 h-32 rounded-full bg-teal-400/20 blur-xl pointer-events-none"></div>
             <div class="absolute -left-6 -top-6 w-24 h-24 rounded-full bg-amber-400/15 blur-lg pointer-events-none"></div>
 
@@ -147,7 +147,7 @@
             <button
                 type="button"
                 @click="closeModal()"
-                class="w-full sm:w-auto px-6 py-2.5 rounded-full bg-[#0a2d27] hover:bg-[#134e48] text-white font-bold text-xs transition cursor-pointer ml-auto"
+                class="w-full sm:w-auto px-6 py-2.5 rounded-full bg-[#6d28d9] hover:bg-[#134e48] text-white font-bold text-xs transition cursor-pointer ml-auto"
             >
                 Close
             </button>

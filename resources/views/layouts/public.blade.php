@@ -20,7 +20,7 @@
     @include('partials.pwa-register')
     @livewireStyles
 </head>
-<body class="public-layout hub-public bg-[#f8fcf9] text-slate-900 font-sans antialiased min-h-dvh" x-data="{ mobileMenu: false }">
+<body class="public-layout hub-public bg-white text-slate-900 font-sans antialiased min-h-dvh" x-data="{ mobileMenu: false }">
     @include('partials.app-preloader')
     {{ $slot }}
     <livewire:ai.public-chat-widget />

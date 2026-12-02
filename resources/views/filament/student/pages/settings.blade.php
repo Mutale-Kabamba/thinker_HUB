@@ -44,7 +44,7 @@
             left: 0;
             right: 0;
             height: 3.5px;
-            background: linear-gradient(90deg, #0d9488 0%, #10b981 50%, #0ea5e9 100%);
+            background: linear-gradient(90deg, #7c3aed 0%, #9333ea 50%, #f97316 100%);
         }
         .hub-st-grid-2 {
             display: grid;
@@ -95,11 +95,11 @@
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.07em;
-            color: #0d9488;
+            color: #7c3aed;
             margin: 0 0 0.25rem 0;
         }
         .dark .hub-st-kicker {
-            color: #2dd4bf;
+            color: #a78bfa;
         }
         .hub-st-kicker-danger {
             color: #e11d48;
@@ -173,13 +173,13 @@
         }
         .hub-st-input:focus {
             outline: none;
-            border-color: #0d9488;
+            border-color: #7c3aed;
             background: #ffffff;
-            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
         }
         .dark .hub-st-input:focus {
             background: #111f27;
-            border-color: #14b8a6;
+            border-color: #a78bfa;
         }
         .hub-st-upload-box {
             display: flex;
@@ -199,9 +199,9 @@
             height: 3rem;
             border-radius: 9999px;
             object-fit: cover;
-            border: 2px solid #0d9488;
+            border: 2px solid #7c3aed;
             flex-shrink: 0;
-            background: linear-gradient(135deg, #0d9488, #059669);
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
             color: #ffffff;
             font-weight: 800;
             font-size: 0.9rem;
@@ -221,21 +221,21 @@
             margin-right: 0.65rem;
             padding: 0.38rem 0.8rem;
             border-radius: 8px;
-            border: 1px solid #99f6e4;
-            background: #f0fdfa;
-            color: #0f766e;
+            border: 1px solid #ddd6fe;
+            background: #f5f3ff;
+            color: #6d28d9;
             font-weight: 700;
             font-size: 0.74rem;
             cursor: pointer;
             transition: background-color 0.15s ease;
         }
         .hub-st-file-input::file-selector-button:hover {
-            background: #ccfbf1;
+            background: #ede9fe;
         }
         .dark .hub-st-file-input::file-selector-button {
-            background: rgba(13, 148, 136, 0.2);
-            border-color: rgba(20, 184, 166, 0.35);
-            color: #5eead4;
+            background: rgba(124, 58, 237, 0.2);
+            border-color: rgba(167, 139, 250, 0.35);
+            color: #c4b5fd;
         }
         .hub-st-empty-notes {
             border-radius: 12px;

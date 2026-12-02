@@ -25,10 +25,10 @@
             'label' => 'Student Portal',
             'short' => 'Student',
             'icon' => 'fa-graduation-cap',
-            'color' => '#0284c7',
-            'bg' => 'rgba(2, 132, 199, 0.08)',
-            'border' => 'rgba(2, 132, 199, 0.2)',
-            'dot' => '#0ea5e9',
+            'color' => '#6d28d9',
+            'bg' => 'rgba(124, 58, 237, 0.1)',
+            'border' => 'rgba(139, 92, 246, 0.28)',
+            'dot' => '#7c3aed',
         ],
         'contributor' => match ($user?->role) {
             'blogger' => [

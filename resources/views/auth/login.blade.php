@@ -1,15 +1,15 @@
 <x-guest-layout>
-    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+    <div class="w-full max-w-md rounded-[2rem] border-2 bg-white p-6 sm:p-8" style="border-color: #ddd6fe; box-shadow: 0 20px 45px -20px rgba(91, 33, 182, 0.16);">
         <div class="mb-6 flex items-start justify-between gap-3">
-            <a href="{{ route('home') }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-teal-300 hover:text-teal-600 dark:border-slate-700 dark:text-slate-400 dark:hover:border-teal-700 dark:hover:text-teal-400" aria-label="Back to home">
+            <a href="{{ route('home') }}" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-purple-200 bg-purple-50/50 transition hover:bg-purple-100" style="color: #7c3aed;" aria-label="Back to home">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                     <path d="M9.293 2.293a1 1 0 011.414 0l7 7a1 1 0 01-1.414 1.414L16 10.414V17a1 1 0 01-1 1h-3a1 1 0 01-1-1v-3H9v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-6.586l-.293.293a1 1 0 01-1.414-1.414l7-7z" />
                 </svg>
             </a>
-            <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-teal-600">Unified Access</p>
-            <h1 class="mt-2 text-2xl font-bold text-slate-900 dark:text-slate-100">Sign In</h1>
-            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Tutors and learners sign in here to manage courses or continue upskilling.</p>
+            <div class="text-right">
+                <p class="text-xs font-extrabold uppercase tracking-[0.18em]" style="color: #f97316;">Unified Access</p>
+                <h1 class="et-serif mt-1.5 text-2xl sm:text-3xl font-extrabold text-slate-900">Sign In</h1>
+                <p class="mt-1.5 text-xs sm:text-sm text-slate-500">Tutors and learners sign in here to manage courses or continue upskilling.</p>
             </div>
         </div>
 
@@ -46,31 +46,32 @@
                 @endif
             </div>
 
-            <x-primary-button class="mt-2 w-full justify-center rounded-xl bg-teal-600 py-2.5 text-[0.75rem] hover:bg-teal-700 focus:ring-teal-500">
-                {{ __('Login') }}
+            <x-primary-button class="mt-2 w-full justify-center py-3 text-xs">
+                {{ __('Sign In') }}
             </x-primary-button>
 
             <div class="relative my-2 flex items-center justify-center">
-                <div class="w-full border-t border-slate-200 dark:border-slate-800"></div>
-                <span class="absolute bg-white px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:bg-slate-900">Or continue with</span>
+                <div class="w-full border-t border-slate-200"></div>
+                <span class="absolute bg-white px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Or continue with</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button
                     type="button"
                     id="fingerprint-signin-login"
-                    class="flex w-full items-center justify-center gap-2 rounded-xl border border-teal-200 bg-teal-50/70 px-3 py-2.5 text-[0.75rem] font-bold text-teal-800 transition hover:bg-teal-100 hover:border-teal-300 dark:border-teal-800 dark:bg-teal-950/40 dark:text-teal-200 dark:hover:bg-teal-900/60"
+                    class="flex w-full items-center justify-center gap-2 rounded-full border border-purple-200 bg-purple-50/70 px-3 py-2.5 text-[0.75rem] font-bold transition hover:bg-purple-100 cursor-pointer"
+                    style="color: #6d28d9;"
                 >
-                    <i class="fa-solid fa-fingerprint text-base text-teal-600 dark:text-teal-400"></i>
+                    <i class="fa-solid fa-fingerprint text-base" style="color: #7c3aed;"></i>
                     <span>Fingerprint / Passkey</span>
                 </button>
 
                 <button
                     type="button"
                     id="google-signin-login"
-                    class="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-[0.75rem] font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                    class="flex w-full items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-2.5 text-[0.75rem] font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
                 >
-                    <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white dark:bg-slate-900" aria-hidden="true">
+                    <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-white" aria-hidden="true">
                         <i class="fa-brands fa-google text-xs" style="background: conic-gradient(from 300deg, #4285F4 0deg 90deg, #34A853 90deg 180deg, #FBBC05 180deg 270deg, #EA4335 270deg 360deg); -webkit-background-clip: text; background-clip: text; color: transparent;"></i>
                     </span>
                     <span>Google</span>
@@ -80,9 +81,9 @@
             <p id="fingerprint-signin-feedback" class="text-xs text-center font-medium text-amber-600 hidden"></p>
             <p id="google-signin-login-feedback" class="text-xs text-center text-slate-500"></p>
 
-            <p class="text-center text-sm text-slate-600 dark:text-slate-400">
+            <p class="text-center text-sm text-slate-600">
                 New here?
-                <a href="{{ route('register') }}" class="font-semibold text-teal-700 underline-offset-4 hover:underline">Register your account</a>
+                <a href="{{ route('register') }}" class="font-bold underline-offset-4 hover:underline" style="color: #7c3aed;">Register your account</a>
             </p>
         </form>
     </div>

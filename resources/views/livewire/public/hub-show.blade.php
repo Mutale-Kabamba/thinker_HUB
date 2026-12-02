@@ -3,7 +3,7 @@
 
     <main>
         {{-- Post Header Hero --}}
-        <section class="bg-[#0a2d27] relative overflow-hidden py-12 lg:py-16 text-white">
+        <section class="bg-[#6d28d9] relative overflow-hidden py-12 lg:py-16 text-white">
             <div class="mx-auto max-w-4xl px-6 lg:px-8 relative z-10">
                 <a
                     href="{{ route('hub.index') }}"
@@ -44,7 +44,7 @@
                                 Closed
                             </span>
                         @else
-                            <span class="bg-amber-400 text-[#0a2d27] text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
+                            <span class="bg-amber-400 text-[#6d28d9] text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1">
                                 <i class="fa-regular fa-clock"></i> Deadline: {{ $post->opportunity_deadline->format('M j, Y') }}
                             </span>
                         @endif
@@ -193,7 +193,7 @@
 
                                     <a
                                         href="{{ route('media.download', $item->id) }}"
-                                        class="inline-flex items-center gap-1.5 rounded-full bg-[#0a2d27] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#11443c] shrink-0 transition"
+                                        class="inline-flex items-center gap-1.5 rounded-full bg-[#6d28d9] px-4 py-1.5 text-xs font-bold text-white hover:bg-[#11443c] shrink-0 transition"
                                     >
                                         <i class="fa-solid fa-download text-[10px]"></i> Download
                                     </a>
@@ -205,7 +205,7 @@
 
                 {{-- Opportunity Action Container --}}
                 @if ($post->type === 'opportunity')
-                    <div class="mt-12 p-8 rounded-[2.5rem] bg-gradient-to-br from-emerald-900 to-[#0a2d27] text-white flex flex-col sm:flex-row items-center justify-between gap-6 border border-emerald-800">
+                    <div class="mt-12 p-8 rounded-[2.5rem] bg-gradient-to-br from-emerald-900 to-[#6d28d9] text-white flex flex-col sm:flex-row items-center justify-between gap-6 border border-emerald-800">
                         <div>
                             <span class="inline-block bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2 border border-emerald-400/20">
                                 Opportunity Action
@@ -225,7 +225,7 @@
                                     href="{{ $post->opportunity_link }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="inline-flex items-center gap-2 rounded-full bg-yellow-400 px-8 py-3.5 text-sm font-bold text-[#0a2d27] hover:bg-white transition-all transform hover:-translate-y-0.5 shrink-0"
+                                    class="inline-flex items-center gap-2 rounded-full bg-yellow-400 px-8 py-3.5 text-sm font-bold text-[#6d28d9] hover:bg-white transition-all transform hover:-translate-y-0.5 shrink-0"
                                 >
                                     Apply / Access Opportunity <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
                                 </a>
@@ -240,7 +240,7 @@
 
                 {{-- Author Bio Card --}}
                 <div class="mt-12 p-6 rounded-[2rem] bg-slate-50 border border-slate-200/80 flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-full bg-[#0a2d27] text-white font-bold text-lg flex items-center justify-center shrink-0">
+                    <div class="w-12 h-12 rounded-full bg-[#6d28d9] text-white font-bold text-lg flex items-center justify-center shrink-0">
                         {{ strtoupper(substr($post->author->name ?? 'T', 0, 1)) }}
                     </div>
                     <div>
@@ -254,7 +254,7 @@
                     <div class="mt-16 pt-12 border-t border-slate-200">
                         <div class="flex items-center justify-between mb-8">
                             <h3 class="text-xl font-bold text-slate-900">More Resources &amp; Insights</h3>
-                            <a href="{{ route('hub.index') }}" class="text-xs font-bold text-[#0a2d27] hover:underline flex items-center gap-1">
+                            <a href="{{ route('hub.index') }}" class="text-xs font-bold text-[#6d28d9] hover:underline flex items-center gap-1">
                                 View All <i class="fa-solid fa-arrow-right text-[10px]"></i>
                             </a>
                         </div>
@@ -282,7 +282,7 @@
                                                 Apply <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
                                             </a>
                                         @else
-                                            <a href="{{ route('hub.show', $rel->slug) }}" class="font-bold text-[#0a2d27] hover:underline">
+                                            <a href="{{ route('hub.show', $rel->slug) }}" class="font-bold text-[#6d28d9] hover:underline">
                                                 Read Page <i class="fa-solid fa-arrow-right text-[9px]"></i>
                                             </a>
                                         @endif

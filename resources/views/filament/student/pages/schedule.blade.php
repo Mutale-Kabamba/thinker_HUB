@@ -434,7 +434,7 @@
                                                         <span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold {{ match($s['delivery_mode'] ?? '') {
                                                             'live_physical' => 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
                                                             'video' => 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300',
-                                                            'read' => 'bg-teal-100 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300',
+                                                            'read' => 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300',
                                                             default => 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300'
                                                         } }}">
                                                             {{ match($s['delivery_mode'] ?? '') {
@@ -631,7 +631,7 @@
                             <span class="px-2 py-0.5 rounded-md text-[10px] font-bold {{ match($dMode) {
                                 'live_physical' => 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300 dark:border-amber-800',
                                 'video' => 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-800',
-                                'read' => 'bg-teal-100 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-300 dark:border-teal-800',
+                                'read' => 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-300 dark:border-purple-800',
                                 default => 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-300 dark:border-purple-800'
                             } }}">
                                 {{ match($dMode) {
@@ -756,20 +756,20 @@
 
                     {{-- Reading Material Session --}}
                     @if (($selectedSessionDetails['delivery_mode'] ?? '') === 'read')
-                        <div class="p-3.5 rounded-xl bg-teal-50/60 dark:bg-teal-950/30 border border-teal-200 dark:border-teal-900 flex items-center justify-between gap-3">
+                        <div class="p-3.5 rounded-xl bg-purple-50/60 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900 flex items-center justify-between gap-3">
                             <div class="min-w-0 flex-1">
-                                <p class="text-xs font-bold text-teal-900 dark:text-teal-200 flex items-center gap-1.5">
-                                    <x-heroicon-o-book-open class="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                                <p class="text-xs font-bold text-purple-900 dark:text-purple-200 flex items-center gap-1.5">
+                                    <x-heroicon-o-book-open class="w-4 h-4 text-[#7C3AED] dark:text-purple-400" />
                                     <span>Reading Material Session</span>
                                 </p>
-                                <p class="text-[11px] text-teal-700/80 dark:text-teal-300/80">
+                                <p class="text-[11px] text-purple-700/80 dark:text-purple-300/80">
                                     Read actively for at least {{ $selectedSessionDetails['required_duration_minutes'] ?? 15 }} mins to mark attendance.
                                 </p>
                             </div>
                             @if (!empty($selectedSessionDetails['viewer_url']))
                                 <a 
                                     href="{{ $selectedSessionDetails['viewer_url'] }}" 
-                                    class="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition-all no-underline inline-flex items-center gap-1.5"
+                                    class="px-4 py-1.5 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-bold shadow-sm transition-all no-underline inline-flex items-center gap-1.5"
                                 >
                                     <x-heroicon-o-document-text class="w-3.5 h-3.5" />
                                     <span>Read Guide</span>

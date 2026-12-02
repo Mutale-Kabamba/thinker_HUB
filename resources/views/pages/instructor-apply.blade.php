@@ -13,16 +13,20 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('partials.pwa-register')
 </head>
-<body class="public-layout hub-public bg-[#f8fcf9] text-slate-900 font-sans antialiased" x-data="{ mobileMenu: false }">
+<body class="public-layout hub-public bg-white text-slate-900 font-sans antialiased" x-data="{ mobileMenu: false }">
 
     @include('partials.public-header')
 
-    <main>
-        <section class="bg-[#0a2d27] relative overflow-hidden py-12 lg:py-16">
-            <div class="mx-auto max-w-6xl px-6 lg:px-8 text-center">
-                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-yellow-400">Teach on think.er HUB</p>
-                <h1 class="mt-4 text-3xl font-black text-white sm:text-4xl">Apply as an Instructor</h1>
-                <p class="mx-auto mt-4 max-w-2xl text-slate-300 text-sm">Share your expertise, launch your course, and manage learners who enroll to upskill.</p>
+    <main class="overflow-x-clip">
+        <section class="pt-6 sm:pt-10 pb-4 bg-white">
+            <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                <div class="relative rounded-[2rem] border-2 px-6 sm:px-12 py-10 sm:py-12 text-center overflow-hidden" style="border-color: #ddd6fe; background-color: #f9f8fe;">
+                    <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #f97316;">Teach on think.er HUB</p>
+                    <h1 class="et-serif mt-3 text-3xl font-extrabold text-slate-900 sm:text-4xl">
+                        Join as an <span style="color: #7c3aed;">Instructor</span>
+                    </h1>
+                    <p class="mx-auto mt-3 max-w-2xl text-slate-500 text-xs sm:text-sm">Share your expertise, launch your course, and manage learners who enroll to upskill.</p>
+                </div>
             </div>
         </section>
 
@@ -67,12 +71,12 @@
                     >
                         @csrf
 
-                        <div class="rounded-2xl border border-slate-200 bg-white p-4">
-                            <div class="grid grid-cols-4 gap-3 text-xs font-semibold">
-                                <button type="button" @click="step = 1" :class="step >= 1 ? 'bg-[#0a2d27] text-white border-[#0a2d27]' : 'bg-slate-50 text-slate-500 border-slate-200'" class="rounded-xl border px-3 py-2 transition">Profile</button>
-                                <button type="button" @click="step = 2" :class="step >= 2 ? 'bg-[#0a2d27] text-white border-[#0a2d27]' : 'bg-slate-50 text-slate-500 border-slate-200'" class="rounded-xl border px-3 py-2 transition">Experience</button>
-                                <button type="button" @click="step = 3" :class="step >= 3 ? 'bg-[#0a2d27] text-white border-[#0a2d27]' : 'bg-slate-50 text-slate-500 border-slate-200'" class="rounded-xl border px-3 py-2 transition">Proposal</button>
-                                <button type="button" @click="step = 4" :class="step >= 4 ? 'bg-[#0a2d27] text-white border-[#0a2d27]' : 'bg-slate-50 text-slate-500 border-slate-200'" class="rounded-xl border px-3 py-2 transition">Submit</button>
+                        <div class="rounded-2xl border border-purple-100 bg-white p-4 shadow-2xs">
+                            <div class="grid grid-cols-4 gap-3 text-xs font-bold">
+                                <button type="button" @click="step = 1" :style="step >= 1 ? 'background-color:#7c3aed;color:#ffffff;border-color:#7c3aed;' : ''" class="rounded-xl border border-slate-200 bg-slate-50 text-slate-500 px-3 py-2 transition">Profile</button>
+                                <button type="button" @click="step = 2" :style="step >= 2 ? 'background-color:#7c3aed;color:#ffffff;border-color:#7c3aed;' : ''" class="rounded-xl border border-slate-200 bg-slate-50 text-slate-500 px-3 py-2 transition">Experience</button>
+                                <button type="button" @click="step = 3" :style="step >= 3 ? 'background-color:#7c3aed;color:#ffffff;border-color:#7c3aed;' : ''" class="rounded-xl border border-slate-200 bg-slate-50 text-slate-500 px-3 py-2 transition">Proposal</button>
+                                <button type="button" @click="step = 4" :style="step >= 4 ? 'background-color:#7c3aed;color:#ffffff;border-color:#7c3aed;' : ''" class="rounded-xl border border-slate-200 bg-slate-50 text-slate-500 px-3 py-2 transition">Submit</button>
                             </div>
                         </div>
 
@@ -302,7 +306,7 @@
                                     type="button"
                                     @click="step = Math.min(4, step + 1)"
                                     x-show="step < 4"
-                                    class="rounded-full bg-[#0a2d27] px-8 py-3 text-sm font-bold text-white hover:bg-[#11443c] transition-all"
+                                    class="et-btn-purple px-8 py-3 text-sm font-bold"
                                 >
                                     Continue
                                 </button>
@@ -310,7 +314,7 @@
                                 <button
                                     type="submit"
                                     x-show="step === 4"
-                                    class="rounded-full bg-[#0a2d27] px-10 py-3.5 text-sm font-bold text-white hover:bg-[#11443c] transition-all"
+                                    class="et-btn-orange px-10 py-3.5 text-sm font-bold cursor-pointer"
                                 >
                                     <i class="fa-solid fa-paper-plane mr-2"></i>Submit Application
                                 </button>

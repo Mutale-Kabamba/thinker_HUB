@@ -41,7 +41,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('partials.pwa-register')
 </head>
-<body class="public-layout hub-public bg-[#f8fcf9] text-slate-900 font-sans antialiased" x-data="{ mobileMenu: false }">
+<body class="public-layout hub-public bg-white text-slate-900 font-sans antialiased" x-data="{ mobileMenu: false }">
 
     @include('partials.public-header')
 
@@ -60,48 +60,49 @@
         };
     @endphp
 
-    <main>
-        <section class="bg-[#0a2d27] relative overflow-hidden py-16 lg:py-20 text-white">
-            <div class="mx-auto max-w-6xl px-6 lg:px-8">
-                <a href="{{ route('landing.instructors') }}" class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-yellow-400 hover:text-yellow-300 transition">
-                    <i class="fa-solid fa-arrow-left"></i>
-                    Back to Knowledge Network
-                </a>
+    <main class="overflow-x-clip">
+        <section class="pt-6 sm:pt-10 pb-4 bg-white">
+            <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                <div class="rounded-[2rem] border-2 px-6 sm:px-10 py-10 sm:py-12 relative overflow-hidden" style="border-color: #ddd6fe; background-color: #f9f8fe;">
+                    <a href="{{ route('landing.instructors') }}" class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] hover:underline transition" style="color: #7c3aed;">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        Back to Knowledge Network
+                    </a>
 
-                <div class="mt-6 grid gap-8 lg:grid-cols-[220px_1fr] lg:items-center">
-                    <div class="mx-auto lg:mx-0">
-                        @if ($profileImage)
-                            <img src="{{ $profileImage }}" alt="{{ $instructor->name }}" class="h-48 w-48 rounded-3xl object-cover border-4 border-white/15">
-                        @else
-                            <div class="h-48 w-48 rounded-3xl bg-white/10 border-4 border-white/15 flex items-center justify-center">
-                                <span class="text-5xl font-black text-white">{{ strtoupper(substr($instructor->name, 0, 2)) }}</span>
-                            </div>
-                        @endif
-                    </div>
-
-                    <div>
-                        <span class="inline-block rounded-full bg-yellow-400 px-3.5 py-1 text-xs font-black uppercase tracking-wider text-[#0a2d27]">
-                            {{ $roleTitle }}
-                        </span>
-                        <h1 class="mt-3 text-4xl font-black text-white sm:text-5xl">{{ $instructor->name }}</h1>
-                        @if ($instructor->occupation || $instructor->company)
-                            <p class="mt-2 text-lg text-slate-200">{{ $instructor->occupation ?: $instructor->company }}</p>
-                        @endif
-                        @if ($instructor->specialty || $instructor->proficiency)
-                            <p class="mt-1 text-sm font-semibold text-teal-200">Specialty: {{ $instructor->specialty ?: $instructor->proficiency }}</p>
-                        @endif
-
-                        <div class="mt-3 flex items-center gap-2">
-                            <x-rating-stars :rating="$instructor->instructor_rating ?? 0" :count="$instructor->instructor_review_count ?? 0" size="sm" />
-                        </div>
-
-                        <div class="mt-5 flex flex-wrap gap-3 text-xs">
-                            @if ($instructor->isInstructor())
-                                <span class="rounded-full bg-white/10 border border-white/15 px-4 py-2 font-semibold text-white">{{ $coursesCount }} {{ \Illuminate\Support\Str::plural('Course', $coursesCount) }}</span>
-                                <span class="rounded-full bg-white/10 border border-white/15 px-4 py-2 font-semibold text-white">{{ $learnersCount }} {{ \Illuminate\Support\Str::plural('Learner', $learnersCount) }}</span>
+                    <div class="mt-6 grid gap-8 lg:grid-cols-[200px_1fr] lg:items-center">
+                        <div class="mx-auto lg:mx-0">
+                            @if ($profileImage)
+                                <img src="{{ $profileImage }}" alt="{{ $instructor->name }}" class="h-44 w-44 rounded-3xl object-cover border-4 border-white shadow-md">
+                            @else
+                                <div class="h-44 w-44 rounded-3xl border-4 border-white shadow-md flex items-center justify-center" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+                                    <span class="text-5xl font-black text-white">{{ strtoupper(substr($instructor->name, 0, 2)) }}</span>
+                                </div>
                             @endif
-                            <span class="rounded-full bg-white/10 border border-white/15 px-4 py-2 font-semibold text-white">{{ $postsCount }} Authored {{ \Illuminate\Support\Str::plural('Resource', $postsCount) }}</span>
                         </div>
+
+                        <div>
+                            <span class="inline-block rounded-full px-3.5 py-1 text-xs font-black uppercase tracking-wider text-white" style="background-color: #f97316;">
+                                {{ $roleTitle }}
+                            </span>
+                            <h1 class="et-serif mt-3 text-3xl font-extrabold text-slate-900 sm:text-5xl">{{ $instructor->name }}</h1>
+                            @if ($instructor->occupation || $instructor->company)
+                                <p class="mt-2 text-base sm:text-lg text-slate-600">{{ $instructor->occupation ?: $instructor->company }}</p>
+                            @endif
+                            @if ($instructor->specialty || $instructor->proficiency)
+                                <p class="mt-1 text-sm font-semibold" style="color: #7c3aed;">Specialty: {{ $instructor->specialty ?: $instructor->proficiency }}</p>
+                            @endif
+
+                            <div class="mt-3 flex items-center gap-2">
+                                <x-rating-stars :rating="$instructor->instructor_rating ?? 0" :count="$instructor->instructor_review_count ?? 0" size="sm" />
+                            </div>
+
+                            <div class="mt-5 flex flex-wrap gap-2.5 text-xs">
+                                @if ($instructor->isInstructor())
+                                    <span class="rounded-full bg-white border border-purple-200 px-4 py-1.5 font-bold text-slate-800">{{ $coursesCount }} {{ \Illuminate\Support\Str::plural('Course', $coursesCount) }}</span>
+                                    <span class="rounded-full bg-white border border-purple-200 px-4 py-1.5 font-bold text-slate-800">{{ $learnersCount }} {{ \Illuminate\Support\Str::plural('Learner', $learnersCount) }}</span>
+                                @endif
+                                <span class="rounded-full bg-white border border-purple-200 px-4 py-1.5 font-bold text-slate-800">{{ $postsCount }} Authored {{ \Illuminate\Support\Str::plural('Resource', $postsCount) }}</span>
+                            </div>
 
                         <div class="mt-6 flex flex-wrap gap-3">
                             @if ($instructor->whatsapp)
@@ -137,14 +138,15 @@
                         </div>
                     </div>
                 </div>
+                </div>
             </div>
         </section>
 
         <section class="py-12 lg:py-16">
             <div class="mx-auto max-w-4xl px-6 py-2 lg:px-8">
                 <div class="space-y-6 text-sm leading-relaxed text-slate-700">
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-teal-700">About {{ $roleTitle }}</p>
-                    <h2 class="text-2xl font-black text-slate-900 sm:text-3xl">Biography &amp; Background</h2>
+                    <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #f97316;">About {{ $roleTitle }}</p>
+                    <h2 class="et-serif text-2xl font-extrabold text-slate-900 sm:text-3xl">Biography &amp; Background</h2>
                     <div class="prose prose-slate max-w-none text-base leading-relaxed text-slate-700 whitespace-pre-line">
                         {{ $instructor->bio ?: 'This member is an active contributor on think.er HUB. Explore their authored resources and courses below.' }}
                     </div>
@@ -219,36 +221,12 @@
                         <h2 class="mt-1 text-2xl font-black text-slate-900">Courses Taught</h2>
                     </div>
 
-                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                         @foreach ($courses as $course)
-                            <article class="group rounded-2xl border border-slate-200 bg-white p-3 hover:border-teal-500 hover:-translate-y-0.5 transition-all flex flex-col justify-between">
-                                <div>
-                                    <div class="relative h-36 w-full overflow-hidden rounded-xl bg-slate-100 mb-2.5">
-                                        <a href="{{ route('landing.courses.show', ['course' => $course->id, 'slug' => \Illuminate\Support\Str::slug($course->title)]) }}" class="block w-full h-full">
-                                            <img src="{{ $course->course_image_url }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="{{ $course->title }}">
-                                        </a>
-                                        <div class="absolute top-2 left-2 flex flex-wrap items-center gap-1">
-                                            <span class="bg-teal-800/90 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded-full border border-white/20">{{ $course->code }}</span>
-                                            @if ($instCoursePromo = $course->getPromoBadge())
-                                                <span class="{{ $instCoursePromo['classes'] }} text-[9px] font-black px-2 py-0.5 rounded-full border">
-                                                    <i class="{{ $instCoursePromo['icon'] }} text-[8px] text-yellow-200 mr-0.5"></i>{{ $instCoursePromo['label'] }}
-                                                </span>
-                                            @endif
-                                        </div>
-                                    </div>
-                                    <h3 class="text-sm font-bold text-slate-900 group-hover:text-teal-700 transition leading-snug line-clamp-2">
-                                        <a href="{{ route('landing.courses.show', ['course' => $course->id, 'slug' => \Illuminate\Support\Str::slug($course->title)]) }}" class="hover:text-teal-700 transition-colors">
-                                            {{ $course->title }}
-                                        </a>
-                                    </h3>
-                                </div>
-                                <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-                                    <span class="text-[11px] text-slate-500"><i class="fa-regular fa-user text-teal-600 mr-1"></i>{{ (int) ($course->enrollments_count ?? 0) }} Students</span>
-                                    <a href="{{ route('landing.courses.show', ['course' => $course->id, 'slug' => \Illuminate\Support\Str::slug($course->title)]) }}" class="inline-flex items-center rounded-full bg-[#0a2d27] px-3 py-1 text-[11px] font-bold text-white hover:bg-[#11443c]">
-                                        Open Course &rarr;
-                                    </a>
-                                </div>
-                            </article>
+                            @include('partials.edtech-course-card', [
+                                'course' => $course,
+                                'cardIndex' => $loop->index,
+                            ])
                         @endforeach
                     </div>
                 </div>

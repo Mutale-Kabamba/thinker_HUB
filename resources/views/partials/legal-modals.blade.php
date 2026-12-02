@@ -44,8 +44,8 @@
         >
             <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-teal-50 text-[#0a2d27] flex items-center justify-center font-bold">
-                        <i class="fa-solid fa-phone-flip text-[#0a2d27] text-base"></i>
+                    <div class="w-10 h-10 rounded-full bg-teal-50 text-[#6d28d9] flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-phone-flip text-[#6d28d9] text-base"></i>
                     </div>
                     <div>
                         <h3 class="text-base font-bold text-slate-900">Contact Thinker HUB</h3>
@@ -79,7 +79,7 @@
                 {{-- Phone Call Button --}}
                 <a
                     href="tel:+260772640546"
-                    class="flex items-center justify-between w-full rounded-xl bg-[#0a2d27] px-4 py-3.5 text-sm font-bold text-white hover:bg-[#11443c] transition"
+                    class="flex items-center justify-between w-full rounded-xl bg-[#6d28d9] px-4 py-3.5 text-sm font-bold text-white hover:bg-[#11443c] transition"
                 >
                     <span class="flex items-center gap-3">
                         <i class="fa-solid fa-phone text-lg"></i>
@@ -133,7 +133,7 @@
                 <button
                     type="button"
                     @click="acceptCookies()"
-                    class="rounded-xl bg-[#0a2d27] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#11443c]"
+                    class="rounded-xl bg-[#6d28d9] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#11443c]"
                 >Accept All</button>
             </div>
         </div>
@@ -336,7 +336,7 @@
 
             {{-- Modal footer --}}
             <div class="border-t border-slate-200 px-6 py-4 flex justify-end">
-                <button type="button" @click="legalModal = null" class="rounded-xl bg-[#0a2d27] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#11443c]">Close</button>
+                <button type="button" @click="legalModal = null" class="rounded-xl bg-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#11443c]">Close</button>
             </div>
         </div>
     </div>

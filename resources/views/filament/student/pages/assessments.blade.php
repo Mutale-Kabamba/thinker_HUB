@@ -53,7 +53,7 @@
                                     @if (!empty($assessment['is_graded']))
                                         <button type="button" disabled style="background:var(--hub-surface-soft, rgba(148,163,184,0.12));border:1px solid var(--hub-border);border-radius:6px;padding:0.25rem 0.5rem;font-size:0.72rem;cursor:not-allowed;color:var(--hub-muted);opacity:0.55;font-weight:600;" title="Assessment is graded — submissions locked">Submit</button>
                                     @else
-                                        <button type="button" @click="toggle({{ $assessment['id'] }}, 'submit')" :style="expanded === {{ $assessment['id'] }} && panel === 'submit' ? 'background:#0d9488;color:#fff;border-color:#0d9488;' : ''" style="background:none;border:1px solid var(--hub-border);border-radius:6px;padding:0.25rem 0.5rem;font-size:0.72rem;cursor:pointer;color:#0d9488;font-weight:600;transition:all 0.15s;" title="Submit work">Submit</button>
+                                        <button type="button" @click="toggle({{ $assessment['id'] }}, 'submit')" :style="expanded === {{ $assessment['id'] }} && panel === 'submit' ? 'background:#7c3aed;color:#fff;border-color:#7c3aed;' : ''" style="background:none;border:1px solid var(--hub-border);border-radius:6px;padding:0.25rem 0.5rem;font-size:0.72rem;cursor:pointer;color:#7c3aed;font-weight:600;transition:all 0.15s;" title="Submit work">Submit</button>
                                     @endif
                                     <button type="button" @click="toggle({{ $assessment['id'] }}, 'details')" :style="expanded === {{ $assessment['id'] }} && panel === 'details' ? 'background:#475569;color:#fff;border-color:#475569;' : ''" style="background:none;border:1px solid var(--hub-border);border-radius:6px;padding:0.25rem 0.5rem;font-size:0.72rem;cursor:pointer;color:#475569;font-weight:600;transition:all 0.15s;" title="View details">Details</button>
                                 </div>
@@ -117,7 +117,7 @@
                         @if (!empty($assessment['is_graded']))
                             <button type="button" disabled class="hub-action-btn" style="background:var(--hub-surface-soft, rgba(148,163,184,0.12));color:var(--hub-muted);cursor:not-allowed;opacity:0.55;" title="Assessment is graded — submissions locked">Submit</button>
                         @else
-                            <button type="button" @click="toggle({{ $assessment['id'] }}, 'submit')" class="hub-action-btn" :style="expanded === {{ $assessment['id'] }} && panel === 'submit' ? 'background:#0d9488;color:#fff;border-color:#0d9488;' : ''" style="color:#0d9488;">Submit</button>
+                            <button type="button" @click="toggle({{ $assessment['id'] }}, 'submit')" class="hub-action-btn" :style="expanded === {{ $assessment['id'] }} && panel === 'submit' ? 'background:#7c3aed;color:#fff;border-color:#7c3aed;' : ''" style="color:#7c3aed;">Submit</button>
                         @endif
                         <button type="button" @click="toggle({{ $assessment['id'] }}, 'details')" class="hub-action-btn" :style="expanded === {{ $assessment['id'] }} && panel === 'details' ? 'background:#475569;color:#fff;border-color:#475569;' : ''" style="color:#475569;">Details</button>
                     </div>
