@@ -85,25 +85,134 @@
                             ->filter(fn ($c) => $c->is_open_enrollment !== false)
                             ->sortByDesc(fn ($c) => [$c->created_at?->timestamp ?? 0, (int) $c->id])
                             ->first()?->id ?? 0);
+                        $publicCourseMeta = collect($courses)->map(static function ($c): array {
+                            $fee = $c->isFreeCourse() ? 0.0 : (float) $c->getNumericFee();
+
+                            return [
+                                'id' => (int) $c->id,
+                                'q' => strtolower(trim(($c->title ?? '') . ' ' . ($c->code ?? '') . ' ' . ($c->overview ?? '') . ' ' . strip_tags((string) ($c->description ?? '')))),
+                                'free' => $c->isFreeCourse() || $fee <= 0,
+                                'open' => $c->is_open_enrollment !== false,
+                                'fee' => $fee,
+                                'rating' => (float) ($c->average_rating ?? ($c->ratings_avg_rating ?? 0)),
+                            ];
+                        })->values()->all();
                     @endphp
 
-                    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        @forelse ($courses as $course)
-                            @include('partials.edtech-course-card', [
-                                'course' => $course,
-                                'cardIndex' => $loop->index,
-                                'maxOpenStudents' => $maxOpenStudents,
-                                'newestCourseId' => $newestCourseId,
-                                'activePromoFilter' => $activePromoFilter ?? null,
-                            ])
-                        @empty
-                            <div class="col-span-full py-20 text-center border-2 border-dashed border-purple-200 rounded-3xl bg-white">
-                                <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3" style="background-color: #f5f3ff; color: #7c3aed;">
-                                    <i class="fa-solid fa-book-open text-xl"></i>
+                    <div
+                        x-data="{
+                            search: '',
+                            filter: 'all',
+                            sort: 'featured',
+                            meta: @js($publicCourseMeta),
+                            matches(item) {
+                                const q = this.search.trim().toLowerCase();
+                                if (q && !item.q.includes(q)) return false;
+                                if (this.filter === 'free') return item.free;
+                                if (this.filter === 'paid') return !item.free;
+                                if (this.filter === 'open') return item.open;
+                                return true;
+                            },
+                            matchesCourse(id) {
+                                const item = this.meta.find(m => m.id === id);
+                                return item ? this.matches(item) : true;
+                            },
+                            orderOfCourse(id) {
+                                if (this.sort === 'featured') return 0;
+                                const list = [...this.meta];
+                                if (this.sort === 'fee_asc') list.sort((a, b) => a.fee - b.fee);
+                                else if (this.sort === 'fee_desc') list.sort((a, b) => b.fee - a.fee);
+                                else if (this.sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+                                const idx = list.findIndex(m => m.id === id);
+                                return idx === -1 ? 0 : idx;
+                            },
+                            get filteredCount() {
+                                return this.meta.filter(m => this.matches(m)).length;
+                            },
+                            resetCatalog() {
+                                this.search = '';
+                                this.filter = 'all';
+                                this.sort = 'featured';
+                            }
+                        }"
+                    >
+                        {{-- Interactive Catalog Search, Filter Pills & Sort Bar --}}
+                        @if ($courses->isNotEmpty())
+                            <div class="mb-7 rounded-2xl bg-white p-3.5 sm:p-4 border border-purple-100 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                                <div class="relative flex-1 min-w-[200px]">
+                                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                    <input
+                                        type="text"
+                                        x-model="search"
+                                        placeholder="Search courses by title, code, or skill..."
+                                        class="w-full rounded-full border border-purple-200 bg-[#f9f8fe] pl-9 pr-9 py-2 text-xs sm:text-sm font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none transition"
+                                    >
+                                    <button type="button" x-show="search.length > 0" x-cloak @click="search = ''" aria-label="Clear search" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer">
+                                        <i class="fa-solid fa-circle-xmark text-xs"></i>
+                                    </button>
                                 </div>
-                                <p class="text-slate-500 font-semibold text-sm">No active courses available yet.</p>
+
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    <button type="button" @click="filter = 'all'" :class="filter === 'all' ? 'bg-[#7c3aed] text-white border-[#7c3aed]' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-purple-300'" class="px-3 py-1.5 rounded-full border text-xs font-bold transition cursor-pointer">
+                                        All (<span x-text="meta.length"></span>)
+                                    </button>
+                                    <button type="button" @click="filter = 'free'" :class="filter === 'free' ? 'bg-[#7c3aed] text-white border-[#7c3aed]' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-purple-300'" class="px-3 py-1.5 rounded-full border text-xs font-bold transition cursor-pointer">
+                                        Free (<span x-text="meta.filter(m => m.free).length"></span>)
+                                    </button>
+                                    <button type="button" @click="filter = 'paid'" :class="filter === 'paid' ? 'bg-[#7c3aed] text-white border-[#7c3aed]' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-purple-300'" class="px-3 py-1.5 rounded-full border text-xs font-bold transition cursor-pointer">
+                                        Paid (<span x-text="meta.filter(m => !m.free).length"></span>)
+                                    </button>
+                                    <button type="button" @click="filter = 'open'" :class="filter === 'open' ? 'bg-[#f97316] text-white border-[#f97316]' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-orange-300'" class="px-3 py-1.5 rounded-full border text-xs font-bold transition cursor-pointer">
+                                        Open (<span x-text="meta.filter(m => m.open).length"></span>)
+                                    </button>
+                                </div>
+
+                                <div class="flex items-center gap-2 ml-auto">
+                                    <select x-model="sort" class="rounded-full border border-purple-200 bg-[#f9f8fe] px-3 py-1.5 text-xs font-bold text-slate-700 focus:border-purple-500 focus:outline-none">
+                                        <option value="featured">Sort: Featured</option>
+                                        <option value="fee_asc">Fee: Low to High</option>
+                                        <option value="fee_desc">Fee: High to Low</option>
+                                        <option value="rating">Top Rated</option>
+                                    </select>
+                                    <span class="text-[11px] font-bold text-slate-500 whitespace-nowrap tabular-nums">
+                                        <span x-text="filteredCount"></span> / <span x-text="meta.length"></span>
+                                    </span>
+                                    <button type="button" x-show="search !== '' || filter !== 'all' || sort !== 'featured'" x-cloak @click="resetCatalog()" class="px-2.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer" title="Reset filters">
+                                        Reset
+                                    </button>
+                                </div>
                             </div>
-                        @endforelse
+                        @endif
+
+                        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                            @forelse ($courses as $course)
+                                <div x-show="matchesCourse({{ (int) $course->id }})" :style="'order:' + orderOfCourse({{ (int) $course->id }})" class="flex flex-col">
+                                    @include('partials.edtech-course-card', [
+                                        'course' => $course,
+                                        'cardIndex' => $loop->index,
+                                        'maxOpenStudents' => $maxOpenStudents,
+                                        'newestCourseId' => $newestCourseId,
+                                        'activePromoFilter' => $activePromoFilter ?? null,
+                                    ])
+                                </div>
+                            @empty
+                                <div class="col-span-full py-20 text-center border-2 border-dashed border-purple-200 rounded-3xl bg-white">
+                                    <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3" style="background-color: #f5f3ff; color: #7c3aed;">
+                                        <i class="fa-solid fa-book-open text-xl"></i>
+                                    </div>
+                                    <p class="text-slate-500 font-semibold text-sm">No active courses available yet.</p>
+                                </div>
+                            @endforelse
+
+                            @if ($courses->isNotEmpty())
+                                <div x-show="filteredCount === 0" x-cloak class="col-span-full py-12 text-center border-2 border-dashed border-purple-200 rounded-3xl bg-white space-y-3">
+                                    <p class="text-slate-700 font-bold text-sm">No courses match your search or selected filter.</p>
+                                    <button type="button" @click="resetCatalog()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#7c3aed] text-white text-xs font-bold cursor-pointer">
+                                        Reset Filters
+                                    </button>
+                                </div>
+                            @endif
+                        </div>
                     </div>
                 </div>
             </div>

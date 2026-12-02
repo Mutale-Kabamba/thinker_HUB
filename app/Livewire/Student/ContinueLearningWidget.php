@@ -29,14 +29,17 @@ class ContinueLearningWidget extends Component
             ->where('user_id', $user->id)
             ->with(['course.lessons'])
             ->latest('updated_at')
-            ->limit(4)
             ->get();
 
         $courseCards = [];
         foreach ($enrollments as $enrollment) {
             $course = $enrollment->course;
-            if (! $course) {
+            if (! $course || ! $course->isSelfPacedScorm()) {
                 continue;
+            }
+
+            if (count($courseCards) >= 4) {
+                break;
             }
 
             $nextProgress = Schema::hasTable('lesson_progress')

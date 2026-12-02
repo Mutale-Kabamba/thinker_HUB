@@ -1,12 +1,43 @@
 <x-filament-panels::page>
-
+    @php
+        $assignMeta = collect($assignments)->map(static fn (array $a): array => [
+            'id' => (int) $a['id'],
+            'q' => strtolower(trim(($a['name'] ?? '') . ' ' . ($a['course'] ?? '') . ' ' . ($a['scope'] ?? ''))),
+            'course' => (string) ($a['course'] ?? ''),
+            'status' => in_array($a['status'], ['Graded', 'Checked'], true) ? 'graded' : ($a['status'] === 'Submitted' ? 'submitted' : 'pending'),
+        ])->values()->all();
+        $assignCourses = collect($assignments)->pluck('course')->filter()->unique()->sort()->values()->all();
+    @endphp
     <div x-data="{
         ...window.documentViewer(),
         expanded: null,
         panel: null,
+        search: '',
+        statusFilter: 'all',
+        courseFilter: '',
+        meta: @js($assignMeta),
         toggle(id, p) {
             if (this.expanded === id && this.panel === p) { this.expanded = null; this.panel = null; }
             else { this.expanded = id; this.panel = p; }
+        },
+        matches(item) {
+            const q = this.search.trim().toLowerCase();
+            if (q && !item.q.includes(q)) return false;
+            if (this.statusFilter !== 'all' && item.status !== this.statusFilter) return false;
+            if (this.courseFilter && item.course !== this.courseFilter) return false;
+            return true;
+        },
+        matchesId(id) {
+            const item = this.meta.find(m => m.id === id);
+            return item ? this.matches(item) : true;
+        },
+        get filteredCount() {
+            return this.meta.filter(m => this.matches(m)).length;
+        },
+        resetFilters() {
+            this.search = '';
+            this.statusFilter = 'all';
+            this.courseFilter = '';
         }
     }">
     <div class="hub-shell">
@@ -16,24 +47,67 @@
             <p class="hub-copy" style="margin-top:0.2rem;">View details, download files, submit work, and check grades.</p>
         </section>
 
+        {{-- Interactive Search & Status Filter Toolbar --}}
+        <div class="hub-toolbar">
+            <div class="hub-search-wrap">
+                <x-heroicon-o-magnifying-glass class="w-4 h-4 text-slate-400 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
+                <input type="text" x-model="search" placeholder="Search assignments or courses..." class="hub-search-input">
+                <button type="button" x-show="search.length > 0" x-cloak @click="search = ''" aria-label="Clear search" class="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-5 h-5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-purple-100 transition cursor-pointer">
+                    <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" @click="statusFilter = 'all'" :class="statusFilter === 'all' ? 'is-active' : ''" class="hub-filter-chip">
+                    All (<span x-text="meta.length"></span>)
+                </button>
+                <button type="button" @click="statusFilter = 'pending'" :class="statusFilter === 'pending' ? 'is-active' : ''" class="hub-filter-chip">
+                    Pending (<span x-text="meta.filter(m => m.status === 'pending').length"></span>)
+                </button>
+                <button type="button" @click="statusFilter = 'submitted'" :class="statusFilter === 'submitted' ? 'is-active' : ''" class="hub-filter-chip">
+                    Submitted (<span x-text="meta.filter(m => m.status === 'submitted').length"></span>)
+                </button>
+                <button type="button" @click="statusFilter = 'graded'" :class="statusFilter === 'graded' ? 'is-active' : ''" class="hub-filter-chip">
+                    Graded (<span x-text="meta.filter(m => m.status === 'graded').length"></span>)
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2 ml-auto">
+                @if (count($assignCourses) > 1)
+                    <select x-model="courseFilter" class="rounded-full border border-[#ddd6fe] dark:border-[#2a2447] bg-[#f9f8fe] dark:bg-[#1f1938] px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 focus:border-[#7c3aed] focus:outline-none">
+                        <option value="">All Courses</option>
+                        @foreach ($assignCourses as $cName)
+                            <option value="{{ $cName }}">{{ $cName }}</option>
+                        @endforeach
+                    </select>
+                @endif
+                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
+                    <span x-text="filteredCount"></span> / <span x-text="meta.length"></span>
+                </span>
+                <button type="button" x-show="search !== '' || statusFilter !== 'all' || courseFilter !== ''" x-cloak @click="resetFilters()" class="hub-filter-chip" title="Reset filters">
+                    <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
+                </button>
+            </div>
+        </div>
+
         {{-- ============================================================ --}}
         {{-- DESKTOP TABLE (hidden on mobile) --}}
         {{-- ============================================================ --}}
         <div class="hub-card hub-desktop-only" style="padding:0;overflow:hidden;">
-            <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+            <table class="hub-table" style="width:100%;border-collapse:collapse;font-size:0.8rem;">
                 <thead>
                     <tr style="background:var(--hub-surface);border-bottom:2px solid var(--hub-border);">
-                        <th style="padding:0.6rem 0.75rem;text-align:left;font-weight:700;color:var(--hub-ink);font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;">Assignment</th>
-                        <th style="padding:0.6rem 0.5rem;text-align:left;font-weight:700;color:var(--hub-ink);font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;">Due</th>
-                        <th style="padding:0.6rem 0.5rem;text-align:center;font-weight:700;color:var(--hub-ink);font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;">Status</th>
-                        <th style="padding:0.6rem 0.5rem;text-align:center;font-weight:700;color:var(--hub-ink);font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;">Grade</th>
-                        <th style="padding:0.6rem 0.75rem;text-align:right;font-weight:700;color:var(--hub-ink);font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;">Actions</th>
+                        <th style="padding:0.5rem 0.75rem;text-align:left;">Assignment</th>
+                        <th style="padding:0.5rem 0.5rem;text-align:left;">Due</th>
+                        <th style="padding:0.5rem 0.5rem;text-align:center;">Status</th>
+                        <th style="padding:0.5rem 0.5rem;text-align:center;">Grade</th>
+                        <th style="padding:0.5rem 0.75rem;text-align:right;">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($assignments as $assignment)
                         {{-- Table Row --}}
-                        <tr style="border-bottom:1px solid var(--hub-border);transition:background 0.1s;" onmouseover="this.style.background='var(--hub-surface)'" onmouseout="this.style.background=''">
+                        <tr x-show="matchesId({{ (int) $assignment['id'] }})" style="border-bottom:1px solid var(--hub-border);">
                             <td style="padding:0.55rem 0.75rem;">
                                 <p style="margin:0;font-weight:600;color:var(--hub-ink);">{{ $assignment['name'] }}</p>
                                 <p style="margin:0.15rem 0 0;font-size:0.74rem;color:var(--hub-muted);">{{ $assignment['course'] }} &middot; {{ $assignment['scope'] }}</p>
@@ -64,7 +138,7 @@
                         </tr>
 
                         {{-- Expandable Details Panel --}}
-                        <tr x-show="expanded === {{ $assignment['id'] }} && panel === 'details'" x-cloak x-collapse>
+                        <tr x-show="expanded === {{ $assignment['id'] }} && panel === 'details' && matchesId({{ (int) $assignment['id'] }})" x-cloak x-collapse>
                             <td colspan="5" style="padding:0;">
                                 <div style="padding:0.85rem 1rem;background:var(--hub-surface);border-bottom:2px solid var(--hub-border);">
                                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
@@ -161,7 +235,7 @@
                         </tr>
 
                         {{-- Expandable Submit Panel --}}
-                        <tr x-show="expanded === {{ $assignment['id'] }} && panel === 'submit'" x-cloak x-collapse>
+                        <tr x-show="expanded === {{ $assignment['id'] }} && panel === 'submit' && matchesId({{ (int) $assignment['id'] }})" x-cloak x-collapse>
                             <td colspan="5" style="padding:0;">
                                 <div style="padding:0.85rem 1rem;background:var(--hub-surface);border-bottom:2px solid var(--hub-border);">
                                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
@@ -213,6 +287,14 @@
                             </td>
                         </tr>
                     @endforelse
+                    @if (! empty($assignments))
+                        <tr x-show="filteredCount === 0" x-cloak>
+                            <td colspan="5" style="padding:1.5rem;text-align:center;">
+                                <p class="hub-copy" style="margin-bottom:0.5rem;">No assignments match your current filter.</p>
+                                <button type="button" @click="resetFilters()" class="hub-filter-chip is-active">Reset filters</button>
+                            </td>
+                        </tr>
+                    @endif
                 </tbody>
             </table>
         </div>
@@ -222,7 +304,7 @@
         {{-- ============================================================ --}}
         <div class="hub-mobile-only">
             @forelse ($assignments as $assignment)
-                <div class="hub-card" style="padding:0.75rem 1rem;margin-bottom:0.65rem;">
+                <div x-show="matchesId({{ (int) $assignment['id'] }})" class="hub-card" style="padding:0.75rem 1rem;margin-bottom:0.65rem;">
                     {{-- Header: name + status chip --}}
                     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
                         <div style="min-width:0;flex:1;">

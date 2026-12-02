@@ -110,12 +110,18 @@
                 <div class="lg:col-span-2">
                     <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Search Ledger</label>
                     <div class="relative">
+                        <x-heroicon-o-magnifying-glass class="w-4 h-4 text-slate-400 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                             type="text"
                             wire:model.live.debounce.300ms="search"
                             placeholder="Student, reference, course, or notes..."
-                            class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3.5 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                            class="w-full rounded-full border border-[#ddd6fe] dark:border-[#2a2447] bg-[#f9f8fe] dark:bg-[#1f1938] pl-9 pr-8 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none transition"
                         />
+                        @if (! empty($search))
+                            <button type="button" wire:click="$set('search', '')" aria-label="Clear search" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer">
+                                <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
+                            </button>
+                        @endif
                     </div>
                 </div>
 
@@ -216,18 +222,18 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs border-collapse">
-                    <thead class="bg-slate-50 dark:bg-slate-950/80 text-slate-500 dark:text-slate-400 text-[10px] uppercase font-bold tracking-wider border-b border-slate-200 dark:border-slate-800">
+                <table class="hub-table w-full text-left text-xs border-collapse">
+                    <thead>
                         <tr>
-                            <th class="px-3 py-2.5">Receipt / Ref</th>
-                            <th class="px-3 py-2.5">Student</th>
-                            <th class="px-3 py-2.5">Course &amp; Cohort</th>
-                            <th class="px-3 py-2.5">Channel</th>
-                            <th class="px-3 py-2.5">Fee Status &amp; Amount</th>
-                            <th class="px-3 py-2.5">Method / Provider</th>
-                            <th class="px-3 py-2.5">Recorded Date</th>
-                            <th class="px-3 py-2.5">Recorded By</th>
-                            <th class="px-3 py-2.5 text-right">Actions</th>
+                            <th>Receipt / Ref</th>
+                            <th>Student</th>
+                            <th>Course &amp; Cohort</th>
+                            <th>Channel</th>
+                            <th>Fee Status &amp; Amount</th>
+                            <th>Method / Provider</th>
+                            <th>Recorded Date</th>
+                            <th>Recorded By</th>
+                            <th class="text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80 text-slate-700 dark:text-slate-300">

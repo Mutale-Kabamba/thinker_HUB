@@ -82,15 +82,20 @@
         </div>
 
         {{-- 2. SEARCH & FILTER CONTROLS BAR --}}
-        <div class="edtech-card bg-white dark:bg-[#102028] rounded-2xl p-3.5 border border-slate-100 dark:border-[#233842] shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="edtech-card bg-white dark:bg-[#171329] rounded-2xl p-3.5 border border-[#ede9fe] dark:border-[#2a2447] shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div class="flex-1 min-w-[200px] relative">
-                <x-heroicon-o-magnifying-glass class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input 
+                <x-heroicon-o-magnifying-glass class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
                     type="text"
                     wire:model.live.debounce.300ms="search"
                     placeholder="Search student or task title..."
-                    class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-[#233842] bg-slate-50 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
+                    class="w-full pl-9 pr-8 py-2 rounded-full border border-[#ddd6fe] dark:border-[#2a2447] bg-[#f9f8fe] dark:bg-[#1f1938] text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
                 />
+                @if (!empty($search))
+                    <button type="button" wire:click="$set('search', '')" aria-label="Clear search" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer">
+                        <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
+                    </button>
+                @endif
             </div>
 
             <div class="flex flex-wrap items-center gap-2">

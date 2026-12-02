@@ -1,5 +1,60 @@
 <x-filament-panels::page>
-    <div class="space-y-6 font-sans">
+    @php
+        $courseFilterMeta = collect($courses)->map(function ($course): array {
+            $isPayable = (bool) ($course['is_payable'] ?? false);
+            $feeOpts = $isPayable && is_array($course['fee_options'] ?? null) ? $course['fee_options'] : [];
+            $posAmts = array_values(array_filter(array_map(static fn (array $o): float => (float) ($o['amount'] ?? 0), $feeOpts), static fn (float $a): bool => $a > 0));
+            $fee = ! $isPayable ? 0.0 : (! empty($posAmts) ? (float) min($posAmts) : (float) ($course['fee_amount'] ?? 0));
+
+            return [
+                'id' => (int) $course['id'],
+                'q' => strtolower(trim(($course['code'] ?? '') . ' ' . ($course['title'] ?? '') . ' ' . ($course['summary'] ?? '') . ' ' . ($course['intake_name'] ?? ''))),
+                'enrolled' => (bool) ($course['enrolled'] ?? false),
+                'open' => (bool) ($course['is_active'] ?? true) && (bool) ($course['is_open_enrollment'] ?? true) && ! ($course['enrolled'] ?? false),
+                'free' => ! $isPayable || $fee <= 0,
+                'fee' => $fee,
+                'rating' => (float) ($course['avg_rating'] ?? 0),
+            ];
+        })->values()->all();
+    @endphp
+    <div
+        class="space-y-5 font-sans"
+        x-data="{
+            search: '',
+            filter: 'all',
+            sort: 'default',
+            meta: @js($courseFilterMeta),
+            matches(item) {
+                const q = this.search.trim().toLowerCase();
+                if (q && !item.q.includes(q)) return false;
+                if (this.filter === 'enrolled') return item.enrolled;
+                if (this.filter === 'open') return item.open;
+                if (this.filter === 'free') return item.free;
+                return true;
+            },
+            matchesId(id) {
+                const item = this.meta.find(m => m.id === id);
+                return item ? this.matches(item) : true;
+            },
+            orderOf(id) {
+                if (this.sort === 'default') return 0;
+                const list = [...this.meta];
+                if (this.sort === 'fee_asc') list.sort((a, b) => a.fee - b.fee);
+                else if (this.sort === 'fee_desc') list.sort((a, b) => b.fee - a.fee);
+                else if (this.sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+                const idx = list.findIndex(m => m.id === id);
+                return idx === -1 ? 0 : idx;
+            },
+            get filteredCount() {
+                return this.meta.filter(m => this.matches(m)).length;
+            },
+            resetAll() {
+                this.search = '';
+                this.filter = 'all';
+                this.sort = 'default';
+            }
+        }"
+    >
         {{-- Header Editorial Hero Card --}}
         <div class="edtech-card bg-white dark:bg-[#171329] rounded-3xl p-5 sm:p-7 border border-[#ede9fe] dark:border-[#2a2447] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1.5">
@@ -20,6 +75,48 @@
             </div>
         </div>
 
+        {{-- Interactive Search, Filter Pills & Sort Toolbar --}}
+        <div class="hub-toolbar">
+            <div class="hub-search-wrap">
+                <x-heroicon-o-magnifying-glass class="w-4 h-4 text-slate-400 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
+                <input type="text" x-model="search" placeholder="Search courses by title, code, or topic..." class="hub-search-input">
+                <button type="button" x-show="search.length > 0" x-cloak @click="search = ''" aria-label="Clear search" class="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-5 h-5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-purple-100 transition cursor-pointer">
+                    <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" @click="filter = 'all'" :class="filter === 'all' ? 'is-active' : ''" class="hub-filter-chip">
+                    All (<span x-text="meta.length"></span>)
+                </button>
+                <button type="button" @click="filter = 'open'" :class="filter === 'open' ? 'is-active' : ''" class="hub-filter-chip">
+                    Open (<span x-text="meta.filter(m => m.open).length"></span>)
+                </button>
+                <button type="button" @click="filter = 'free'" :class="filter === 'free' ? 'is-active' : ''" class="hub-filter-chip">
+                    Free (<span x-text="meta.filter(m => m.free).length"></span>)
+                </button>
+                <button type="button" @click="filter = 'enrolled'" :class="filter === 'enrolled' ? 'is-active' : ''" class="hub-filter-chip">
+                    Enrolled (<span x-text="meta.filter(m => m.enrolled).length"></span>)
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2 ml-auto">
+                <select x-model="sort" class="rounded-full border border-[#ddd6fe] dark:border-[#2a2447] bg-[#f9f8fe] dark:bg-[#1f1938] px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 focus:border-[#7c3aed] focus:outline-none">
+                    <option value="default">Sort: Featured</option>
+                    <option value="fee_asc">Fee: Low to High</option>
+                    <option value="fee_desc">Fee: High to Low</option>
+                    <option value="rating">Top Rated</option>
+                </select>
+                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
+                    <span x-text="filteredCount"></span> / <span x-text="meta.length"></span>
+                </span>
+                <button type="button" x-show="search !== '' || filter !== 'all' || sort !== 'default'" x-cloak @click="resetAll()" class="hub-filter-chip" title="Reset filters">
+                    <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
+                    <span>Reset</span>
+                </button>
+            </div>
+        </div>
+
         {{-- Multi-Column Course Grid --}}
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             @forelse ($courses as $course)
@@ -36,7 +133,11 @@
                             ? (float) min($positiveAmounts)
                             : (float) ($course['fee_amount'] ?? 0));
                 @endphp
-                <article class="edtech-card bg-white dark:bg-[#171329] rounded-3xl p-5 border border-[#ede9fe] dark:border-[#2a2447] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-4 group">
+                <article
+                    x-show="matchesId({{ (int) $course['id'] }})"
+                    :style="'order:' + orderOf({{ (int) $course['id'] }})"
+                    class="edtech-card bg-white dark:bg-[#171329] rounded-3xl p-5 border border-[#ede9fe] dark:border-[#2a2447] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-4 group"
+                >
                     <div class="space-y-3">
                         {{-- Top Code, Amount & Status Row --}}
                         <div class="flex items-center justify-between gap-2">
@@ -184,6 +285,12 @@
                     <p class="text-xs text-slate-400">No courses currently available in the catalog.</p>
                 </div>
             @endforelse
+            @if (! empty($courses))
+                <div x-show="filteredCount === 0" x-cloak class="col-span-full bg-white dark:bg-[#171329] rounded-3xl p-8 text-center border border-dashed border-[#ddd6fe] dark:border-[#2a2447] space-y-2">
+                    <p class="text-sm font-bold text-slate-700 dark:text-slate-200">No courses match your current search or filter.</p>
+                    <button type="button" @click="resetAll()" class="hub-filter-chip is-active">Reset filters</button>
+                </div>
+            @endif
         </div>
     </div>
 

@@ -1,8 +1,9 @@
 <div class="contents lg:block lg:order-1">
     @if(!empty($courseCards) || !empty($recentScores) || $certificates->isNotEmpty())
         <div class="contents lg:mb-5 lg:grid lg:grid-cols-3 lg:gap-5">
-            {{-- Resume Learning & Real-Time Course Progress --}}
-            <div id="tour-student-continue" class="order-2 lg:order-none lg:col-span-2 edtech-card rounded-3xl border border-[#ede9fe] bg-white p-4 sm:p-6 dark:border-[#2a2447] dark:bg-[#171329]">
+            @if(!empty($courseCards))
+                {{-- Resume Learning & Real-Time Course Progress (Self-Paced / SCORM Only) --}}
+                <div id="tour-student-continue" class="order-2 lg:order-none lg:col-span-2 edtech-card rounded-3xl border border-[#ede9fe] bg-white p-4 sm:p-6 dark:border-[#2a2447] dark:bg-[#171329]">
                 <div class="mb-3.5 sm:mb-4 flex items-center justify-between gap-2">
                     <div>
                         <h3 class="et-serif text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
@@ -88,9 +89,10 @@
                     @endforeach
                 </div>
             </div>
+            @endif
 
             {{-- Recent Scores & Certificates --}}
-            <div id="tour-student-scores" class="order-7 lg:order-none edtech-card rounded-3xl border border-[#ede9fe] bg-white p-4 sm:p-6 dark:border-[#2a2447] dark:bg-[#171329] space-y-4">
+            <div id="tour-student-scores" class="order-7 lg:order-none {{ empty($courseCards) ? 'lg:col-span-3' : '' }} edtech-card rounded-3xl border border-[#ede9fe] bg-white p-4 sm:p-6 dark:border-[#2a2447] dark:bg-[#171329] space-y-4">
                 <div>
                     <h3 class="et-serif mb-3 text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Recent Scores</h3>
                     @forelse($recentScores as $item)

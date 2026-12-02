@@ -1,13 +1,52 @@
 <x-filament-panels::page>
-    <div class="space-y-5 font-sans">
-        {{-- Header Quyl Hero Banner --}}
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-100 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    @php
+        $quizMeta = collect($quizzes)->map(static fn (array $q): array => [
+            'id' => (int) $q['id'],
+            'q' => strtolower(trim(($q['title'] ?? '') . ' ' . ($q['course'] ?? '') . ' ' . ($q['status_label'] ?? ''))),
+            'course' => (string) ($q['course'] ?? ''),
+            'status' => (string) ($q['status'] ?? 'available'),
+        ])->values()->all();
+        $quizCourses = collect($quizzes)->pluck('course')->filter()->unique()->sort()->values()->all();
+    @endphp
+    <div
+        class="space-y-4 font-sans"
+        x-data="{
+            search: '',
+            statusFilter: 'all',
+            courseFilter: '',
+            meta: @js($quizMeta),
+            matches(item) {
+                const q = this.search.trim().toLowerCase();
+                if (q && !item.q.includes(q)) return false;
+                if (this.statusFilter === 'pending') {
+                    return !['completed'].includes(item.status);
+                }
+                if (this.statusFilter !== 'all' && item.status !== this.statusFilter) return false;
+                if (this.courseFilter && item.course !== this.courseFilter) return false;
+                return true;
+            },
+            matchesId(id) {
+                const item = this.meta.find(m => m.id === id);
+                return item ? this.matches(item) : true;
+            },
+            get filteredCount() {
+                return this.meta.filter(m => this.matches(m)).length;
+            },
+            resetFilters() {
+                this.search = '';
+                this.statusFilter = 'all';
+                this.courseFilter = '';
+            }
+        }"
+    >
+        {{-- Header Editorial Banner --}}
+        <div class="edtech-card bg-white dark:bg-[#171329] rounded-2xl p-5 sm:p-6 border border-[#ede9fe] dark:border-[#2a2447] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1">
                 <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-purple-50 text-[#7C3AED] dark:bg-purple-900/30 dark:text-purple-300 border border-purple-100 dark:border-purple-800">
                     Knowledge Verification
                 </span>
-                <h2 class="text-lg sm:text-xl font-extrabold text-slate-800 dark:text-white tracking-tight">
-                    Quiz Centre
+                <h2 class="et-serif text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                    Quiz <span style="color: #7c3aed;">Centre</span>
                 </h2>
                 <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                     Test your knowledge, reinforce core course topics, and unlock achievement XP.
@@ -15,20 +54,63 @@
             </div>
         </div>
 
+        {{-- Interactive Search & Status Filter Toolbar --}}
+        <div class="hub-toolbar">
+            <div class="hub-search-wrap">
+                <x-heroicon-o-magnifying-glass class="w-4 h-4 text-slate-400 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
+                <input type="text" x-model="search" placeholder="Search quizzes or courses..." class="hub-search-input">
+                <button type="button" x-show="search.length > 0" x-cloak @click="search = ''" aria-label="Clear search" class="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-5 h-5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-purple-100 transition cursor-pointer">
+                    <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" @click="statusFilter = 'all'" :class="statusFilter === 'all' ? 'is-active' : ''" class="hub-filter-chip">
+                    All (<span x-text="meta.length"></span>)
+                </button>
+                <button type="button" @click="statusFilter = 'pending'" :class="statusFilter === 'pending' ? 'is-active' : ''" class="hub-filter-chip">
+                    Active / Due (<span x-text="meta.filter(m => m.status !== 'completed').length"></span>)
+                </button>
+                <button type="button" @click="statusFilter = 'in_progress'" :class="statusFilter === 'in_progress' ? 'is-active' : ''" class="hub-filter-chip">
+                    In Progress (<span x-text="meta.filter(m => m.status === 'in_progress').length"></span>)
+                </button>
+                <button type="button" @click="statusFilter = 'completed'" :class="statusFilter === 'completed' ? 'is-active' : ''" class="hub-filter-chip">
+                    Completed (<span x-text="meta.filter(m => m.status === 'completed').length"></span>)
+                </button>
+            </div>
+
+            <div class="flex items-center gap-2 ml-auto">
+                @if (count($quizCourses) > 1)
+                    <select x-model="courseFilter" class="rounded-full border border-[#ddd6fe] dark:border-[#2a2447] bg-[#f9f8fe] dark:bg-[#1f1938] px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 focus:border-[#7c3aed] focus:outline-none">
+                        <option value="">All Courses</option>
+                        @foreach ($quizCourses as $cName)
+                            <option value="{{ $cName }}">{{ $cName }}</option>
+                        @endforeach
+                    </select>
+                @endif
+                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
+                    <span x-text="filteredCount"></span> / <span x-text="meta.length"></span>
+                </span>
+                <button type="button" x-show="search !== '' || statusFilter !== 'all' || courseFilter !== ''" x-cloak @click="resetFilters()" class="hub-filter-chip" title="Reset filters">
+                    <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
+                </button>
+            </div>
+        </div>
+
         {{-- Desktop Table Card --}}
-        <div class="hub-quiz-listing hub-desktop-only edtech-card bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden">
-            <table class="w-full text-left text-xs">
+        <div class="hub-quiz-listing hub-desktop-only edtech-card bg-white dark:bg-[#171329] rounded-2xl border border-[#ede9fe] dark:border-[#2a2447] shadow-sm overflow-hidden">
+            <table class="hub-table w-full text-left text-xs">
                 <thead>
-                    <tr class="bg-slate-50/80 dark:bg-slate-800/60 border-b border-slate-100 dark:border-slate-800 text-slate-400 dark:text-slate-500 font-semibold text-[11px] uppercase tracking-wider">
-                        <th class="py-3 px-4">Quiz</th>
-                        <th class="py-3 px-3 text-center">Questions</th>
-                        <th class="py-3 px-3 text-center">Time Limit</th>
-                        <th class="py-3 px-3 text-center">Status</th>
-                        <th class="py-3 px-3 text-center">Score</th>
-                        <th class="py-3 px-4 text-right">Action</th>
+                    <tr>
+                        <th>Quiz</th>
+                        <th class="text-center">Questions</th>
+                        <th class="text-center">Time Limit</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center">Score</th>
+                        <th class="text-right">Action</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 dark:divide-slate-800 font-medium">
+                <tbody class="divide-y divide-purple-50 dark:divide-[#2a2447] font-medium">
                     @forelse ($quizzes as $quiz)
                         @php
                             $statusPill = match ($quiz['status']) {
@@ -39,7 +121,7 @@
                                 default => 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 border-amber-200',
                             };
                         @endphp
-                        <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40 transition-colors">
+                        <tr x-show="matchesId({{ (int) $quiz['id'] }})">
                             <td class="py-3.5 px-4">
                                 <p class="font-bold text-slate-800 dark:text-slate-100">{{ $quiz['title'] }}</p>
                                 <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">{{ $quiz['course'] }}</p>
@@ -94,6 +176,14 @@
                             </td>
                         </tr>
                     @endforelse
+                    @if (! empty($quizzes))
+                        <tr x-show="filteredCount === 0" x-cloak>
+                            <td colspan="6" class="py-8 text-center space-y-2">
+                                <p class="text-xs text-slate-500">No quizzes match your filter.</p>
+                                <button type="button" @click="resetFilters()" class="hub-filter-chip is-active">Reset filters</button>
+                            </td>
+                        </tr>
+                    @endif
                 </tbody>
             </table>
         </div>
@@ -110,7 +200,7 @@
                         default => 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300 border-amber-200',
                     };
                 @endphp
-                <div class="hub-mobile-card edtech-card bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-100 dark:border-slate-800 shadow-sm space-y-3">
+                <div x-show="matchesId({{ (int) $quiz['id'] }})" class="hub-mobile-card edtech-card bg-white dark:bg-[#171329] rounded-2xl p-4 border border-[#ede9fe] dark:border-[#2a2447] shadow-sm space-y-3">
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <h3 class="text-sm font-bold text-slate-800 dark:text-white">{{ $quiz['title'] }}</h3>

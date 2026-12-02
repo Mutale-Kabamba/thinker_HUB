@@ -287,15 +287,20 @@
                                 <input type="text"
                                        wire:model.live.debounce.300ms="searchStudent"
                                        placeholder="Search student by name or email..."
-                                       style="width: 100%; font-size: 0.75rem; padding: 0.35rem 0.6rem 0.35rem 1.85rem; border-radius: 6px; border: 1px solid var(--hub-border); background: var(--hub-surface-soft); color: var(--hub-ink);" />
-                                <x-heroicon-o-magnifying-glass style="position: absolute; left: 0.55rem; top: 50%; transform: translateY(-50%); width: 0.85rem; height: 0.85rem; color: var(--hub-muted);" />
+                                       class="hub-search-input" />
+                                <x-heroicon-o-magnifying-glass style="position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); width: 0.9rem; height: 0.9rem; color: var(--hub-muted); pointer-events: none;" />
+                                @if (! empty($searchStudent))
+                                    <button type="button" wire:click="$set('searchStudent', '')" aria-label="Clear student search" style="position: absolute; right: 0.6rem; top: 50%; transform: translateY(-50%); border: none; background: transparent; cursor: pointer; color: var(--hub-muted); display: inline-flex; align-items: center;">
+                                        <x-heroicon-o-x-mark style="width: 0.9rem; height: 0.9rem;" />
+                                    </button>
+                                @endif
                             </div>
 
-                            <div style="display: inline-flex; background: var(--hub-surface-soft); padding: 2px; border-radius: 6px; border: 1px solid var(--hub-border);">
+                            <div class="flex flex-wrap items-center gap-1">
                                 @foreach(['all' => 'All', 'present' => 'Present', 'absent' => 'Absent', 'late' => 'Late', 'apology' => 'Apology'] as $stKey => $stLabel)
                                     <button type="button"
                                             wire:click="$set('statusFilter', '{{ $stKey }}')"
-                                            style="font-size: 0.68rem; font-weight: 600; padding: 0.25rem 0.5rem; border-radius: 4px; border: none; cursor: pointer; background: {{ $statusFilter === $stKey ? 'var(--hub-primary)' : 'transparent' }}; color: {{ $statusFilter === $stKey ? '#ffffff' : 'var(--hub-muted)' }};">
+                                            class="hub-filter-chip {{ $statusFilter === $stKey ? 'is-active' : '' }}">
                                         {{ $stLabel }}
                                     </button>
                                 @endforeach
@@ -330,15 +335,15 @@
                 </div>
 
                 {{-- Markable Student Register Roster --}}
-                <div class="hub-card" style="padding: 0; border-radius: 12px; overflow: hidden; background: var(--hub-surface); border: 1px solid var(--hub-border);">
+                <div class="hub-card" style="padding: 0; border-radius: 16px; overflow: hidden; background: var(--hub-surface); border: 1px solid var(--hub-border);">
                     <div style="overflow-x: auto;">
-                        <table style="width: 100%; border-collapse: collapse; font-size: 0.75rem;">
+                        <table class="hub-table" style="width: 100%; border-collapse: collapse; font-size: 0.78rem;">
                             <thead>
-                                <tr style="background: var(--hub-surface-soft); border-bottom: 1px solid var(--hub-border); text-align: left;">
-                                    <th style="padding: 0.65rem 0.85rem; width: 4%; color: var(--hub-muted); font-size: 0.68rem; text-transform: uppercase; font-weight: 700;">#</th>
-                                    <th style="padding: 0.65rem 0.85rem; width: 32%; color: var(--hub-muted); font-size: 0.68rem; text-transform: uppercase; font-weight: 700;">Student</th>
-                                    <th style="padding: 0.65rem 0.85rem; width: 38%; color: var(--hub-muted); font-size: 0.68rem; text-transform: uppercase; font-weight: 700; text-align: center;">Mark Attendance Status</th>
-                                    <th style="padding: 0.65rem 0.85rem; width: 26%; color: var(--hub-muted); font-size: 0.68rem; text-transform: uppercase; font-weight: 700;">Remarks / Notes</th>
+                                <tr>
+                                    <th style="width: 4%;">#</th>
+                                    <th style="width: 32%;">Student</th>
+                                    <th style="width: 38%; text-align: center;">Mark Attendance Status</th>
+                                    <th style="width: 26%;">Remarks / Notes</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -347,9 +352,7 @@
                                         $student = $record->student;
                                         $status = $record->status;
                                     @endphp
-                                    <tr style="border-bottom: 1px solid var(--hub-border); transition: background 0.15s ease;"
-                                        onmouseover="this.style.background='var(--hub-surface-soft)'"
-                                        onmouseout="this.style.background='transparent'">
+                                    <tr style="border-bottom: 1px solid var(--hub-border);">
                                         
                                         {{-- Row Number --}}
                                         <td style="padding: 0.65rem 0.85rem; color: var(--hub-muted); font-size: 0.7rem;">

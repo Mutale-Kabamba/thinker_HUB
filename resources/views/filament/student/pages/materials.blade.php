@@ -1,10 +1,24 @@
 <x-filament-panels::page>
-
+    @php
+        $matMeta = collect($materials)->map(static fn (array $m): array => [
+            'id' => (int) $m['id'],
+            'q' => strtolower(trim(($m['title'] ?? '') . ' ' . ($m['course'] ?? '') . ' ' . ($m['category'] ?? '') . ' ' . ($m['scope'] ?? ''))),
+            'saved' => (bool) ($m['bookmarked'] ?? false),
+        ])->values()->all();
+    @endphp
     <div x-data="{
         ...window.documentViewer(),
         expanded: null,
+        search: '',
+        savedOnly: false,
         toggle(id) {
             this.expanded = this.expanded === id ? null : id;
+        },
+        matches(searchStr, isSaved) {
+            const q = this.search.trim().toLowerCase();
+            if (q && !(searchStr || '').includes(q)) return false;
+            if (this.savedOnly && !isSaved) return false;
+            return true;
         }
     }">
     <div class="hub-shell">
@@ -14,47 +28,64 @@
             <p class="hub-copy" style="margin-top:0.2rem;">Browse materials visible to your role, course, and level. View, download, or open resources.</p>
         </section>
 
-        {{-- ======================== FILTERS ======================== --}}
-        <section class="hub-card" style="padding:0.65rem 1rem;">
-            <div class="hub-filter-row" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
-                <select wire:model.live="filterCategory" class="hub-input" style="max-width:200px;font-size:0.8rem;padding:0.3rem 0.5rem;">
+        {{-- ======================== INTERACTIVE SEARCH & FILTERS ======================== --}}
+        <div class="hub-toolbar">
+            <div class="hub-search-wrap">
+                <x-heroicon-o-magnifying-glass class="w-4 h-4 text-slate-400 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
+                <input type="text" x-model="search" placeholder="Instant filter by title, course, or category..." class="hub-search-input">
+                <button type="button" x-show="search.length > 0" x-cloak @click="search = ''" aria-label="Clear search" class="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-5 h-5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-purple-100 transition cursor-pointer">
+                    <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
+                </button>
+            </div>
+
+            <div class="hub-filter-row flex flex-wrap items-center gap-2">
+                <select wire:model.live="filterCategory" class="rounded-full border border-[#ddd6fe] dark:border-[#2a2447] bg-[#f9f8fe] dark:bg-[#1f1938] px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 focus:border-[#7c3aed] focus:outline-none">
                     <option value="">All Categories</option>
                     @foreach (\App\Models\LearningMaterial::categoryOptions() as $catKey => $catLabel)
                         <option value="{{ $catKey }}">{{ $catLabel }}</option>
                     @endforeach
                 </select>
-                <select wire:model.live="filterType" class="hub-input" style="max-width:160px;font-size:0.8rem;padding:0.3rem 0.5rem;">
+                <select wire:model.live="filterType" class="rounded-full border border-[#ddd6fe] dark:border-[#2a2447] bg-[#f9f8fe] dark:bg-[#1f1938] px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 focus:border-[#7c3aed] focus:outline-none">
                     <option value="">All Types</option>
                     <option value="Document">Document</option>
                     <option value="Image">Image</option>
                     <option value="Video">Video</option>
                     <option value="Link">Link</option>
                 </select>
-                <select wire:model.live="filterCourse" class="hub-input" style="max-width:200px;font-size:0.8rem;padding:0.3rem 0.5rem;">
+                <select wire:model.live="filterCourse" class="rounded-full border border-[#ddd6fe] dark:border-[#2a2447] bg-[#f9f8fe] dark:bg-[#1f1938] px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 focus:border-[#7c3aed] focus:outline-none">
                     <option value="">All Courses</option>
                     @foreach ($availableCourses as $course)
                         <option value="{{ $course['id'] }}">{{ $course['title'] }}</option>
                     @endforeach
                 </select>
+                <button type="button" @click="savedOnly = !savedOnly" :class="savedOnly ? 'is-active' : ''" class="hub-filter-chip">
+                    <x-heroicon-o-star class="w-3.5 h-3.5" />
+                    <span>Saved</span>
+                </button>
+                <button type="button" x-show="search !== '' || savedOnly" x-cloak @click="search = ''; savedOnly = false" class="hub-filter-chip" title="Clear quick filters">
+                    <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
+                </button>
             </div>
-        </section>
+        </div>
 
         {{-- ======================== DESKTOP TABLE ======================== --}}
         <div class="hub-card hub-desktop-only" style="padding:0;overflow:hidden;">
-            <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+            <table class="hub-table" style="width:100%;border-collapse:collapse;font-size:0.8rem;">
                 <thead>
                     <tr style="background:var(--hub-surface);border-bottom:2px solid var(--hub-border);">
-                        <th style="padding:0.6rem 0.75rem;text-align:left;font-weight:700;color:var(--hub-ink);font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;">Material</th>
-                        <th style="padding:0.6rem 0.5rem;text-align:left;font-weight:700;color:var(--hub-ink);font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;">Category</th>
-                        <th style="padding:0.6rem 0.5rem;text-align:center;font-weight:700;color:var(--hub-ink);font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;">Type</th>
-                        <th style="padding:0.6rem 0.5rem;text-align:center;font-weight:700;color:var(--hub-ink);font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;">Scope</th>
-                        <th style="padding:0.6rem 0.5rem;text-align:left;font-weight:700;color:var(--hub-ink);font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;">Date</th>
-                        <th style="padding:0.6rem 0.75rem;text-align:right;font-weight:700;color:var(--hub-ink);font-size:0.74rem;text-transform:uppercase;letter-spacing:0.04em;">Actions</th>
+                        <th style="padding:0.5rem 0.75rem;text-align:left;">Material</th>
+                        <th style="padding:0.5rem 0.5rem;text-align:left;">Category</th>
+                        <th style="padding:0.5rem 0.5rem;text-align:center;">Type</th>
+                        <th style="padding:0.5rem 0.5rem;text-align:center;">Scope</th>
+                        <th style="padding:0.5rem 0.5rem;text-align:left;">Date</th>
+                        <th style="padding:0.5rem 0.75rem;text-align:right;">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse ($materials as $material)
                         @php
+                            $matSearch = strtolower(trim(($material['title'] ?? '') . ' ' . ($material['course'] ?? '') . ' ' . ($material['category'] ?? '') . ' ' . ($material['scope'] ?? '')));
+                            $matSaved = ! empty($material['bookmarked']);
                             $catChip = match ($material['category']) {
                                 'Curriculum' => 'hub-chip-primary',
                                 'Study Material' => 'hub-chip-green',
@@ -71,7 +102,7 @@
                             };
                         @endphp
                         {{-- Table Row --}}
-                        <tr style="border-bottom:1px solid var(--hub-border);transition:background 0.1s;" onmouseover="this.style.background='var(--hub-surface)'" onmouseout="this.style.background=''">
+                        <tr x-show="matches(@js($matSearch), {{ $matSaved ? 'true' : 'false' }})" style="border-bottom:1px solid var(--hub-border);">
                             <td style="padding:0.55rem 0.75rem;">
                                 <p style="margin:0;font-weight:600;color:var(--hub-ink);">{{ $material['title'] }}</p>
                                 <p style="margin:0.15rem 0 0;font-size:0.74rem;color:var(--hub-muted);">{{ $material['course'] }}</p>
@@ -116,7 +147,7 @@
 
                         {{-- Expandable Details Panel --}}
                         @if (!empty($material['description']))
-                        <tr x-show="expanded === {{ $material['id'] }}" x-cloak x-collapse>
+                        <tr x-show="expanded === {{ $material['id'] }} && matches(@js($matSearch), {{ $matSaved ? 'true' : 'false' }})" x-cloak x-collapse>
                             <td colspan="6" style="padding:0;">
                                 <div style="padding:0.85rem 1rem;background:var(--hub-surface);border-bottom:2px solid var(--hub-border);">
                                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
@@ -145,7 +176,11 @@
         {{-- ======================== MOBILE CARDS ======================== --}}
         <div class="hub-mobile-only">
             @forelse ($materials as $material)
-                <div class="hub-card" style="padding:0.75rem 1rem;margin-bottom:0.65rem;">
+                @php
+                    $mobMatSearch = strtolower(trim(($material['title'] ?? '') . ' ' . ($material['course'] ?? '') . ' ' . ($material['category'] ?? '') . ' ' . ($material['scope'] ?? '')));
+                    $mobMatSaved = ! empty($material['bookmarked']);
+                @endphp
+                <div x-show="matches(@js($mobMatSearch), {{ $mobMatSaved ? 'true' : 'false' }})" class="hub-card" style="padding:0.75rem 1rem;margin-bottom:0.65rem;">
                     {{-- Header: title + type chip --}}
                     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
                         <div style="min-width:0;flex:1;">

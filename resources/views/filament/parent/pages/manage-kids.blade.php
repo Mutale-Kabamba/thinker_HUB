@@ -1,5 +1,28 @@
 <x-filament-panels::page>
-    <div class="space-y-6 font-sans">
+    @php
+        $kidMeta = collect($kids ?? [])->map(static fn (array $k): array => [
+            'id' => (int) $k['id'],
+            'q' => strtolower(trim(($k['name'] ?? '') . ' ' . ($k['email'] ?? '') . ' ' . ($k['track'] ?? '') . ' ' . ($k['relationship'] ?? ''))),
+        ])->values()->all();
+    @endphp
+    <div
+        class="space-y-5 font-sans"
+        x-data="{
+            search: '',
+            meta: @js($kidMeta),
+            matchesKid(id) {
+                const q = this.search.trim().toLowerCase();
+                if (!q) return true;
+                const item = this.meta.find(m => m.id === id);
+                return item ? item.q.includes(q) : true;
+            },
+            get filteredCount() {
+                const q = this.search.trim().toLowerCase();
+                if (!q) return this.meta.length;
+                return this.meta.filter(m => m.q.includes(q)).length;
+            }
+        }"
+    >
         {{-- ============================================================ --}}
         {{-- HEADER WITH ACTIONS                                          --}}
         {{-- ============================================================ --}}
@@ -61,9 +84,23 @@
                 </div>
             </div>
         @else
+            @if (count($kids) > 1)
+                <div class="hub-toolbar">
+                    <div class="hub-search-wrap">
+                        <x-heroicon-o-magnifying-glass class="w-4 h-4 text-slate-400 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
+                        <input type="text" x-model="search" placeholder="Search connected kids by name, track, or email..." class="hub-search-input">
+                        <button type="button" x-show="search.length > 0" x-cloak @click="search = ''" aria-label="Clear search" class="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-5 h-5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-purple-100 transition cursor-pointer">
+                            <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
+                        </button>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
+                        <span x-text="filteredCount"></span> / <span x-text="meta.length"></span>
+                    </span>
+                </div>
+            @endif
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                 @foreach ($kids as $kid)
-                    <div wire:key="manage-kid-{{ $kid['id'] }}" class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 flex flex-col justify-between shadow-xs hover:shadow-md transition-all">
+                    <div x-show="matchesKid({{ (int) $kid['id'] }})" wire:key="manage-kid-{{ $kid['id'] }}" class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 flex flex-col justify-between shadow-xs hover:shadow-md transition-all">
                         <div class="space-y-4">
                             {{-- Header --}}
                             <div class="flex items-start justify-between gap-3">

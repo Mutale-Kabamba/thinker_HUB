@@ -17,7 +17,30 @@
 
     @include('partials.public-header')
 
-    <main class="overflow-x-clip">
+    @php
+        $memberMeta = collect($instructors ?? [])->map(static fn ($m): array => [
+            'id' => (int) $m->id,
+            'q' => strtolower(trim(($m->name ?? '') . ' ' . ($m->role ?? '') . ' ' . ($m->specialty ?? '') . ' ' . ($m->proficiency ?? '') . ' ' . ($m->occupation ?? '') . ' ' . ($m->company ?? ''))),
+        ])->values()->all();
+    @endphp
+    <main
+        class="overflow-x-clip"
+        x-data="{
+            search: '',
+            meta: @js($memberMeta),
+            matchesMember(id) {
+                const q = this.search.trim().toLowerCase();
+                if (!q) return true;
+                const item = this.meta.find(m => m.id === id);
+                return item ? item.q.includes(q) : true;
+            },
+            get filteredCount() {
+                const q = this.search.trim().toLowerCase();
+                if (!q) return this.meta.length;
+                return this.meta.filter(m => m.q.includes(q)).length;
+            }
+        }"
+    >
         <section class="pt-6 sm:pt-10 pb-6 bg-white">
             <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
                 <div class="relative rounded-[2rem] sm:rounded-[2.5rem] border-2 px-6 sm:px-12 py-10 sm:py-14 text-center overflow-hidden" style="border-color: #ddd6fe; background: radial-gradient(650px 240px at 50% 0%, rgba(139, 92, 246, 0.06), transparent 70%), #ffffff;">
@@ -31,6 +54,25 @@
                     <p class="mx-auto mt-3 max-w-2xl text-slate-500 text-xs sm:text-sm leading-relaxed">
                         Connect with course instructors, tech researchers, article bloggers, and hiring employers.
                     </p>
+
+                    {{-- Instant Member Search --}}
+                    @if ($instructors->isNotEmpty())
+                        <div class="mx-auto mt-6 max-w-md relative">
+                            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs pointer-events-none absolute left-4 top-1/2 -translate-y-1/2"></i>
+                            <input
+                                type="text"
+                                x-model="search"
+                                placeholder="Search members by name, skill, or company..."
+                                class="w-full rounded-full border border-purple-200 bg-[#f9f8fe] pl-10 pr-16 py-2.5 text-xs sm:text-sm font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none transition"
+                            >
+                            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400 tabular-nums" x-show="search.length === 0">
+                                <span x-text="meta.length"></span>
+                            </span>
+                            <button type="button" x-show="search.length > 0" x-cloak @click="search = ''" aria-label="Clear search" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer">
+                                <i class="fa-solid fa-circle-xmark text-sm"></i>
+                            </button>
+                        </div>
+                    @endif
 
                     {{-- Role Filter Tabs --}}
                     <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
@@ -98,21 +140,23 @@
                                 }
                             @endphp
 
-                            <article class="group bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 hover:border-teal-500 hover:shadow-md transition-all duration-300 flex flex-col justify-between">
+                            <article x-show="matchesMember({{ (int) $member->id }})" class="group bg-white rounded-2xl p-3.5 sm:p-4 border border-purple-100 hover:border-purple-400 hover:shadow-md transition-all duration-300 flex flex-col justify-between">
                                 <div>
                                     {{-- Centered Instructor Avatar (Clean & Proportional) --}}
                                     <div class="flex items-center justify-center mb-2.5">
-                                        <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden ring-4 ring-teal-50 border border-teal-200/80 bg-slate-100 flex items-center justify-center shadow-sm">
+                                        <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden ring-4 ring-purple-50 border border-purple-200/80 bg-slate-100 flex items-center justify-center shadow-sm">
                                             @if ($avatarUrl)
                                                 <img
                                                     src="{{ $avatarUrl }}"
+                                                    loading="lazy"
+                                                    decoding="async"
                                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                                     alt="{{ $member->name }}"
-                                                    onerror="this.parentElement.innerHTML='<div class=\'w-full h-full bg-teal-100 flex items-center justify-center\'><span class=\'text-lg font-black text-teal-700\'>{{ strtoupper(substr($member->name, 0, 2)) }}</span></div>'"
+                                                    onerror="this.parentElement.innerHTML='<div class=\'w-full h-full bg-purple-100 flex items-center justify-center\'><span class=\'text-lg font-black text-purple-700\'>{{ strtoupper(substr($member->name, 0, 2)) }}</span></div>'"
                                                 >
                                             @else
-                                                <div class="w-full h-full bg-teal-100 flex items-center justify-center">
-                                                    <span class="text-xl font-black text-teal-700">{{ strtoupper(substr($member->name, 0, 2)) }}</span>
+                                                <div class="w-full h-full bg-purple-100 flex items-center justify-center">
+                                                    <span class="text-xl font-black text-purple-700">{{ strtoupper(substr($member->name, 0, 2)) }}</span>
                                                 </div>
                                             @endif
                                         </div>
@@ -208,6 +252,10 @@
                                 </div>
                             </article>
                         @endforeach
+                        <div x-show="filteredCount === 0" x-cloak class="col-span-full py-12 text-center bg-white rounded-3xl border border-dashed border-purple-200 space-y-2">
+                            <p class="text-sm font-bold text-slate-700">No members match your search.</p>
+                            <button type="button" @click="search = ''" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#7c3aed] text-white text-xs font-bold cursor-pointer">Clear Search</button>
+                        </div>
                     </div>
                 @else
                     <div class="text-center py-16 bg-white rounded-3xl border border-slate-200">

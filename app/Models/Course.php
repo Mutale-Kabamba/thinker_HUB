@@ -130,6 +130,16 @@ class Course extends Model
             && $this->hasClassroomContent();
     }
 
+    public function isSelfPacedScorm(): bool
+    {
+        if ($this->resolvedDeliveryMode() === self::DELIVERY_SELF_PACED) {
+            return true;
+        }
+
+        return \Illuminate\Support\Facades\Schema::hasTable('scorm_packages')
+            && ScormPackage::query()->where('course_id', $this->id)->where('is_active', true)->exists();
+    }
+
     public function deliveryModeLabel(): string
     {
         return match ($this->resolvedDeliveryMode()) {

@@ -1,6 +1,7 @@
 <x-filament-panels::page>
     <div
         x-data="{
+            search: '',
             copied: null,
             shareOpen: null,
             emojiOpen: null,
@@ -8,6 +9,10 @@
             descriptionModalOpen: false,
             descriptionModalTitle: '',
             descriptionModalBody: '',
+            matchesOpp(text) {
+                const q = this.search.trim().toLowerCase();
+                return !q || (text || '').includes(q);
+            },
             copy(code, id) {
                 navigator.clipboard.writeText(code).then(() => {
                     this.copied = id;
@@ -53,11 +58,18 @@
                 </p>
             </div>
 
-            {{-- Filter Selector --}}
-            <div class="flex items-center gap-2">
-                <select 
-                    wire:model.live="filterType" 
-                    class="rounded-xl border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 px-3.5 py-2 shadow-2xs focus:ring-[#7C3AED] focus:border-[#7C3AED]"
+            {{-- Search & Filter Toolbar --}}
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <div class="hub-search-wrap !min-w-[180px] sm:!w-56">
+                    <x-heroicon-o-magnifying-glass class="w-4 h-4 text-slate-400 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input type="text" x-model="search" placeholder="Search title, provider..." class="hub-search-input">
+                    <button type="button" x-show="search.length > 0" x-cloak @click="search = ''" aria-label="Clear search" class="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-5 h-5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-purple-100 transition cursor-pointer">
+                        <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
+                    </button>
+                </div>
+                <select
+                    wire:model.live="filterType"
+                    class="rounded-full border border-[#ddd6fe] dark:border-[#2a2447] bg-[#f9f8fe] dark:bg-[#1f1938] text-xs font-bold text-slate-700 dark:text-slate-200 px-3.5 py-2 shadow-2xs focus:ring-[#7C3AED] focus:border-[#7C3AED]"
                 >
                     <option value="">All Types</option>
                     @foreach ($types as $type)
@@ -84,9 +96,10 @@
                             default => 'bg-purple-50 text-[#7C3AED] border-purple-200 dark:bg-purple-900/30 dark:text-purple-300 dark:border-purple-800',
                         };
                         $extra = $item['extra'] ?? [];
+                        $oppSearch = strtolower(trim(($item['title'] ?? '') . ' ' . ($item['provider'] ?? '') . ' ' . ($item['type'] ?? '') . ' ' . ($item['description'] ?? '')));
                     @endphp
 
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                    <div x-show="matchesOpp(@js($oppSearch))" class="bg-white dark:bg-[#171329] rounded-2xl p-5 border border-[#ede9fe] dark:border-[#2a2447] shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4">
                         <div class="space-y-3">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $badgeStyle }}">

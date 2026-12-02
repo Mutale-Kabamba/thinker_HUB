@@ -216,6 +216,205 @@
     }
 
     /* =========================================================================
+       COMPACT MODERN TABLES, INTERACTIVE FILTERS & LIVE SEARCH SYSTEM
+       ========================================================================= */
+
+    body.fi-body .fi-ta-header-toolbar {
+        padding: 0.55rem 0.85rem !important;
+        gap: 0.5rem !important;
+        background: linear-gradient(180deg, #ffffff 0%, #fcfaff 100%) !important;
+        border-bottom: 1px solid #ede9fe !important;
+    }
+
+    .dark body.fi-body .fi-ta-header-toolbar {
+        background: linear-gradient(180deg, #171329 0%, #141024 100%) !important;
+        border-bottom-color: #2a2447 !important;
+    }
+
+    body.fi-body .fi-ta-search-field .fi-input-wrp {
+        border-radius: 9999px !important;
+        background: #f9f8fe !important;
+        border: 1px solid #ddd6fe !important;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease !important;
+    }
+
+    .dark body.fi-body .fi-ta-search-field .fi-input-wrp {
+        background: #1f1938 !important;
+        border-color: #2a2447 !important;
+    }
+
+    body.fi-body .fi-ta-header-cell,
+    body.fi-body .hub-table thead th {
+        background: #faf9ff !important;
+        padding: 0.44rem 0.72rem !important;
+        font-size: 0.68rem !important;
+        font-weight: 800 !important;
+        letter-spacing: 0.055em !important;
+        text-transform: uppercase !important;
+        color: #5b21b6 !important;
+        border-bottom: 1px solid #ede9fe !important;
+    }
+
+    .dark body.fi-body .fi-ta-header-cell,
+    .dark body.fi-body .hub-table thead th {
+        background: #1e1833 !important;
+        color: #c4b5fd !important;
+        border-bottom-color: #2a2447 !important;
+    }
+
+    body.fi-body .fi-ta-cell,
+    body.fi-body .hub-table tbody td {
+        padding: 0.42rem 0.72rem !important;
+        font-size: 0.8rem !important;
+        line-height: 1.35 !important;
+    }
+
+    body.fi-body .fi-ta-row,
+    body.fi-body .hub-table tbody tr {
+        transition: background-color 0.12s ease !important;
+    }
+
+    body.fi-body .fi-ta-row:hover,
+    body.fi-body .hub-table tbody tr:hover {
+        background-color: rgba(124, 58, 237, 0.045) !important;
+    }
+
+    .dark body.fi-body .fi-ta-row:hover,
+    .dark body.fi-body .hub-table tbody tr:hover {
+        background-color: rgba(139, 92, 246, 0.11) !important;
+    }
+
+    body.fi-body .fi-ta-filter-indicators {
+        background: #f5f3ff !important;
+        border-bottom: 1px solid #ede9fe !important;
+        padding: 0.4rem 0.85rem !important;
+    }
+
+    .dark body.fi-body .fi-ta-filter-indicators {
+        background: #1f1938 !important;
+        border-bottom-color: #2a2447 !important;
+    }
+
+    body.fi-body .fi-ta-pagination {
+        padding: 0.5rem 0.85rem !important;
+        border-top: 1px solid #ede9fe !important;
+    }
+
+    .dark body.fi-body .fi-ta-pagination {
+        border-top-color: #2a2447 !important;
+    }
+
+    /* Shared Interactive Filter & Search Toolbar for Custom Portal Views */
+    body.fi-body .hub-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.65rem;
+        padding: 0.7rem 0.9rem;
+        border-radius: 1.15rem;
+        border: 1px solid #ede9fe;
+        background: #ffffff;
+        box-shadow: 0 8px 24px -16px rgba(91, 33, 182, 0.14);
+    }
+
+    .dark body.fi-body .hub-toolbar {
+        background: #171329;
+        border-color: #2a2447;
+    }
+
+    body.fi-body .hub-search-wrap {
+        position: relative;
+        flex: 1 1 220px;
+        min-width: 190px;
+    }
+
+    body.fi-body .hub-search-input {
+        width: 100%;
+        border-radius: 9999px;
+        border: 1px solid #ddd6fe;
+        background: #f9f8fe;
+        padding: 0.45rem 2.1rem 0.45rem 2.2rem;
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: #1e1b4b;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+
+    body.fi-body .hub-search-input:focus {
+        outline: none;
+        background: #ffffff;
+        border-color: #7c3aed;
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+    }
+
+    .dark body.fi-body .hub-search-input {
+        background: #1f1938;
+        border-color: #2a2447;
+        color: #f5f3ff;
+    }
+
+    body.fi-body .hub-filter-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.36rem 0.75rem;
+        border-radius: 9999px;
+        border: 1px solid #e2e8f0;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 0.72rem;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.15s ease;
+    }
+
+    body.fi-body .hub-filter-chip:hover {
+        border-color: #c4b5fd;
+        background: #f5f3ff;
+        color: #6d28d9;
+    }
+
+    body.fi-body .hub-filter-chip.is-active {
+        background: #7c3aed;
+        border-color: #7c3aed;
+        color: #ffffff;
+        box-shadow: 0 4px 12px -4px rgba(124, 58, 237, 0.45);
+    }
+
+    .dark body.fi-body .hub-filter-chip {
+        background: #1f1938;
+        border-color: #2a2447;
+        color: #cbd5e1;
+    }
+
+    .dark body.fi-body .hub-filter-chip.is-active {
+        background: #7c3aed;
+        border-color: #7c3aed;
+        color: #ffffff;
+    }
+
+    body.fi-body .hub-sort-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        background: transparent;
+        border: none;
+        padding: 0;
+        font: inherit;
+        color: inherit;
+        text-transform: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+        transition: color 0.15s ease;
+    }
+
+    body.fi-body .hub-sort-btn:hover {
+        color: #7c3aed;
+    }
+
+    /* =========================================================================
        TABLET OPTIMIZATIONS (Portrait 768px-1023px & Landscape 1024px-1279px)
        ========================================================================= */
 

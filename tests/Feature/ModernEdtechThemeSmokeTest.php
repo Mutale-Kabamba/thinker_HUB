@@ -320,6 +320,7 @@ class ModernEdtechThemeSmokeTest extends TestCase
             'code' => 'MW-101',
             'overview' => 'Mobile-first responsive design.',
             'fees' => '500',
+            'delivery_mode' => Course::DELIVERY_SELF_PACED,
             'is_active' => true,
             'is_open_enrollment' => true,
         ]);
@@ -366,5 +367,127 @@ class ModernEdtechThemeSmokeTest extends TestCase
             ->assertSee('id="tour-student-ranking"', false)
             ->assertSee('order-8 lg:order-none', false)
             ->assertSee('backdrop-filter: none !important;', false);
+    }
+
+    public function test_interactive_tables_filters_and_search_render_across_portals_and_public_views(): void
+    {
+        $admin = User::factory()->create([
+            'name' => 'Table Admin',
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+
+        $instructor = User::factory()->create([
+            'name' => 'Table Instructor',
+            'role' => 'instructor',
+            'is_active' => true,
+        ]);
+
+        $student = User::factory()->create([
+            'name' => 'Table Student',
+            'role' => 'student',
+            'is_active' => true,
+        ]);
+
+        $course = Course::create([
+            'title' => 'Interactive Systems Design',
+            'slug' => 'interactive-systems-design',
+            'code' => 'ISD-301',
+            'overview' => 'Compact tables and live search.',
+            'fees' => '800',
+            'is_active' => true,
+            'is_open_enrollment' => true,
+        ]);
+        $course->instructors()->attach($instructor->id);
+
+        // Public catalog & network interactive search + filters
+        $this->get(route('landing.courses'))
+            ->assertOk()
+            ->assertSee('Search courses by title, code, or skill...', false)
+            ->assertSee('Fee: Low to High');
+
+        $this->get(route('landing.instructors'))
+            ->assertOk()
+            ->assertSee('Search members by name, skill, or company...', false);
+
+        // Admin Filament table + quick search + global search page
+        $this->actingAs($admin);
+        $this->get('/manage/users')
+            ->assertOk()
+            ->assertSee('Quick search... (/)', false)
+            ->assertSee('fi-ta-ctn', false);
+
+        $this->get('/manage/search?q=Table')
+            ->assertOk()
+            ->assertSee('hub-filter-chip', false)
+            ->assertSee('Table Student');
+
+        // Student interactive toolbars across workspaces + search
+        $this->actingAs($student);
+        foreach (['/learn/courses', '/learn/assignments', '/learn/assessments', '/learn/quizzes', '/learn/materials', '/learn/opportunities'] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('hub-search-input', false);
+        }
+
+        $this->get('/learn/search?q=Interactive')
+            ->assertOk()
+            ->assertSee('hub-filter-chip', false);
+    }
+
+    public function test_continue_learning_only_renders_for_self_paced_scorm_enrollments(): void
+    {
+        $student = User::factory()->create([
+            'name' => 'Cohort Only Learner',
+            'role' => 'student',
+            'is_active' => true,
+        ]);
+
+        $cohortCourse = Course::create([
+            'title' => 'Live Cohort Bootcamp',
+            'slug' => 'live-cohort-bootcamp',
+            'code' => 'LCB-101',
+            'overview' => 'Live instructor-led sessions.',
+            'fees' => '1000',
+            'delivery_mode' => Course::DELIVERY_COHORT,
+            'is_active' => true,
+            'is_open_enrollment' => true,
+        ]);
+
+        Enrollment::query()->create([
+            'user_id' => $student->id,
+            'course_id' => $cohortCourse->id,
+        ]);
+
+        // Cohort-only enrollment must NOT render Continue Learning widget
+        $this->actingAs($student);
+        $this->get('/learn/overview')
+            ->assertOk()
+            ->assertDontSee('id="tour-student-continue"', false)
+            ->assertDontSee('Offline Library', false);
+
+        // Enrolling in a self-paced SCORM course activates Continue Learning ONLY for that course
+        $selfPacedCourse = Course::create([
+            'title' => 'Self-Paced SCORM Track',
+            'slug' => 'self-paced-scorm-track',
+            'code' => 'SCORM-202',
+            'overview' => 'On-demand interactive SCORM module.',
+            'fees' => '0',
+            'delivery_mode' => Course::DELIVERY_SELF_PACED,
+            'is_active' => true,
+            'is_open_enrollment' => true,
+        ]);
+
+        Enrollment::query()->create([
+            'user_id' => $student->id,
+            'course_id' => $selfPacedCourse->id,
+        ]);
+
+        $this->get('/learn/overview')
+            ->assertOk()
+            ->assertSee('id="tour-student-continue"', false)
+            ->assertSee('Self-Paced SCORM Track')
+            ->assertDontSee('Live Cohort Bootcamp', false)
+            ->assertSee('Offline Library');
     }
 }

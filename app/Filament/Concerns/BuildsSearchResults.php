@@ -415,11 +415,7 @@ trait BuildsSearchResults
     {
         $ids = $this->ftsIds($ftsTable, $baseTable, $term);
 
-        if ($ids !== null) {
-            if ($ids === []) {
-                return new Collection;
-            }
-
+        if ($ids !== null && $ids !== []) {
             $rank = array_flip($ids);
 
             return $query

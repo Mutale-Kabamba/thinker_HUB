@@ -40,6 +40,7 @@ use App\Policies\QuizPolicy;
 use App\Policies\UserPolicy;
 use App\Services\GamificationService;
 use Filament\Auth\Http\Responses\Contracts\LogoutResponse as LogoutResponseContract;
+use Filament\Tables\Table;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
@@ -244,6 +245,17 @@ class AppServiceProvider extends ServiceProvider
 
         // Passively attach UTM campaign attribution on new enrollments
         \App\Models\Enrollment::observe(\App\Observers\EnrollmentUtmObserver::class);
+
+        // Compact, live, debounced global defaults for all Filament tables
+        Table::configureUsing(function (Table $table): void {
+            $table
+                ->striped()
+                ->deferFilters(false)
+                ->deferColumnManager(false)
+                ->searchDebounce('300ms')
+                ->paginationPageOptions([10, 25, 50, 100])
+                ->defaultPaginationPageOption(10);
+        });
     }
 
     private function configureMailDeliverabilityHeaders(): void
