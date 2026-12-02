@@ -448,6 +448,13 @@ class Course extends Model
             return 0.0;
         }
 
+        if (preg_match('/\bfree\b/i', $fees) === 1 && preg_match('/(?:ZMW|K|USD|\$)\s*[\d,]*[1-9][\d.,]*/i', $fees) !== 1) {
+            $decodedCheck = json_decode($fees, true);
+            if (! is_array($decodedCheck)) {
+                return 0.0;
+            }
+        }
+
         $decoded = json_decode($fees, true);
         if (is_array($decoded)) {
             $extractFromEntry = static function (mixed $entry): float {
@@ -761,7 +768,22 @@ class Course extends Model
     {
         $rawFees = strtolower(trim((string) $this->fees));
 
-        return $rawFees === '0' || $rawFees === '0.00' || $rawFees === '0.0' || $rawFees === 'free';
+        if (
+            $rawFees === ''
+            || $rawFees === '0'
+            || $rawFees === '0.00'
+            || $rawFees === '0.0'
+            || $rawFees === 'free'
+            || preg_match('/^(?:k|zmw|usd|\$)?\s*0+(?:\.0+)?\s*(?:zmw|k|usd)?$/i', $rawFees) === 1
+        ) {
+            return true;
+        }
+
+        if (preg_match('/\bfree\b/i', $rawFees) === 1 && $this->getNumericFee() <= 0) {
+            return true;
+        }
+
+        return empty($this->getFeeOptions()) && $this->getNumericFee() <= 0;
     }
 
     public function getNumericFeeForOption(?string $level = null, ?string $mode = null): float
@@ -774,7 +796,7 @@ class Course extends Model
 
         if (empty($options)) {
             $fee = $this->getNumericFee();
-            return $fee > 0 ? $fee : 1500.00;
+            return $fee > 0 ? $fee : 0.0;
         }
 
         $normMode = $mode ? strtolower(trim(str_replace(['-', ' '], '_', $mode))) : null;
@@ -854,7 +876,7 @@ class Course extends Model
         }
 
         // 5. Default to first configured option amount
-        return (float) ($options[0]['amount'] ?? ($this->getNumericFee() ?: 1500.00));
+        return (float) ($options[0]['amount'] ?? $this->getNumericFee());
     }
 
     public function getNumericFeeForLevel(?string $level = null, ?string $mode = null): float
@@ -873,6 +895,14 @@ class Course extends Model
 
     public function getLevelFees(): array
     {
+        if ($this->isFreeCourse()) {
+            return [
+                'Beginner' => 0.0,
+                'Intermediate' => 0.0,
+                'Advanced' => 0.0,
+            ];
+        }
+
         $options = $this->getFeeOptions();
         $result = [];
 
@@ -886,7 +916,7 @@ class Course extends Model
 
         $defaultFee = ! empty($options[0]['amount'])
             ? (float) $options[0]['amount']
-            : ($this->getNumericFee() ?: 1500.00);
+            : $this->getNumericFee();
 
         foreach (['Beginner', 'Intermediate', 'Advanced'] as $lvl) {
             if (! isset($result[$lvl])) {

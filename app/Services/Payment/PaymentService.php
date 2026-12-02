@@ -129,11 +129,11 @@ class PaymentService
             $track = $validated['track'] ?? null;
             $mode = $validated['mode'] ?? null;
             $feeAmount = $course->getNumericFeeForOption($track, $mode);
-            if ($feeAmount <= 0) {
+            if ($feeAmount <= 0 && ! $course->isFreeCourse()) {
                 $feeAmount = $course->getNumericFee();
             }
-            if ($feeAmount <= 0) {
-                $feeAmount = 1500.00;
+            if ($course->isFreeCourse()) {
+                $feeAmount = 0.0;
             }
 
             $originalFee = $feeAmount;

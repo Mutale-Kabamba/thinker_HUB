@@ -24,14 +24,17 @@
         <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             @forelse ($courses as $course)
                 @php
-                    $feeOptions = is_array($course['fee_options'] ?? null) ? $course['fee_options'] : [];
+                    $isCoursePayable = (bool) ($course['is_payable'] ?? false);
+                    $feeOptions = $isCoursePayable && is_array($course['fee_options'] ?? null) ? $course['fee_options'] : [];
                     $positiveAmounts = array_values(array_filter(
                         array_map(static fn (array $opt): float => (float) ($opt['amount'] ?? 0), $feeOptions),
                         static fn (float $amt): bool => $amt > 0
                     ));
-                    $displayFee = ! empty($positiveAmounts)
-                        ? (float) min($positiveAmounts)
-                        : (float) ($course['fee_amount'] ?? 0);
+                    $displayFee = ! $isCoursePayable
+                        ? 0.0
+                        : (! empty($positiveAmounts)
+                            ? (float) min($positiveAmounts)
+                            : (float) ($course['fee_amount'] ?? 0));
                 @endphp
                 <article class="edtech-card bg-white dark:bg-[#171329] rounded-3xl p-5 border border-[#ede9fe] dark:border-[#2a2447] shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-4 group">
                     <div class="space-y-3">
@@ -107,9 +110,13 @@
                                 <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                                     Active Student
                                 </span>
-                            @elseif ($displayFee > 0)
+                            @elseif ($isCoursePayable && $displayFee > 0)
                                 <span class="text-sm font-extrabold tabular-nums text-[#7C3AED] dark:text-purple-300">
                                     K{{ number_format($displayFee, 0) }}
+                                </span>
+                            @else
+                                <span class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
+                                    Free Enrollment
                                 </span>
                             @endif
                         </div>

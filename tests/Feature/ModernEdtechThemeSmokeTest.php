@@ -154,6 +154,67 @@ class ModernEdtechThemeSmokeTest extends TestCase
             ->assertSee('K1,500');
     }
 
+    public function test_free_courses_never_display_a_fallback_fee_amount(): void
+    {
+        $student = User::factory()->create([
+            'name' => 'Free Learner',
+            'role' => 'student',
+            'is_active' => true,
+        ]);
+
+        $nullFeeCourse = Course::create([
+            'title' => 'Open Web Literacy',
+            'slug' => 'open-web-literacy',
+            'code' => 'OWL-100',
+            'overview' => 'Free introductory web skills.',
+            'fees' => null,
+            'is_active' => true,
+            'is_open_enrollment' => true,
+        ]);
+
+        $textFreeCourse = Course::create([
+            'title' => 'Community Coding Circle',
+            'slug' => 'community-coding-circle',
+            'code' => 'CCC-101',
+            'overview' => 'Free - 4 weeks community track.',
+            'fees' => 'Free - 4 weeks',
+            'is_active' => true,
+            'is_open_enrollment' => true,
+        ]);
+
+        $this->assertTrue($nullFeeCourse->isFreeCourse());
+        $this->assertFalse($nullFeeCourse->isPayable());
+        $this->assertSame(0.0, $nullFeeCourse->getNumericFeeForOption('Beginner'));
+
+        $this->assertTrue($textFreeCourse->isFreeCourse());
+        $this->assertFalse($textFreeCourse->isPayable());
+        $this->assertSame(0.0, $textFreeCourse->getNumericFeeForOption('Beginner'));
+
+        // Public catalog & course detail must show Free and NOT invent K1,500 or K4
+        $this->get(route('landing.courses'))
+            ->assertOk()
+            ->assertSee('Open Web Literacy')
+            ->assertSee('Free')
+            ->assertDontSee('K1,500')
+            ->assertDontSee('K4');
+
+        $this->get(route('landing.courses.show', ['course' => $nullFeeCourse->id, 'slug' => 'open-web-literacy']))
+            ->assertOk()
+            ->assertSee('Free Enrollment')
+            ->assertSee('Enroll Free')
+            ->assertDontSee('K1,500');
+
+        // Student Portal Courses page must show Free and Enroll Free, never K1,500
+        $this->actingAs($student);
+        $this->get('/learn/courses')
+            ->assertOk()
+            ->assertSee('Open Web Literacy')
+            ->assertSee('Free')
+            ->assertSee('Enroll Free')
+            ->assertDontSee('K1,500')
+            ->assertDontSee('K4');
+    }
+
     public function test_all_other_portals_render_modern_edtech_purple_and_orange_theme(): void
     {
         $admin = User::factory()->create([

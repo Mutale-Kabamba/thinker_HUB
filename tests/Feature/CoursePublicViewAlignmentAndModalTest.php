@@ -63,7 +63,7 @@ class CoursePublicViewAlignmentAndModalTest extends TestCase
         $response->assertSee($course->key_outcome);
 
         // 2. Fees section should have left-aligned level, right-aligned amount, right-aligned duration
-        $response->assertSee('hub-fee-row grid grid-cols-[1fr_100px_80px]', false);
+        $response->assertSee('hub-fee-row grid grid-cols-[1fr_95px_75px] sm:grid-cols-[1fr_130px_100px]', false);
         $response->assertSee('Advanced (Beginner to Advanced)');
         $response->assertSee('K1500.00');
         $response->assertSee('10 Weeks');
@@ -71,8 +71,8 @@ class CoursePublicViewAlignmentAndModalTest extends TestCase
         $response->assertSee('K500.00');
         $response->assertSee('4 Weeks');
 
-        // 3. Hover indicator (Click to View) must be present
-        $response->assertSee('(Click to View)');
+        // 3. Roadmap modal trigger pill must be present
+        $response->assertSee('Roadmap');
 
         // 4. Modal trigger must be present
         $response->assertSee('window.openSkillLevelModal', false);

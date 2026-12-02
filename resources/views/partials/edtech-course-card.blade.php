@@ -18,16 +18,19 @@
 
     $badge = $course->getCatalogBadge($maxOpenStudents ?? 0, $newestCourseId ?? 0);
     $promoBadge = $course->getPromoBadge($activePromoFilter ?? null);
-    $feeOptions = $course->getFeeOptions();
+    $isFreeCourse = $course->isFreeCourse();
+    $feeOptions = $isFreeCourse ? [] : $course->getFeeOptions();
     $hasMultipleOptions = count($feeOptions) > 1;
 
     $positiveOptionAmounts = array_values(array_filter(
         array_map(static fn (array $opt): float => (float) ($opt['amount'] ?? 0), $feeOptions),
         static fn (float $amt): bool => $amt > 0
     ));
-    $startingFee = ! empty($positiveOptionAmounts)
-        ? (float) min($positiveOptionAmounts)
-        : (float) $course->getNumericFee();
+    $startingFee = $isFreeCourse
+        ? 0.0
+        : (! empty($positiveOptionAmounts)
+            ? (float) min($positiveOptionAmounts)
+            : (float) $course->getNumericFee());
 
     $singleOptionParams = ! empty($feeOptions[0])
         ? ['course' => $course, 'track' => $feeOptions[0]['level'], 'mode' => $feeOptions[0]['category']]
@@ -215,11 +218,11 @@
                     </button>
                 @else
                     <a
-                        href="{{ route('checkout.show', $singleOptionParams) }}"
+                        href="{{ $startingFee > 0 ? route('checkout.show', $singleOptionParams) : route('register', ['course' => $course->id]) }}"
                         class="inline-flex items-center justify-center rounded-full px-4 py-1.5 text-[11px] font-bold transition hover:opacity-90 shadow-xs"
                         style="background-color: {{ $accent['pillBg'] }}; color: {{ $accent['pillText'] }};"
                     >
-                        Enroll
+                        {{ $startingFee > 0 ? 'Enroll' : 'Enroll Free' }}
                     </a>
                 @endif
             @endif
