@@ -32,7 +32,7 @@
 
         .hub-banner-card {
             background: linear-gradient(135deg, #0a2d27 0%, #0d3b33 50%, #041b17 100%);
-            border: 1px solid rgba(20, 184, 166, 0.3);
+            border: 1px solid rgba(139, 92, 246, 0.3);
             border-radius: 1rem;
             padding: 1.75rem 2rem;
             color: #ffffff;
@@ -45,13 +45,13 @@
             font-weight: 800;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            color: #0d9488;
+            color: #7c3aed;
             margin: 0 0 0.35rem 0;
         }
 
         .dark .hub-eyebrow,
         .fi-theme-dark .hub-eyebrow {
-            color: #2dd4bf;
+            color: #c4b5fd;
         }
 
         .hub-title {
@@ -266,7 +266,7 @@
             gap: 0.5rem;
             padding: 0.75rem 1.75rem;
             border-radius: 0.65rem;
-            background: #0f766e;
+            background: #6d28d9;
             color: #ffffff;
             font-weight: 700;
             font-size: 0.875rem;
@@ -310,15 +310,15 @@
         }
 
         .hub-chip-teal {
-            background: rgba(13, 148, 136, 0.12);
-            color: #0f766e;
-            border: 1px solid rgba(13, 148, 136, 0.25);
+            background: rgba(124, 58, 237, 0.12);
+            color: #6d28d9;
+            border: 1px solid rgba(124, 58, 237, 0.25);
         }
 
         .dark .hub-chip-teal,
         .fi-theme-dark .hub-chip-teal {
             background: rgba(45, 212, 191, 0.15);
-            color: #2dd4bf;
+            color: #c4b5fd;
             border-color: rgba(45, 212, 191, 0.3);
         }
 
@@ -498,7 +498,7 @@
                     @if ($rating !== null)
                         <button type="button"
                                 wire:click="clearRating"
-                                style="background: none; border: none; font-size: 0.75rem; font-weight: 600; color: #0d9488; cursor: pointer; text-decoration: underline;">
+                                style="background: none; border: none; font-size: 0.75rem; font-weight: 600; color: #7c3aed; cursor: pointer; text-decoration: underline;">
                             Clear / Skip Rating
                         </button>
                     @endif
@@ -525,7 +525,7 @@
                             </button>
                         @endfor
                     </div>
-                    <p style="margin: 0.5rem 0 0 0; font-size: 0.85rem; font-weight: 700; color: #0d9488;">
+                    <p style="margin: 0.5rem 0 0 0; font-size: 0.85rem; font-weight: 700; color: #7c3aed;">
                         @if ($rating !== null)
                             {{ match($rating) {
                                 5 => '⭐⭐⭐⭐⭐ 5.0 - Exceptional Quality',
@@ -589,7 +589,7 @@
                 <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; font-size: 0.8rem; color: #475569; font-weight: 500;">
                     <input type="checkbox"
                            wire:model="isAnonymous"
-                           style="width: 1.1rem; height: 1.1rem; accent-color: #0f766e; cursor: pointer;">
+                           style="width: 1.1rem; height: 1.1rem; accent-color: #6d28d9; cursor: pointer;">
                     <span>Post anonymously (hide my full name on public cards)</span>
                 </label>
 

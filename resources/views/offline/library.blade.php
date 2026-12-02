@@ -111,7 +111,7 @@
                     x-show="pendingCount > 0"
                     x-on:click="syncNow()"
                     :disabled="!online || syncing"
-                    class="rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-500 disabled:opacity-50"
+                    class="rounded-lg bg-purple-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-purple-500 disabled:opacity-50"
                 >
                     <span x-text="syncing ? 'Syncing...' : ('Sync Now (' + pendingCount + ')')"></span>
                 </button>
@@ -119,7 +119,7 @@
         </header>
 
         <template x-if="syncStatus">
-            <div class="rounded-xl border border-teal-800/60 bg-teal-950/50 px-4 py-2.5 text-xs font-medium text-teal-200" x-text="syncStatus"></div>
+            <div class="rounded-xl border border-purple-800/60 bg-purple-950/50 px-4 py-2.5 text-xs font-medium text-purple-200" x-text="syncStatus"></div>
         </template>
 
         {{-- Course List View --}}
@@ -129,7 +129,7 @@
                     <div class="rounded-2xl border border-dashed border-slate-800 bg-slate-900/60 p-10 text-center space-y-3">
                         <p class="text-sm font-semibold text-white">No courses saved for offline study yet.</p>
                         <p class="text-xs text-slate-400">Go to your Student Dashboard and click <strong>Save Offline</strong> on any enrolled course while connected to Wi-Fi or mobile data.</p>
-                        <a href="/learn/overview" class="inline-flex rounded-lg bg-teal-600 px-4 py-2 text-xs font-bold text-white hover:bg-teal-500">
+                        <a href="/learn/overview" class="inline-flex rounded-lg bg-purple-600 px-4 py-2 text-xs font-bold text-white hover:bg-purple-500">
                             Go to Student Dashboard
                         </a>
                     </div>
@@ -140,7 +140,7 @@
                         <div class="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-5 space-y-4">
                             <div>
                                 <div class="flex items-center justify-between gap-2">
-                                    <span class="rounded bg-teal-950 px-2 py-0.5 text-[11px] font-bold text-teal-300" x-text="course.code || 'COURSE'"></span>
+                                    <span class="rounded bg-purple-950 px-2 py-0.5 text-[11px] font-bold text-purple-300" x-text="course.code || 'COURSE'"></span>
                                     <span class="text-[11px] text-slate-400" x-text="(course.lessons || []).length + ' lessons'"></span>
                                 </div>
                                 <h2 class="mt-2 text-base font-bold text-white" x-text="course.title"></h2>
@@ -151,7 +151,7 @@
                                 <button
                                     type="button"
                                     x-on:click="openCourse(course)"
-                                    class="flex-1 rounded-lg bg-teal-600 px-3 py-2 text-xs font-bold text-white hover:bg-teal-500"
+                                    class="flex-1 rounded-lg bg-purple-600 px-3 py-2 text-xs font-bold text-white hover:bg-purple-500"
                                 >
                                     Open Offline
                                 </button>
@@ -174,7 +174,7 @@
             <div class="grid grid-cols-1 gap-6 lg:grid-cols-4">
                 {{-- Lesson Sidebar --}}
                 <aside class="lg:col-span-1 rounded-2xl border border-slate-800 bg-slate-900 p-4 space-y-3">
-                    <button type="button" x-on:click="activeCourse = null; activeLesson = null" class="text-xs font-semibold text-teal-400 hover:underline">
+                    <button type="button" x-on:click="activeCourse = null; activeLesson = null" class="text-xs font-semibold text-purple-400 hover:underline">
                         &larr; All Saved Courses
                     </button>
                     <h2 class="text-sm font-bold text-white" x-text="activeCourse.title"></h2>
@@ -184,7 +184,7 @@
                                 type="button"
                                 x-on:click="activeLesson = lesson"
                                 class="w-full flex items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition"
-                                :class="activeLesson && activeLesson.id === lesson.id ? 'bg-teal-600/25 text-white border border-teal-600/50' : 'bg-slate-950/60 text-slate-300 hover:bg-slate-800'"
+                                :class="activeLesson && activeLesson.id === lesson.id ? 'bg-purple-600/25 text-white border border-purple-600/50' : 'bg-slate-950/60 text-slate-300 hover:bg-slate-800'"
                             >
                                 <span class="truncate pr-2" x-text="lesson.title"></span>
                                 <span x-show="lesson.is_completed" class="shrink-0 text-emerald-400 font-bold">Done</span>
@@ -199,14 +199,14 @@
                         <div class="space-y-5">
                             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
                                 <div>
-                                    <span class="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-300" x-text="activeLesson.type"></span>
+                                    <span class="rounded bg-slate-800 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-purple-300" x-text="activeLesson.type"></span>
                                     <h3 class="mt-1 text-xl font-bold text-white" x-text="activeLesson.title"></h3>
                                 </div>
                                 <button
                                     type="button"
                                     x-on:click="markLessonComplete(activeLesson)"
                                     class="rounded-lg px-4 py-2 text-xs font-bold text-white transition"
-                                    :class="activeLesson.is_completed ? 'bg-emerald-700' : 'bg-teal-600 hover:bg-teal-500'"
+                                    :class="activeLesson.is_completed ? 'bg-emerald-700' : 'bg-purple-600 hover:bg-purple-500'"
                                     x-text="activeLesson.is_completed ? 'Completed' : 'Mark Complete'"
                                 ></button>
                             </div>
@@ -256,7 +256,7 @@
                                                 class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs text-slate-200 hover:bg-slate-800"
                                             >
                                                 <span class="truncate font-medium" x-text="res.name"></span>
-                                                <span class="ml-2 font-bold text-teal-400">Open</span>
+                                                <span class="ml-2 font-bold text-purple-400">Open</span>
                                             </a>
                                         </template>
                                     </div>

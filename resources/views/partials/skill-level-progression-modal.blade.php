@@ -43,7 +43,7 @@
     >
         {{-- Top Gradient Header --}}
         <div class="bg-gradient-to-r from-[#6d28d9] via-[#0d3b33] to-[#134e48] px-6 py-5 text-white relative overflow-hidden flex-shrink-0">
-            <div class="absolute -right-8 -bottom-8 w-32 h-32 rounded-full bg-teal-400/20 blur-xl pointer-events-none"></div>
+            <div class="absolute -right-8 -bottom-8 w-32 h-32 rounded-full bg-purple-400/20 blur-xl pointer-events-none"></div>
             <div class="absolute -left-6 -top-6 w-24 h-24 rounded-full bg-amber-400/15 blur-lg pointer-events-none"></div>
 
             <div class="flex items-start justify-between gap-4 relative z-10">
@@ -53,10 +53,10 @@
                             <i class="fa-solid fa-chart-line text-[9px]"></i>
                             Progression Framework
                         </span>
-                        <span class="text-xs font-semibold text-teal-200/90" x-text="tier"></span>
+                        <span class="text-xs font-semibold text-purple-200/90" x-text="tier"></span>
                     </div>
                     <h3 id="skill-level-modal-title" class="mt-2 text-xl sm:text-2xl font-black text-white leading-tight" x-text="levelName"></h3>
-                    <p class="mt-1 text-xs text-teal-100/80 font-medium" x-text="trackType"></p>
+                    <p class="mt-1 text-xs text-purple-100/80 font-medium" x-text="trackType"></p>
                 </div>
 
                 <button
@@ -75,19 +75,19 @@
             
             {{-- Course Specific Note (if course has customized progression notes) --}}
             <template x-if="(levelSections && levelSections.length > 0) || courseDetails">
-                <div class="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 sm:p-5 space-y-3">
-                    <div class="flex items-center gap-2 text-teal-900 font-bold text-xs uppercase tracking-wide">
-                        <i class="fa-solid fa-circle-check text-teal-600 text-sm"></i>
-                        <span>Course Milestone Outcomes: <span class="font-black text-teal-950" x-text="courseTitle"></span></span>
+                <div class="rounded-2xl border border-purple-200 bg-purple-50/70 p-4 sm:p-5 space-y-3">
+                    <div class="flex items-center gap-2 text-purple-900 font-bold text-xs uppercase tracking-wide">
+                        <i class="fa-solid fa-circle-check text-purple-600 text-sm"></i>
+                        <span>Course Milestone Outcomes: <span class="font-black text-purple-950" x-text="courseTitle"></span></span>
                     </div>
 
                     {{-- Structured breakdown for combined levels (e.g. Beginner + Intermediate + Advanced) --}}
                     <template x-if="levelSections && levelSections.length > 0">
                         <div class="space-y-2.5">
                             <template x-for="(sec, sIdx) in levelSections" :key="sIdx">
-                                <div class="rounded-xl border border-teal-200/80 bg-white p-3.5 space-y-1 shadow-2xs">
-                                    <div class="flex items-center gap-2 font-bold text-teal-900 text-xs">
-                                        <span class="w-2 h-2 rounded-full bg-teal-500 flex-shrink-0"></span>
+                                <div class="rounded-xl border border-purple-200/80 bg-white p-3.5 space-y-1 shadow-2xs">
+                                    <div class="flex items-center gap-2 font-bold text-purple-900 text-xs">
+                                        <span class="w-2 h-2 rounded-full bg-purple-500 flex-shrink-0"></span>
                                         <span x-text="sec.level"></span>
                                     </div>
                                     <p class="text-xs sm:text-sm text-slate-700 leading-relaxed text-justify" x-text="sec.details"></p>
@@ -106,7 +106,7 @@
             {{-- Target Audience --}}
             <div class="space-y-1.5">
                 <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    <i class="fa-solid fa-users text-teal-600"></i>
+                    <i class="fa-solid fa-users text-purple-600"></i>
                     <span>Target Audience</span>
                 </div>
                 <p class="text-sm text-slate-800 leading-relaxed text-justify" x-text="target"></p>
@@ -115,7 +115,7 @@
             {{-- Core Focus & Curriculum --}}
             <div class="space-y-1.5">
                 <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    <i class="fa-solid fa-bullseye text-teal-600"></i>
+                    <i class="fa-solid fa-bullseye text-purple-600"></i>
                     <span>Core Focus &amp; Learning Objectives</span>
                 </div>
                 <p class="text-sm text-slate-800 leading-relaxed text-justify" x-text="focus"></p>
@@ -124,13 +124,13 @@
             {{-- Key Milestones & Competencies --}}
             <div class="space-y-2 pt-1">
                 <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    <i class="fa-solid fa-list-check text-teal-600"></i>
+                    <i class="fa-solid fa-list-check text-purple-600"></i>
                     <span>Key Competencies &amp; Progression Milestones</span>
                 </div>
                 <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
                     <template x-for="(milestone, idx) in milestones" :key="idx">
                         <div class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700">
-                            <span class="h-5 w-5 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center font-bold text-[10px] flex-shrink-0 mt-0.5" x-text="idx + 1"></span>
+                            <span class="h-5 w-5 rounded-full bg-purple-100 text-purple-800 flex items-center justify-center font-bold text-[10px] flex-shrink-0 mt-0.5" x-text="idx + 1"></span>
                             <span class="leading-snug text-justify" x-text="milestone"></span>
                         </div>
                     </template>

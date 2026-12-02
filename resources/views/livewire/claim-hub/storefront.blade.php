@@ -493,7 +493,7 @@
 
         .dark .hub-input:focus,
         .fi-theme-dark .hub-input:focus {
-            border-color: #14b8a6;
+            border-color: #8b5cf6;
         }
 
         /* --- Reward Cards Grid --- */
@@ -530,7 +530,7 @@
 
         .dark .reward-card:hover,
         .fi-theme-dark .reward-card:hover {
-            border-color: #14b8a6;
+            border-color: #8b5cf6;
         }
 
         .reward-visual-box {
@@ -704,7 +704,7 @@
 
         .dark .matrix-course-highlight,
         .fi-theme-dark .matrix-course-highlight {
-            color: #2dd4bf;
+            color: #c4b5fd;
         }
 
         .matrix-table {
@@ -1236,7 +1236,7 @@
             <section class="matrix-header-card">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem;">
                     <div>
-                        <span style="font-size: 0.6rem; font-weight: 700; color: #0f4a43; text-transform: uppercase; letter-spacing: 0.04em;" class="dark:text-teal-400">Gamification Rules</span>
+                        <span style="font-size: 0.6rem; font-weight: 700; color: #0f4a43; text-transform: uppercase; letter-spacing: 0.04em;" class="dark:text-purple-400">Gamification Rules</span>
                         <h2 class="matrix-header-title">
                             Earning Matrix for:
                             <span class="matrix-course-highlight">{{ $targetCourse ? $targetCourse->title : 'Global Platform Default' }}</span>
@@ -1402,7 +1402,7 @@
             {{-- Policy Information Box --}}
             <section class="matrix-policy-box">
                 <div style="display: flex; gap: 0.4rem; align-items: flex-start;">
-                    <svg style="width: 1rem; height: 1rem; color: #0f4a43; flex-shrink: 0; margin-top: 0.05rem;" class="dark:text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <svg style="width: 1rem; height: 1rem; color: #0f4a43; flex-shrink: 0; margin-top: 0.05rem;" class="dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     <div>
                         <h4 style="font-size: 0.78rem; font-weight: 700; margin: 0;">Gamification Policy Notes</h4>
                         <ul style="margin: 0.15rem 0 0 0; padding-left: 0.85rem; font-size: 0.7rem; color: #475569; line-height: 1.35;" class="dark:text-slate-400">
@@ -1425,7 +1425,7 @@
                 {{-- Modal Header --}}
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.45rem; margin-bottom: 0.65rem;" class="dark:border-slate-800">
                     <div>
-                        <span style="margin: 0; font-size: 0.6rem; font-weight: 700; color: #0f4a43; text-transform: uppercase;" class="dark:text-teal-400">Claim Confirmation</span>
+                        <span style="margin: 0; font-size: 0.6rem; font-weight: 700; color: #0f4a43; text-transform: uppercase;" class="dark:text-purple-400">Claim Confirmation</span>
                         <h3 style="font-size: 0.9rem; font-weight: 700; margin-top: 0.05rem;">{{ $selectedItem->title }}</h3>
                     </div>
                     <button wire:click="closeModal" type="button" style="background: none; border: none; font-size: 1.1rem; cursor: pointer; color: #64748b; line-height: 1; padding: 0;">&times;</button>
@@ -1505,7 +1505,7 @@
                 {{-- Modal Header --}}
                 <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.45rem; margin-bottom: 0.65rem;" class="dark:border-slate-800">
                     <div>
-                        <span style="margin: 0; font-size: 0.6rem; font-weight: 700; color: #0f4a43; text-transform: uppercase;" class="dark:text-teal-400">Account History</span>
+                        <span style="margin: 0; font-size: 0.6rem; font-weight: 700; color: #0f4a43; text-transform: uppercase;" class="dark:text-purple-400">Account History</span>
                         <h3 style="font-size: 0.9rem; font-weight: 700; margin-top: 0.05rem;">My Claim Requests</h3>
                     </div>
                     <button wire:click="toggleHistoryModal" type="button" style="background: none; border: none; font-size: 1.1rem; cursor: pointer; color: #64748b; line-height: 1; padding: 0;">&times;</button>
@@ -1528,7 +1528,7 @@
                                     {{ $claim->created_at->format('M d, Y • h:i A') }} • {{ number_format($claim->coins_spent) }} TC
                                 </div>
                                 @if ($claim->admin_notes)
-                                    <div style="font-size: 0.65rem; color: #0f4a43; margin-top: 0.1rem; overflow-wrap: anywhere;" class="dark:text-teal-300">
+                                    <div style="font-size: 0.65rem; color: #0f4a43; margin-top: 0.1rem; overflow-wrap: anywhere;" class="dark:text-purple-300">
                                         <strong>Instructor Note:</strong> {{ $claim->admin_notes }}
                                     </div>
                                 @endif

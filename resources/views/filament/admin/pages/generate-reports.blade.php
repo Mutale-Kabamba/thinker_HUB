@@ -455,7 +455,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                     @foreach ($this->courses as $c)
                         <div class="p-4 rounded-xl border border-slate-100 dark:border-[#233842] bg-slate-50/50 dark:bg-[#0b151a] flex flex-col justify-between space-y-3">
                             <div>

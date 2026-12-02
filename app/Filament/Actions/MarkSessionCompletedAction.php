@@ -165,7 +165,7 @@ class MarkSessionCompletedAction
                                     . self::statPill('Late', (string) $late, '#d97706', '#fffbeb')
                                     . self::statPill('Apology', (string) $apology, '#0284c7', '#f0f9ff')
                                     . self::statPill('Absent', (string) $absent, '#dc2626', '#fef2f2')
-                                    . self::statPill('Rate', $rate . '%', '#0f766e', '#f0fdfa')
+                                    . self::statPill('Rate', $rate . '%', '#6d28d9', '#f5f3ff')
                                     . '</div>'
                                 );
                             }),

@@ -42,15 +42,15 @@
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.06em;
-        background: #f0fdfa;
-        color: #0f766e;
-        border: 1px solid #99f6e4;
+        background: #f5f3ff;
+        color: #6d28d9;
+        border: 1px solid #ddd6fe;
         width: fit-content;
     }
     .dark .hub-pk-badge {
-        background: rgba(13, 148, 136, 0.15);
+        background: rgba(124, 58, 237, 0.15);
         color: #5eead4;
-        border-color: rgba(20, 184, 166, 0.3);
+        border-color: rgba(139, 92, 246, 0.3);
     }
     .hub-pk-title-row {
         display: flex;
@@ -106,15 +106,15 @@
         width: 2rem;
         height: 2rem;
         border-radius: 8px;
-        background: #ccfbf1;
-        color: #0f766e;
+        background: #ede9fe;
+        color: #6d28d9;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
     }
     .dark .hub-pk-info-icon {
-        background: rgba(13, 148, 136, 0.2);
+        background: rgba(124, 58, 237, 0.2);
         color: #5eead4;
     }
     .hub-pk-info-title {
@@ -221,17 +221,17 @@
         width: 3.25rem;
         height: 3.25rem;
         border-radius: 14px;
-        background: #f0fdfa;
-        color: #0d9488;
-        border: 1px solid #99f6e4;
+        background: #f5f3ff;
+        color: #7c3aed;
+        border: 1px solid #ddd6fe;
         display: inline-flex;
         align-items: center;
         justify-content: center;
     }
     .dark .hub-pk-empty-icon {
-        background: rgba(13, 148, 136, 0.15);
-        color: #2dd4bf;
-        border-color: rgba(20, 184, 166, 0.3);
+        background: rgba(124, 58, 237, 0.15);
+        color: #c4b5fd;
+        border-color: rgba(139, 92, 246, 0.3);
     }
     .hub-pk-device-row {
         padding: 0.85rem 1rem;
@@ -250,7 +250,7 @@
         background: #0d171d;
     }
     .hub-pk-device-row:hover {
-        border-color: #99f6e4;
+        border-color: #ddd6fe;
     }
     .dark .hub-pk-device-row:hover {
         border-color: #115e59;
@@ -266,7 +266,7 @@
                 <span>Authentication &amp; Security</span>
             </div>
             <div class="hub-pk-title-row">
-                <x-heroicon-o-finger-print style="width:1.35rem;height:1.35rem;color:#0d9488;flex-shrink:0;" />
+                <x-heroicon-o-finger-print style="width:1.35rem;height:1.35rem;color:#7c3aed;flex-shrink:0;" />
                 <h2 class="hub-pk-title">Fingerprint &amp; Biometrics</h2>
             </div>
             <p class="hub-pk-subtitle">
@@ -374,7 +374,7 @@
                         <span style="font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;">
                             Registered Devices ({{ $userPasskeys->count() }})
                         </span>
-                        <span style="font-size:0.72rem;font-weight:700;color:#0d9488;">
+                        <span style="font-size:0.72rem;font-weight:700;color:#7c3aed;">
                             Active &bull; WebAuthn Ready
                         </span>
                     </div>
@@ -383,7 +383,7 @@
                         @foreach ($userPasskeys as $pk)
                             <div id="passkey-row-{{ $pk->id }}" class="hub-pk-device-row">
                                 <div style="display:flex;align-items:center;gap:0.75rem;min-width:0;flex:1;">
-                                    <div style="width:2.35rem;height:2.35rem;border-radius:10px;background:#f0fdfa;color:#0d9488;border:1px solid #99f6e4;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <div style="width:2.35rem;height:2.35rem;border-radius:10px;background:#f5f3ff;color:#7c3aed;border:1px solid #ddd6fe;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
                                         <x-heroicon-o-finger-print style="width:1.2rem;height:1.2rem;" />
                                     </div>
                                     <div style="min-width:0;">

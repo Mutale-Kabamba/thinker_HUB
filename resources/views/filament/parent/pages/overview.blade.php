@@ -3,20 +3,20 @@
         {{-- ============================================================ --}}
         {{-- 1. HERO WELCOME & METRICS ROW                                --}}
         {{-- ============================================================ --}}
-        <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-900 via-indigo-800 to-purple-900 text-white p-6 sm:p-8 shadow-xl border border-indigo-700/50">
-            <div class="absolute -right-12 -top-12 w-64 h-64 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute -left-12 -bottom-12 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#7c3aed] via-[#6d28d9] to-[#4c1d95] text-white p-6 sm:p-8 shadow-xl border border-purple-500/40">
+            <div class="absolute -right-12 -top-12 w-64 h-64 bg-orange-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-12 -bottom-12 w-64 h-64 bg-purple-400/20 rounded-full blur-3xl pointer-events-none"></div>
 
             <div class="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
                 <div class="space-y-2 max-w-2xl">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-white/10 backdrop-blur-md border border-white/20 text-indigo-100">
-                        <x-heroicon-o-shield-check class="w-4 h-4 text-emerald-400" />
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-white/10 backdrop-blur-md border border-white/20 text-purple-100">
+                        <x-heroicon-o-shield-check class="w-4 h-4 text-orange-300" />
                         <span>Protected Parents Hub</span>
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>
                         <span>Child Safety Mode Active</span>
                     </div>
 
-                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                    <h1 class="et-serif text-2xl sm:text-3xl font-black tracking-tight text-white">
                         Welcome back, {{ auth()->user()->name }}
                     </h1>
 
@@ -148,7 +148,7 @@
                     </div>
                 </div>
             @else
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                     @foreach ($kidsList as $kid)
                         <div 
                             wire:key="kid-card-{{ $kid['id'] }}"
@@ -351,9 +351,9 @@
                 </div>
 
                 {{-- Safety & Privacy Guarantee Callout --}}
-                <div class="bg-gradient-to-br from-emerald-900/10 to-teal-900/10 dark:from-emerald-950/40 dark:to-teal-950/40 border border-emerald-300 dark:border-emerald-800/80 rounded-2xl p-5 space-y-2.5">
-                    <div class="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-bold text-sm">
-                        <x-heroicon-o-shield-check class="w-5 h-5 text-emerald-600" />
+                <div class="bg-gradient-to-br from-purple-900/10 to-orange-900/10 dark:from-purple-950/40 dark:to-orange-950/40 border border-purple-300 dark:border-purple-800/80 rounded-3xl p-5 space-y-2.5">
+                    <div class="flex items-center gap-2 text-purple-800 dark:text-purple-300 font-bold text-sm">
+                        <x-heroicon-o-shield-check class="w-5 h-5 text-purple-600" />
                         <span>COPPA & Child Safety Compliant</span>
                     </div>
                     <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -362,7 +362,7 @@
                     <div class="pt-1">
                         <a 
                             href="{{ route('filament.parent.pages.course-parents') }}" 
-                            class="text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline flex items-center gap-1"
+                            class="text-xs font-bold text-purple-700 dark:text-purple-400 hover:underline flex items-center gap-1"
                         >
                             <span>Connect with fellow parents in same course</span>
                             <x-heroicon-o-arrow-right class="w-3.5 h-3.5" />

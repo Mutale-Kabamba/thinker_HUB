@@ -8,7 +8,7 @@
                      class="dark:bg-slate-900 dark:border-slate-800">
                     
                     {{-- Modal Header --}}
-                    <div style="padding: 1rem 1.25rem; background: linear-gradient(135deg, #0d9488, #0f766e); display: flex; justify-content: space-between; align-items: center; color: #ffffff;">
+                    <div style="padding: 1rem 1.25rem; background: linear-gradient(135deg, #7c3aed, #6d28d9); display: flex; justify-content: space-between; align-items: center; color: #ffffff;">
                         <div style="display: flex; align-items: center; gap: 0.6rem;">
                             <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center;">
                                 <svg class="w-5 h-5 text-amber-300" fill="currentColor" viewBox="0 0 20 20">
@@ -49,7 +49,7 @@
                                 </label>
                                 @if ($rating !== null)
                                     <button type="button" wire:click="clearRating"
-                                            style="background: none; border: none; font-size: 0.72rem; color: #0d9488; font-weight: 600; cursor: pointer; text-decoration: underline;">
+                                            style="background: none; border: none; font-size: 0.72rem; color: #7c3aed; font-weight: 600; cursor: pointer; text-decoration: underline;">
                                         Clear Rating
                                     </button>
                                 @endif
@@ -80,7 +80,7 @@
                                     </button>
                                 @endfor
                             </div>
-                            <p style="font-size: 0.78rem; font-weight: 700; color: #0d9488; margin: 0.25rem 0 0 0;">
+                            <p style="font-size: 0.78rem; font-weight: 700; color: #7c3aed; margin: 0.25rem 0 0 0;">
                                 @if ($rating !== null)
                                     {{ match($rating) {
                                         5 => '⭐⭐⭐⭐⭐ Exceptional (5.0)',
@@ -132,7 +132,7 @@
                         {{-- Anonymous Option --}}
                         <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.2rem;">
                             <input type="checkbox" id="isAnonymous" wire:model="isAnonymous"
-                                   style="width: 1rem; height: 1rem; accent-color: #0d9488; cursor: pointer;" />
+                                   style="width: 1rem; height: 1rem; accent-color: #7c3aed; cursor: pointer;" />
                             <label for="isAnonymous" style="font-size: 0.78rem; color: #334155; cursor: pointer;"
                                    class="dark:text-slate-300">
                                 Post review anonymously (hide my full name and avatar)
@@ -140,8 +140,8 @@
                         </div>
 
                         {{-- Reward notice --}}
-                        <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.75rem; background: rgba(13, 148, 136, 0.08); border-radius: 8px; border: 1px solid rgba(13, 148, 136, 0.2); font-size: 0.74rem; color: #0f766e;"
-                             class="dark:text-teal-300 dark:bg-teal-950/30">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.75rem; background: rgba(124, 58, 237, 0.08); border-radius: 8px; border: 1px solid rgba(124, 58, 237, 0.2); font-size: 0.74rem; color: #6d28d9;"
+                             class="dark:text-purple-300 dark:bg-purple-950/30">
                             <span>✨</span>
                             <span>Earn <strong>+10 XP</strong> and <strong>+3 Thinker Coins</strong> for submitting your review!</span>
                         </div>
@@ -157,7 +157,7 @@
                         </button>
                         <button type="button" wire:click="submitReview"
                                 wire:loading.attr="disabled"
-                                style="padding: 0.45rem 1.15rem; font-size: 0.8rem; font-weight: 700; color: #ffffff; background: linear-gradient(135deg, #0d9488, #0f766e); border: none; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;">
+                                style="padding: 0.45rem 1.15rem; font-size: 0.8rem; font-weight: 700; color: #ffffff; background: linear-gradient(135deg, #7c3aed, #6d28d9); border: none; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;">
                             <span wire:loading.remove>Submit Review</span>
                             <span wire:loading>Submitting...</span>
                         </button>

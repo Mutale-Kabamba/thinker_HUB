@@ -11,12 +11,12 @@
         {{-- 1. TOP NAVIGATION & STATS RIBBON --}}
         <div class="edtech-card bg-white dark:bg-[#102028] rounded-2xl p-4 sm:p-5 border border-slate-100 dark:border-[#233842] shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 flex items-center justify-center shadow-2xs border border-teal-100 dark:border-teal-900/60">
+                <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 flex items-center justify-center shadow-2xs border border-purple-100 dark:border-purple-900/60">
                     <x-heroicon-o-academic-cap class="w-5 h-5" />
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <span class="text-[10px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400">
                             Grading &amp; Evaluations
                         </span>
                         <span class="text-slate-300 dark:text-slate-600">•</span>
@@ -34,7 +34,7 @@
                     <button 
                         type="button"
                         wire:click="setViewMode('tasks')"
-                        class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all inline-flex items-center gap-1.5 {{ $viewMode === 'tasks' ? 'bg-teal-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-700/60' }}"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all inline-flex items-center gap-1.5 {{ $viewMode === 'tasks' ? 'bg-purple-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-700/60' }}"
                     >
                         <x-heroicon-o-squares-2x2 class="w-3.5 h-3.5" />
                         <span>Evaluation Cards</span>
@@ -42,7 +42,7 @@
                     <button 
                         type="button"
                         wire:click="setViewMode('students')"
-                        class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all inline-flex items-center gap-1.5 {{ $viewMode === 'students' ? 'bg-teal-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-700/60' }}"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all inline-flex items-center gap-1.5 {{ $viewMode === 'students' ? 'bg-purple-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-700/60' }}"
                     >
                         <x-heroicon-o-users class="w-3.5 h-3.5" />
                         <span>Per Student</span>
@@ -55,7 +55,7 @@
                     class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#233842] bg-white dark:bg-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-700/80 text-xs font-bold text-slate-700 dark:text-slate-200 shadow-2xs transition-colors inline-flex items-center gap-1.5"
                     title="Export Results to CSV"
                 >
-                    <x-heroicon-o-arrow-down-tray class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                    <x-heroicon-o-arrow-down-tray class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                     <span>Export CSV</span>
                 </button>
             </div>
@@ -72,7 +72,7 @@
 
             <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-[#102028] border border-slate-100 dark:border-[#233842] shadow-2xs">
                 <span class="text-slate-400 dark:text-slate-500 font-medium">Task Ordering:</span>
-                <strong class="text-teal-600 dark:text-teal-400 font-bold">FILO (Latest Taken First)</strong>
+                <strong class="text-purple-600 dark:text-purple-400 font-bold">FILO (Latest Taken First)</strong>
             </div>
 
             <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-[#102028] border border-slate-100 dark:border-[#233842] shadow-2xs">
@@ -89,7 +89,7 @@
                     type="text"
                     wire:model.live.debounce.300ms="search"
                     placeholder="Search student or task title..."
-                    class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-[#233842] bg-slate-50 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all"
+                    class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-[#233842] bg-slate-50 dark:bg-slate-800/80 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
                 />
             </div>
 
@@ -97,7 +97,7 @@
                 {{-- Course Filter --}}
                 <select 
                     wire:model.live="courseFilter"
-                    class="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#233842] bg-slate-50 dark:bg-slate-800/80 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    class="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#233842] bg-slate-50 dark:bg-slate-800/80 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500"
                 >
                     <option value="">All Courses</option>
                     @foreach ($this->courseOptions as $cId => $cTitle)
@@ -108,7 +108,7 @@
                 {{-- Track Filter --}}
                 <select 
                     wire:model.live="trackFilter"
-                    class="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#233842] bg-slate-50 dark:bg-slate-800/80 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    class="px-3 py-2 rounded-xl border border-slate-200 dark:border-[#233842] bg-slate-50 dark:bg-slate-800/80 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500"
                 >
                     <option value="">All Levels</option>
                     <option value="Beginner">Beginner</option>
@@ -179,16 +179,16 @@
                 @php $isAssignActive = ($activeCategory === 'assignments' || $activeCategory === 'all'); @endphp
                 <div 
                     wire:click="selectCategory('assignments')"
-                    class="cursor-pointer rounded-2xl p-4 sm:p-5 transition-all {{ $isAssignActive ? 'border-2 border-teal-500 bg-teal-50/40 dark:bg-teal-950/20 shadow-md ring-2 ring-teal-500/20' : 'edtech-card bg-white dark:bg-[#102028] border border-slate-200 dark:border-[#233842] hover:border-teal-300 dark:hover:border-teal-800 shadow-sm' }}"
+                    class="cursor-pointer rounded-2xl p-4 sm:p-5 transition-all {{ $isAssignActive ? 'border-2 border-purple-500 bg-purple-50/40 dark:bg-purple-950/20 shadow-md ring-2 ring-purple-500/20' : 'edtech-card bg-white dark:bg-[#102028] border border-slate-200 dark:border-[#233842] hover:border-purple-300 dark:hover:border-purple-800 shadow-sm' }}"
                 >
                     <div class="flex items-center justify-between mb-3">
                         <div class="flex items-center gap-2.5">
-                            <div class="w-8 h-8 rounded-xl bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-300 flex items-center justify-center">
+                            <div class="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300 flex items-center justify-center">
                                 <x-heroicon-o-document-text class="w-4 h-4" />
                             </div>
                             <h3 class="text-sm font-extrabold text-slate-900 dark:text-slate-100">Assignments</h3>
                         </div>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-100/80 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100/80 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
                             {{ $catStats['assignments']['count'] }} Taken
                         </span>
                     </div>
@@ -196,7 +196,7 @@
                     <div class="flex items-baseline justify-between my-2">
                         <div>
                             <span class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 block">Average Score</span>
-                            <span class="text-xl font-black text-teal-600 dark:text-teal-400">
+                            <span class="text-xl font-black text-purple-600 dark:text-purple-400">
                                 {{ $catStats['assignments']['avg_score'] !== null ? $catStats['assignments']['avg_score'].'%' : '—' }}
                             </span>
                         </div>
@@ -208,9 +208,9 @@
 
                     <div class="flex items-center justify-between text-xs pt-3 mt-2 border-t border-slate-100 dark:border-[#233842]/80">
                         <span class="text-slate-500 dark:text-slate-400">
-                            Graded: <strong class="text-teal-600 dark:text-teal-400 font-bold">{{ $catStats['assignments']['graded'] }}</strong>
+                            Graded: <strong class="text-purple-600 dark:text-purple-400 font-bold">{{ $catStats['assignments']['graded'] }}</strong>
                         </span>
-                        <span class="text-[11px] font-extrabold {{ $isAssignActive ? 'text-teal-600 dark:text-teal-400' : 'text-slate-400' }}">
+                        <span class="text-[11px] font-extrabold {{ $isAssignActive ? 'text-purple-600 dark:text-purple-400' : 'text-slate-400' }}">
                             {{ $isAssignActive ? '▲ Active' : '▼ Click to View' }}
                         </span>
                     </div>
@@ -292,7 +292,7 @@
                                             class="p-4 bg-slate-50/60 dark:bg-slate-800/40 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 flex flex-wrap items-center justify-between gap-3 cursor-pointer transition-colors"
                                         >
                                             <div class="flex items-center gap-3 min-w-0">
-                                                <span class="text-teal-600 dark:text-teal-400">
+                                                <span class="text-purple-600 dark:text-purple-400">
                                                     @if($isTaskOpen)
                                                         <x-heroicon-o-chevron-down class="w-4 h-4" />
                                                     @else
@@ -322,7 +322,7 @@
                                                     <span class="text-slate-400 text-[10px]">Passed:</span>
                                                     <strong class="text-emerald-600 dark:text-emerald-400">{{ $q['passed_count'] }}/{{ $q['results_count'] }}</strong>
                                                 </div>
-                                                <span class="text-teal-600 dark:text-teal-400 font-bold text-xs">
+                                                <span class="text-purple-600 dark:text-purple-400 font-bold text-xs">
                                                     {{ $isTaskOpen ? '▲ Collapse' : '▼ Expand' }}
                                                 </span>
                                             </div>
@@ -379,7 +379,7 @@
                                                                 class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold inline-flex items-center gap-1 transition-colors"
                                                                 title="View full questions and student submitted choices"
                                                             >
-                                                                <x-heroicon-o-eye class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                                                                <x-heroicon-o-eye class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                                                                 <span>View Answers</span>
                                                             </button>
 
@@ -396,7 +396,7 @@
                                                                 <button 
                                                                     type="button" 
                                                                     wire:click="grantQuizRetake({{ $res['student_id'] }}, {{ $q['id'] }})"
-                                                                    class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-[#233842] text-teal-600 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 text-[11px] font-bold transition-colors"
+                                                                    class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-[#233842] text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-[11px] font-bold transition-colors"
                                                                     title="Allow student to take this quiz again (score capped at pass mark)"
                                                                 >
                                                                     + Grant 2nd Try
@@ -420,16 +420,16 @@
 
                 {{-- 2. FULL ASSIGNMENTS SECTION --}}
                 @if($isAssignActive)
-                    <div class="edtech-card bg-white dark:bg-[#102028] rounded-2xl border border-teal-500/30 dark:border-teal-800/40 shadow-sm overflow-hidden">
+                    <div class="edtech-card bg-white dark:bg-[#102028] rounded-2xl border border-purple-500/30 dark:border-purple-800/40 shadow-sm overflow-hidden">
                         {{-- Header --}}
-                        <div class="p-4 bg-teal-50/70 dark:bg-teal-950/40 border-b border-teal-100 dark:border-teal-900/50 flex flex-wrap items-center justify-between gap-3">
+                        <div class="p-4 bg-purple-50/70 dark:bg-purple-950/40 border-b border-purple-100 dark:border-purple-900/50 flex flex-wrap items-center justify-between gap-3">
                             <div class="flex items-center gap-2.5">
-                                <x-heroicon-o-document-text class="w-5 h-5 text-teal-600 dark:text-teal-400" />
+                                <x-heroicon-o-document-text class="w-5 h-5 text-purple-600 dark:text-purple-400" />
                                 <h3 class="text-sm font-extrabold text-slate-900 dark:text-slate-100">
                                     Assignments Taken (FILO Order • Student Grades in DEC Order)
                                 </h3>
                             </div>
-                            <span class="text-xs font-semibold text-teal-800 dark:text-teal-300">
+                            <span class="text-xs font-semibold text-purple-800 dark:text-purple-300">
                                 {{ count($tasksData['assignments']) }} Taken • {{ $catStats['assignments']['submissions'] }} Submissions
                             </span>
                         </div>
@@ -449,7 +449,7 @@
                                             class="p-4 bg-slate-50/60 dark:bg-slate-800/40 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 flex flex-wrap items-center justify-between gap-3 cursor-pointer transition-colors"
                                         >
                                             <div class="flex items-center gap-3 min-w-0">
-                                                <span class="text-teal-600 dark:text-teal-400">
+                                                <span class="text-purple-600 dark:text-purple-400">
                                                     @if($isTaskOpen)
                                                         <x-heroicon-o-chevron-down class="w-4 h-4" />
                                                     @else
@@ -460,7 +460,7 @@
                                                     <div class="flex items-center gap-2 flex-wrap">
                                                         <span class="font-extrabold text-xs text-slate-900 dark:text-slate-100">{{ $a['title'] }}</span>
                                                         <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">{{ $a['course_code'] }}</span>
-                                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-100 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300">Taken</span>
+                                                        <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300">Taken</span>
                                                     </div>
                                                     <div class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
                                                         {{ $a['course'] }} • Due: {{ $a['due_date'] }} • {{ $a['results_count'] }} Submissions
@@ -477,9 +477,9 @@
                                                 </div>
                                                 <div class="px-2.5 py-1 rounded-lg bg-white dark:bg-[#102028] border border-slate-200 dark:border-[#233842]">
                                                     <span class="text-slate-400 text-[10px]">Graded:</span>
-                                                    <strong class="text-teal-600 dark:text-teal-400">{{ $a['graded_count'] }}/{{ $a['results_count'] }}</strong>
+                                                    <strong class="text-purple-600 dark:text-purple-400">{{ $a['graded_count'] }}/{{ $a['results_count'] }}</strong>
                                                 </div>
-                                                <span class="text-teal-600 dark:text-teal-400 font-bold text-xs">
+                                                <span class="text-purple-600 dark:text-purple-400 font-bold text-xs">
                                                     {{ $isTaskOpen ? '▲ Collapse' : '▼ Expand' }}
                                                 </span>
                                             </div>
@@ -535,7 +535,7 @@
                                                                 <button 
                                                                     type="button" 
                                                                     wire:click="revokeAssignmentRetake({{ $res['submission_id'] }})"
-                                                                    class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-[11px] font-bold transition-colors"
+                                                                    class="px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-[11px] font-bold transition-colors"
                                                                     title="Click to revoke 2nd try permission"
                                                                 >
                                                                     ⭐ 2nd Try Granted (Revoke)
@@ -544,7 +544,7 @@
                                                                 <button 
                                                                     type="button" 
                                                                     wire:click="grantAssignmentRetake({{ $res['submission_id'] }})"
-                                                                    class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-[#233842] text-teal-600 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-950/40 text-[11px] font-bold transition-colors"
+                                                                    class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-[#233842] text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-[11px] font-bold transition-colors"
                                                                     title="Allow student to submit a second attempt (grade capped at 50%)"
                                                                 >
                                                                     + Grant 2nd Try
@@ -558,7 +558,7 @@
                                                             @if(!empty($res['submission_id']))
                                                                 <a 
                                                                     href="{{ route('filament.instructor.resources.assignment-submission-resource.assignment-submissions.edit', ['record' => $res['submission_id']]) }}"
-                                                                    class="px-3 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[11px] font-bold shadow-2xs transition-all no-underline inline-flex items-center gap-1"
+                                                                    class="px-3 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold shadow-2xs transition-all no-underline inline-flex items-center gap-1"
                                                                 >
                                                                     <span>Grade / Review</span>
                                                                 </a>
@@ -606,7 +606,7 @@
                                             class="p-4 bg-slate-50/60 dark:bg-slate-800/40 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 flex flex-wrap items-center justify-between gap-3 cursor-pointer transition-colors"
                                         >
                                             <div class="flex items-center gap-3 min-w-0">
-                                                <span class="text-teal-600 dark:text-teal-400">
+                                                <span class="text-purple-600 dark:text-purple-400">
                                                     @if($isTaskOpen)
                                                         <x-heroicon-o-chevron-down class="w-4 h-4" />
                                                     @else
@@ -636,7 +636,7 @@
                                                     <span class="text-slate-400 text-[10px]">Graded:</span>
                                                     <strong class="text-indigo-600 dark:text-indigo-400">{{ $as['graded_count'] }}/{{ $as['results_count'] }}</strong>
                                                 </div>
-                                                <span class="text-teal-600 dark:text-teal-400 font-bold text-xs">
+                                                <span class="text-purple-600 dark:text-purple-400 font-bold text-xs">
                                                     {{ $isTaskOpen ? '▲ Collapse' : '▼ Expand' }}
                                                 </span>
                                             </div>
@@ -746,7 +746,7 @@
                     <div class="divide-y divide-slate-100 dark:divide-[#233842]">
                         @foreach ($students as $idx => $row)
                             @php $isExpanded = !empty($this->expandedStudents[$row['id']]); @endphp
-                            <div class="{{ $isExpanded ? 'bg-teal-50/20 dark:bg-teal-950/10' : '' }} transition-colors">
+                            <div class="{{ $isExpanded ? 'bg-purple-50/20 dark:bg-purple-950/10' : '' }} transition-colors">
                                 {{-- Student Summary Row --}}
                                 <div class="p-4 flex flex-wrap items-center justify-between gap-3">
                                     <div class="flex items-center gap-3 min-w-0 flex-1">
@@ -756,7 +756,7 @@
                                             class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                                         >
                                             @if($isExpanded)
-                                                <x-heroicon-o-chevron-down class="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                                                <x-heroicon-o-chevron-down class="w-4 h-4 text-purple-600 dark:text-purple-400" />
                                             @else
                                                 <x-heroicon-o-chevron-right class="w-4 h-4" />
                                             @endif
@@ -787,7 +787,7 @@
                                         </div>
                                         <div class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-[#233842] text-center">
                                             <span class="text-slate-400 text-[10px] block font-semibold">Assign</span>
-                                            <strong class="text-teal-600 dark:text-teal-400">{{ $row['avg_assignment_grade'] !== null ? $row['avg_assignment_grade'].'%' : '—' }}</strong>
+                                            <strong class="text-purple-600 dark:text-purple-400">{{ $row['avg_assignment_grade'] !== null ? $row['avg_assignment_grade'].'%' : '—' }}</strong>
                                         </div>
                                         <div class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-[#233842] text-center">
                                             <span class="text-slate-400 text-[10px] block font-semibold">Assess</span>
@@ -855,7 +855,7 @@
                                         {{-- Course Completion & Certificate Section --}}
                                         <div class="p-3.5 rounded-xl bg-white dark:bg-[#102028] border border-slate-200/80 dark:border-[#233842] space-y-2.5">
                                             <div class="flex items-center justify-between flex-wrap gap-2">
-                                                <span class="text-[11px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400">
+                                                <span class="text-[11px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400">
                                                     Course Completion &amp; Certificate Readiness
                                                 </span>
                                                 <span class="text-[10px] text-slate-400 dark:text-slate-500">
@@ -878,7 +878,7 @@
                                                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 inline-flex items-center gap-1">
                                                                     <x-heroicon-s-check-circle class="w-3 h-3" /> Completed on {{ $c['completed_at'] }}
                                                                 </span>
-                                                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200 dark:border-teal-800">
+                                                                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
                                                                     Certificate Ready
                                                                 </span>
                                                                 <button 
@@ -942,7 +942,7 @@
                                                                     wire:click="viewQuizAttempt({{ $qd['id'] }})"
                                                                     class="px-2 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[10px] font-bold inline-flex items-center gap-1 transition-colors"
                                                                 >
-                                                                    <x-heroicon-o-eye class="w-3 h-3 text-teal-600 dark:text-teal-400" />
+                                                                    <x-heroicon-o-eye class="w-3 h-3 text-purple-600 dark:text-purple-400" />
                                                                     <span>Answers</span>
                                                                 </button>
 
@@ -958,7 +958,7 @@
                                                                     <button 
                                                                         type="button" 
                                                                         wire:click="grantQuizRetake({{ $row['id'] }}, {{ $qd['quiz_id'] }})"
-                                                                        class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-[#233842] text-teal-600 dark:text-teal-400 text-[10px] font-bold"
+                                                                        class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-[#233842] text-purple-600 dark:text-purple-400 text-[10px] font-bold"
                                                                     >
                                                                         + Grant 2nd Try
                                                                     </button>
@@ -974,7 +974,7 @@
                                         {{-- Assignments (DEC Order) --}}
                                         @if(count($row['assignment_details']) > 0)
                                             <div class="space-y-1.5">
-                                                <span class="text-[10px] font-black uppercase tracking-wider text-teal-600 dark:text-teal-400">
+                                                <span class="text-[10px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400">
                                                     Assignments (DEC Order)
                                                 </span>
                                                 <div class="space-y-1">
@@ -996,7 +996,7 @@
                                                                     <button 
                                                                         type="button" 
                                                                         wire:click="revokeAssignmentRetake({{ $ad['id'] }})"
-                                                                        class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 dark:bg-teal-950/50 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-[10px] font-bold"
+                                                                        class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 dark:bg-purple-950/50 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-[10px] font-bold"
                                                                     >
                                                                         ⭐ 2nd Try Granted (Revoke)
                                                                     </button>
@@ -1004,7 +1004,7 @@
                                                                     <button 
                                                                         type="button" 
                                                                         wire:click="grantAssignmentRetake({{ $ad['id'] }})"
-                                                                        class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-[#233842] text-teal-600 dark:text-teal-400 text-[10px] font-bold"
+                                                                        class="px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-[#233842] text-purple-600 dark:text-purple-400 text-[10px] font-bold"
                                                                     >
                                                                         + Grant 2nd Try
                                                                     </button>
@@ -1080,7 +1080,7 @@
                     {{-- Modal Header --}}
                     <div class="px-5 py-4 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-100 dark:border-[#233842] flex items-center justify-between">
                         <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 flex items-center justify-center border border-teal-100 dark:border-teal-900/60">
+                            <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 flex items-center justify-center border border-purple-100 dark:border-purple-900/60">
                                 <x-heroicon-o-academic-cap class="w-4 h-4" />
                             </div>
                             <div>
@@ -1122,7 +1122,7 @@
                             <button 
                                 type="button" 
                                 wire:click="grantQuizRetake({{ $modalAttempt->user_id }}, {{ $modalAttempt->quiz_id }})"
-                                class="px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-2xs transition-all"
+                                class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-2xs transition-all"
                             >
                                 + Grant 2nd Try
                             </button>

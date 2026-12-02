@@ -8,12 +8,12 @@
     <div class="space-y-6 font-sans max-w-7xl mx-auto">
         {{-- Hero Header Card --}}
         <div class="relative overflow-hidden rounded-2xl p-6 sm:p-7 bg-white dark:bg-[#102028] border border-slate-200/80 dark:border-[#233842] shadow-sm">
-            <div class="absolute top-0 left-0 right-0 h-[3.5px] bg-gradient-to-r from-teal-500 via-emerald-400 to-indigo-500"></div>
+            <div class="absolute top-0 left-0 right-0 h-[3.5px] bg-gradient-to-r from-purple-500 via-emerald-400 to-indigo-500"></div>
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
                     <div class="flex items-center gap-2 mb-1.5">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800">
-                            <span class="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse"></span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-purple-50 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300 border border-purple-200/80 dark:border-purple-800">
+                            <span class="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse"></span>
                             Admin Identity & Security
                         </span>
                         <span class="text-xs text-slate-400 dark:text-slate-500 font-medium">#{{ $user->id }}</span>
@@ -27,9 +27,9 @@
                 </div>
                 <div class="flex items-center gap-3">
                     @if ($user->profile_photo_path)
-                        <img src="{{ $user->getFilamentAvatarUrl() }}" alt="{{ $user->name }}" class="w-14 h-14 rounded-full object-cover border-2 border-teal-500 shadow-sm" onerror="this.style.display='none'">
+                        <img src="{{ $user->getFilamentAvatarUrl() }}" alt="{{ $user->name }}" class="w-14 h-14 rounded-full object-cover border-2 border-purple-500 shadow-sm" onerror="this.style.display='none'">
                     @else
-                        <div class="w-14 h-14 rounded-full bg-gradient-to-br from-teal-500 to-emerald-600 text-white font-black text-lg flex items-center justify-center shadow-sm">
+                        <div class="w-14 h-14 rounded-full bg-gradient-to-br from-purple-500 to-emerald-600 text-white font-black text-lg flex items-center justify-center shadow-sm">
                             {{ \Illuminate\Support\Str::upper(substr($user->name, 0, 2)) }}
                         </div>
                     @endif
@@ -42,7 +42,7 @@
             <div class="bg-white dark:bg-[#102028] p-6 rounded-2xl border border-slate-200/80 dark:border-[#233842] shadow-sm space-y-4">
                 <div class="border-b border-slate-100 dark:border-[#233842] pb-3.5">
                     <div class="flex items-center gap-2">
-                        <div class="w-1 h-4 rounded-full bg-teal-500"></div>
+                        <div class="w-1 h-4 rounded-full bg-purple-500"></div>
                         <h2 class="text-sm font-bold text-slate-900 dark:text-slate-100">
                             Personal Profile
                         </h2>
@@ -65,7 +65,7 @@
                             name="name" 
                             type="text" 
                             value="{{ old('name', $user->name) }}" 
-                            class="w-full text-xs font-medium rounded-xl border border-slate-300 dark:border-[#233842] bg-slate-50/50 dark:bg-slate-900/60 text-slate-900 dark:text-white p-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition" 
+                            class="w-full text-xs font-medium rounded-xl border border-slate-300 dark:border-[#233842] bg-slate-50/50 dark:bg-slate-900/60 text-slate-900 dark:text-white p-2.5 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition" 
                             required
                         />
                         @error('name')
@@ -82,7 +82,7 @@
                             name="email" 
                             type="email" 
                             value="{{ old('email', $user->email) }}" 
-                            class="w-full text-xs font-medium rounded-xl border border-slate-300 dark:border-[#233842] bg-slate-50/50 dark:bg-slate-900/60 text-slate-900 dark:text-white p-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition" 
+                            class="w-full text-xs font-medium rounded-xl border border-slate-300 dark:border-[#233842] bg-slate-50/50 dark:bg-slate-900/60 text-slate-900 dark:text-white p-2.5 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition" 
                             required
                         />
                         @error('email')
@@ -99,7 +99,7 @@
                             name="profile_photo" 
                             type="file" 
                             accept="image/*" 
-                            class="text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-teal-50 file:text-teal-700 hover:file:bg-teal-100 dark:file:bg-teal-950/60 dark:file:text-teal-300 transition"
+                            class="text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 dark:file:bg-purple-950/60 dark:file:text-purple-300 transition"
                         />
                         @error('profile_photo')
                             <p class="text-xs font-semibold text-rose-600">{{ $message }}</p>
@@ -114,7 +114,7 @@
                             <select 
                                 id="default_portal" 
                                 name="default_portal" 
-                                class="w-full text-xs font-medium rounded-xl border border-slate-300 dark:border-[#233842] bg-slate-50/50 dark:bg-slate-900/60 text-slate-900 dark:text-white p-2.5 focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition"
+                                class="w-full text-xs font-medium rounded-xl border border-slate-300 dark:border-[#233842] bg-slate-50/50 dark:bg-slate-900/60 text-slate-900 dark:text-white p-2.5 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition"
                             >
                                 @foreach ($user->getAvailablePortals() as $portalKey => $portalData)
                                     <option value="{{ $portalKey }}" {{ old('default_portal', $user->default_portal ?? '') === $portalKey ? 'selected' : '' }}>
@@ -160,10 +160,10 @@
                     @forelse ($latestNotifications as $note)
                         <div x-data="{ cleared: false }" x-show="!cleared" x-transition.opacity
                              @click="fetch('/notifications/{{ $note->id }}/clear', { method: 'POST', headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' } }); cleared = true;"
-                             class="group p-3 rounded-xl border border-slate-200/80 dark:border-[#233842] hover:border-teal-500/40 bg-slate-50/50 dark:bg-slate-900/40 cursor-pointer transition flex items-center justify-between gap-3"
+                             class="group p-3 rounded-xl border border-slate-200/80 dark:border-[#233842] hover:border-purple-500/40 bg-slate-50/50 dark:bg-slate-900/40 cursor-pointer transition flex items-center justify-between gap-3"
                              title="Click to dismiss notification">
                             <div class="min-w-0">
-                                <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition truncate">
+                                <p class="text-xs font-semibold text-slate-800 dark:text-slate-200 group-hover:text-purple-600 dark:group-hover:text-purple-400 transition truncate">
                                     {{ $note->data['message'] ?? ($note->data['title'] ?? 'System Notification') }}
                                 </p>
                                 <span class="text-[0.65rem] text-slate-400 dark:text-slate-500">

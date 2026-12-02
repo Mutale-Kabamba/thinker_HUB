@@ -68,7 +68,7 @@
             padding: 0.15em 0.4em;
             border-radius: 0.35rem;
             background-color: rgba(15, 23, 42, 0.07);
-            color: #0d9488;
+            color: #7c3aed;
             font-weight: 600;
         }
         .dark .ai-markdown-bubble code:not(pre code) {
@@ -79,13 +79,13 @@
             background-color: #0f172a; color: #f8fafc; border-radius: 0.5rem; padding: 0.75rem 0.9rem; overflow-x: auto; font-size: 0.82em; margin: 0.5rem 0;
         }
         .ai-markdown-bubble pre code { background: transparent !important; color: inherit !important; padding: 0 !important; }
-        .ai-markdown-bubble blockquote { border-left: 3px solid #0d9488; padding-left: 0.75rem; margin: 0.5rem 0; font-style: italic; opacity: 0.85; }
-        .ai-markdown-bubble a { color: #0d9488; text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
-        .dark .ai-markdown-bubble a { color: #2dd4bf; }
+        .ai-markdown-bubble blockquote { border-left: 3px solid #7c3aed; padding-left: 0.75rem; margin: 0.5rem 0; font-style: italic; opacity: 0.85; }
+        .ai-markdown-bubble a { color: #7c3aed; text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
+        .dark .ai-markdown-bubble a { color: #c4b5fd; }
         .ai-markdown-bubble hr { border: 0; border-top: 1px solid rgba(148, 163, 184, 0.3); margin: 0.75rem 0; }
 
         .ai-user-bubble {
-            background-color: #0f766e !important;
+            background-color: #6d28d9 !important;
             color: #ffffff !important;
             border-radius: 1.25rem 1.25rem 0.25rem 1.25rem !important;
             padding: 0.75rem 1rem !important;
@@ -113,13 +113,13 @@
         <div class="ai-sessions-sidebar ai-panel-box hidden lg:flex lg:col-span-1 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm">
             <div class="p-4 pb-3 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between flex-shrink-0">
                 <div class="flex items-center space-x-2">
-                    <x-heroicon-o-chat-bubble-left-right class="w-5 h-5 text-teal-600 dark:text-teal-400" />
+                    <x-heroicon-o-chat-bubble-left-right class="w-5 h-5 text-purple-600 dark:text-purple-400" />
                     <span class="font-semibold text-sm text-gray-900 dark:text-white">Admin Threads</span>
                 </div>
                 <button
                     type="button"
                     wire:click="startNewConversation"
-                    class="inline-flex items-center space-x-1 px-2.5 py-1 text-xs font-medium rounded-lg bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900 transition cursor-pointer"
+                    class="inline-flex items-center space-x-1 px-2.5 py-1 text-xs font-medium rounded-lg bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900 transition cursor-pointer"
                     title="Start New Thread"
                 >
                     <x-heroicon-o-plus class="w-3.5 h-3.5" />
@@ -132,7 +132,7 @@
                 @forelse ($conversations as $conv)
                     <div
                         wire:key="conv-{{ $conv->id }}"
-                        class="group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition cursor-pointer {{ $conversationId === $conv->id ? 'bg-teal-500/10 text-teal-700 dark:text-teal-300 font-medium border border-teal-500/30' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800' }}"
+                        class="group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition cursor-pointer {{ $conversationId === $conv->id ? 'bg-purple-500/10 text-purple-700 dark:text-purple-300 font-medium border border-purple-500/30' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800' }}"
                     >
                         <button
                             type="button"
@@ -167,13 +167,13 @@
             <!-- Top Controls (Fixed) -->
             <div class="p-4 bg-gray-50/75 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between flex-shrink-0">
                 <div class="flex items-center space-x-2.5">
-                    <div class="w-8 h-8 rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center font-bold">
+                    <div class="w-8 h-8 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold">
                         <x-heroicon-o-shield-check class="w-4 h-4" />
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
                             <h2 class="text-sm font-bold text-gray-900 dark:text-white">Admin AI System Co-Pilot</h2>
-                            <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-teal-100 dark:bg-teal-900 text-teal-800 dark:text-teal-200 border border-teal-200 dark:border-teal-700">Executive Manager</span>
+                            <span class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200 border border-purple-200 dark:border-purple-700">Executive Manager</span>
                         </div>
                         <p class="text-xs text-gray-500 dark:text-gray-400">System vitals, user roles, instructor vetting, financial intelligence, and global platform governance</p>
                     </div>
@@ -186,7 +186,7 @@
                         class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-white hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs font-semibold transition cursor-pointer border border-gray-200 dark:border-gray-700 shadow-2xs shrink-0"
                         title="Unpin from full page and switch to floating chat bot on dashboard"
                     >
-                        <x-heroicon-o-arrows-pointing-out class="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                        <x-heroicon-o-arrows-pointing-out class="w-4 h-4 text-purple-600 dark:text-purple-400" />
                         <span class="hidden sm:inline">Unpin to Floating Bot</span>
                         <span class="sm:hidden">Unpin</span>
                     </button>
@@ -212,7 +212,7 @@
             >
                 @if ($messages->isEmpty())
                     <div class="max-w-2xl mx-auto py-8 text-center">
-                        <div class="w-14 h-14 mx-auto rounded-2xl bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 flex items-center justify-center mb-4 border border-teal-200 dark:border-teal-800 shadow-xs">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-4 border border-purple-200 dark:border-purple-800 shadow-xs">
                             <x-heroicon-o-command-line class="w-7 h-7" />
                         </div>
                         <h3 class="text-base font-bold text-gray-900 dark:text-white">Executive System Operations Co-Pilot</h3>
@@ -225,65 +225,65 @@
                             <button
                                 type="button"
                                 wire:click="sendMessage('Provide a full system overview: user counts, active courses, enrollments, revenue, and pending actions')"
-                                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-teal-500 text-gray-700 dark:text-gray-300 transition shadow-xs cursor-pointer"
+                                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-purple-500 text-gray-700 dark:text-gray-300 transition shadow-xs cursor-pointer"
                             >
-                                <x-heroicon-o-chart-bar-square class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                                <x-heroicon-o-chart-bar-square class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                                 <span>System Vitals & Health</span>
                             </button>
                             <button
                                 type="button"
                                 wire:click="sendMessage('List all pending instructor applications awaiting administrative review')"
-                                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-teal-500 text-gray-700 dark:text-gray-300 transition shadow-xs cursor-pointer"
+                                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-purple-500 text-gray-700 dark:text-gray-300 transition shadow-xs cursor-pointer"
                             >
-                                <x-heroicon-o-identification class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                                <x-heroicon-o-identification class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                                 <span>Pending Instructor Applications</span>
                             </button>
                             <button
                                 type="button"
                                 wire:click="sendMessage('Show financial analytics: total revenue, breakdown by payment method, and failed transactions')"
-                                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-teal-500 text-gray-700 dark:text-gray-300 transition shadow-xs cursor-pointer"
+                                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-purple-500 text-gray-700 dark:text-gray-300 transition shadow-xs cursor-pointer"
                             >
-                                <x-heroicon-o-banknotes class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                                <x-heroicon-o-banknotes class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                                 <span>Revenue & Payments Breakdown</span>
                             </button>
                             <button
                                 type="button"
                                 wire:click="sendMessage('Search and summarize active students, instructors, and administrators')"
-                                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-teal-500 text-gray-700 dark:text-gray-300 transition shadow-xs cursor-pointer"
+                                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-purple-500 text-gray-700 dark:text-gray-300 transition shadow-xs cursor-pointer"
                             >
-                                <x-heroicon-o-users class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                                <x-heroicon-o-users class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                                 <span>User Directory & Roles</span>
                             </button>
                             <button
                                 type="button"
                                 wire:click="sendMessage('List pending Thinker Coin swag and reward claim requests')"
-                                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-teal-500 text-gray-700 dark:text-gray-300 transition shadow-xs cursor-pointer"
+                                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-purple-500 text-gray-700 dark:text-gray-300 transition shadow-xs cursor-pointer"
                             >
-                                <x-heroicon-o-gift class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                                <x-heroicon-o-gift class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                                 <span>Fulfill Swag Claims</span>
                             </button>
                             <button
                                 type="button"
                                 wire:click="sendMessage('Audit platform courses: active vs draft courses, enrollments count, and revenue per course')"
-                                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-teal-500 text-gray-700 dark:text-gray-300 transition shadow-xs cursor-pointer"
+                                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-purple-500 text-gray-700 dark:text-gray-300 transition shadow-xs cursor-pointer"
                             >
-                                <x-heroicon-o-academic-cap class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                                <x-heroicon-o-academic-cap class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                                 <span>Course Catalog Audit</span>
                             </button>
                             <button
                                 type="button"
                                 wire:click="sendMessage('List all active promo codes and their usage statistics')"
-                                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-teal-500 text-gray-700 dark:text-gray-300 transition shadow-xs cursor-pointer"
+                                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-purple-500 text-gray-700 dark:text-gray-300 transition shadow-xs cursor-pointer"
                             >
-                                <x-heroicon-o-ticket class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                                <x-heroicon-o-ticket class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                                 <span>Active Promo Codes</span>
                             </button>
                             <button
                                 type="button"
                                 wire:click="sendMessage('Help me draft a platform-wide system announcement')"
-                                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-teal-500 text-gray-700 dark:text-gray-300 transition shadow-xs cursor-pointer"
+                                class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-purple-500 text-gray-700 dark:text-gray-300 transition shadow-xs cursor-pointer"
                             >
-                                <x-heroicon-o-megaphone class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                                <x-heroicon-o-megaphone class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                                 <span>System Broadcast</span>
                             </button>
                         </div>
@@ -300,8 +300,8 @@
                         @elseif ($msg->role === 'assistant')
                             <div class="flex justify-start" wire:key="msg-{{ $msg->id }}">
                                 <div class="max-w-[85%] rounded-2xl rounded-tl-sm px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white shadow-sm">
-                                    <div class="flex items-center space-x-1.5 text-xs font-semibold text-teal-700 dark:text-teal-400 mb-2 pb-1.5 border-b border-gray-100 dark:border-gray-700/60">
-                                        <x-heroicon-s-shield-check class="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                                    <div class="flex items-center space-x-1.5 text-xs font-semibold text-purple-700 dark:text-purple-400 mb-2 pb-1.5 border-b border-gray-100 dark:border-gray-700/60">
+                                        <x-heroicon-s-shield-check class="w-4 h-4 text-purple-600 dark:text-purple-400" />
                                         <span>System Co-Pilot</span>
                                     </div>
                                     <div class="ai-markdown-bubble text-gray-800 dark:text-gray-200">
@@ -317,7 +317,7 @@
                 <!-- Loading State Indicator -->
                 <div wire:loading wire:target="sendMessage" class="flex justify-start">
                     <div class="rounded-2xl rounded-tl-none px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 text-xs flex items-center space-x-2 shadow-sm">
-                        <x-heroicon-o-arrow-path class="w-4 h-4 animate-spin text-teal-600" />
+                        <x-heroicon-o-arrow-path class="w-4 h-4 animate-spin text-purple-600" />
                         <span>Querying system database & analyzing platform vitals...</span>
                     </div>
                 </div>
@@ -331,12 +331,12 @@
                         wire:model="message"
                         wire:loading.attr="disabled"
                         placeholder="Ask the System Co-Pilot about revenue, approve applicants, inspect user accounts, or audit courses..."
-                        class="flex-1 px-4 py-2.5 text-sm rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 disabled:opacity-60"
+                        class="flex-1 px-4 py-2.5 text-sm rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 disabled:opacity-60"
                     />
                     <button
                         type="submit"
                         wire:loading.attr="disabled"
-                        class="p-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white transition flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-teal-500/50 shadow-sm shrink-0 cursor-pointer"
+                        class="p-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white transition flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-purple-500/50 shadow-sm shrink-0 cursor-pointer"
                         title="Execute Command"
                         aria-label="Execute Command"
                     >

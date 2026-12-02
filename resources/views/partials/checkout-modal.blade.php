@@ -22,8 +22,8 @@
             {{-- ── Top header bar ── --}}
             <div class="px-5 pt-4 pb-3 flex items-center justify-between border-b border-slate-100 bg-[#f7fdfb]">
                 <div class="flex items-center gap-2">
-                    <span class="font-black text-[#0a2d27] text-sm tracking-tight">think.er<span class="text-teal-600">HUB</span></span>
-                    <span class="text-[10px] text-teal-700 bg-teal-50 border border-teal-100 font-semibold px-2 py-0.5 rounded-full">Secure Checkout</span>
+                    <span class="font-black text-[#0a2d27] text-sm tracking-tight">think.er<span class="text-purple-600">HUB</span></span>
+                    <span class="text-[10px] text-purple-700 bg-purple-50 border border-purple-100 font-semibold px-2 py-0.5 rounded-full">Secure Checkout</span>
                 </div>
                 <button type="button" id="chk-close"
                         class="h-7 w-7 rounded-full bg-slate-100 text-slate-400 hover:text-slate-700 hover:bg-slate-200 flex items-center justify-center transition cursor-pointer">
@@ -34,12 +34,12 @@
             {{-- ── Course Order Summary ── --}}
             <div class="px-5 py-3.5 bg-slate-50/70 border-b border-slate-100 flex items-center justify-between">
                 <div class="min-w-0 flex-1 pr-3">
-                    <p class="text-[10px] font-semibold uppercase tracking-wider text-teal-600">Enrolling into</p>
+                    <p class="text-[10px] font-semibold uppercase tracking-wider text-purple-600">Enrolling into</p>
                     <p id="chk-course-title" class="text-sm font-black text-[#0a2d27] truncate leading-tight mt-0.5">—</p>
                     <p class="text-[11px] text-slate-400 mt-0.5">Level: <span id="chk-track-label" class="font-semibold text-slate-600">Beginner</span></p>
                 </div>
                 <div class="text-right shrink-0">
-                    <span id="chk-amount-label" class="inline-block bg-teal-50 text-teal-700 font-black text-xs px-2.5 py-1 rounded-full border border-teal-100">
+                    <span id="chk-amount-label" class="inline-block bg-purple-50 text-purple-700 font-black text-xs px-2.5 py-1 rounded-full border border-purple-100">
                         —
                     </span>
                 </div>
@@ -83,7 +83,7 @@
                 </div>
                 @else
                 <div class="px-5 py-3 border-b border-slate-100 flex items-center gap-3">
-                    <div class="h-8 w-8 rounded-full bg-teal-800 text-white flex items-center justify-center font-bold text-sm shrink-0">
+                    <div class="h-8 w-8 rounded-full bg-purple-800 text-white flex items-center justify-center font-bold text-sm shrink-0">
                         {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                     </div>
                     <div class="min-w-0 flex-1">
@@ -220,7 +220,7 @@
                         </svg>
                     </button>
                     <p class="text-center text-[10px] text-slate-400 mt-2.5 flex items-center justify-center gap-1.5">
-                        <i class="fa-solid fa-shield-halved text-teal-500"></i>
+                        <i class="fa-solid fa-shield-halved text-purple-500"></i>
                         <span>Encrypted Checkout &bull; BroadPay Gateway</span>
                     </p>
                 </div>
@@ -247,12 +247,12 @@
 
             <h3 class="text-base font-black text-[#0a2d27]">Prompt Sent to Phone</h3>
             <p class="text-xs text-slate-500 mt-1">
-                Approve <strong id="chk-ussd-amount" class="text-[#0a2d27]">—</strong> on <strong id="chk-ussd-phone" class="text-teal-600">—</strong>
+                Approve <strong id="chk-ussd-amount" class="text-[#0a2d27]">—</strong> on <strong id="chk-ussd-phone" class="text-purple-600">—</strong>
             </p>
-            <div class="mt-3 rounded-xl border border-teal-100 bg-teal-50/60 p-3.5 text-center">
-                <div class="inline-flex items-center justify-center gap-2 text-teal-900 font-bold text-xs mb-1">
+            <div class="mt-3 rounded-xl border border-purple-100 bg-purple-50/60 p-3.5 text-center">
+                <div class="inline-flex items-center justify-center gap-2 text-purple-900 font-bold text-xs mb-1">
                     <span class="flex gap-1 items-center">
-                        <span class="h-1.5 w-1.5 rounded-full bg-teal-600 animate-ping"></span>
+                        <span class="h-1.5 w-1.5 rounded-full bg-purple-600 animate-ping"></span>
                     </span>
                     <span>Awaiting PIN Authorization</span>
                 </div>
@@ -301,7 +301,7 @@
         background: #fff;
     }
     .chk-input:focus {
-        border-color: #0d9488;
+        border-color: #7c3aed;
     }
     .chk-prefix {
         border: 1.5px solid #d4eae7;
@@ -335,7 +335,7 @@
     }
     .chk-provider-item.selected {
         background: #e6f7f5;
-        border-color: rgba(13, 148, 136, 0.25);
+        border-color: rgba(124, 58, 237, 0.25);
         transform: scale(1.01);
     }
     .chk-provider-row {
@@ -355,14 +355,14 @@
     }
     .chk-provider-item.selected .chk-provider-logo {
         transform: scale(1.08);
-        border-color: #0d9488;
+        border-color: #7c3aed;
     }
     .chk-chevron {
         transition: transform 340ms cubic-bezier(0.34, 1.6, 0.64, 1), color 240ms ease;
     }
     .chk-provider-item.selected .chk-chevron {
         transform: rotate(90deg);
-        color: #0d9488;
+        color: #7c3aed;
     }
     .chk-provider-drawer {
         display: grid;
@@ -394,7 +394,7 @@
         position: absolute;
         inset: 0;
         border-radius: 50%;
-        border: 2px solid #0d9488;
+        border: 2px solid #7c3aed;
         opacity: 0;
         animation: radar-ripple 2.2s cubic-bezier(0.1, 0.8, 0.3, 1) infinite;
     }
@@ -406,7 +406,7 @@
         width: 48px;
         height: 48px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #0d9488 0%, #0a2d27 100%);
+        background: linear-gradient(135deg, #7c3aed 0%, #0a2d27 100%);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -418,8 +418,8 @@
         inset: -5px;
         border-radius: 50%;
         border: 2.5px solid transparent;
-        border-top-color: #2dd4bf;
-        border-right-color: #2dd4bf;
+        border-top-color: #c4b5fd;
+        border-right-color: #c4b5fd;
         animation: spin 1.1s linear infinite;
     }
     @keyframes radar-ripple {

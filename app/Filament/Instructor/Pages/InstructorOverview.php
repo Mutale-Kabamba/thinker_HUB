@@ -145,7 +145,7 @@ class InstructorOverview extends Page
             'initials' => Str::upper(substr($sub->user?->name ?? 'ST', 0, 2)),
             'submitted_at' => $sub->submitted_at ? $sub->submitted_at->diffForHumans() : 'Recently',
             'url' => AssessmentSubmissionResource::getUrl('edit', ['record' => $sub->id], panel: 'instructor'),
-            'badge_color' => 'bg-teal-50 text-teal-700 dark:bg-teal-950/40 dark:text-teal-300',
+            'badge_color' => 'bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300',
         ]);
 
         $this->recentSubmissions = $recentAssignSubmissions->concat($recentAssessSubmissions)->take(5)->values()->all();
@@ -185,12 +185,12 @@ class InstructorOverview extends Page
                 'title' => "Welcome, {$instructorName}!",
                 'description' => "You are mentoring {$this->totalStudents} students across " . count($this->courses) . " active courses. Let's make today impactful.",
                 'badge' => 'Instructor Workspace',
-                'badge_color' => 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
+                'badge_color' => 'bg-orange-500/20 text-orange-200 border-orange-400/30',
                 'cta_label' => 'View Classrooms',
                 'cta_url' => '#classrooms-section',
                 'metric_label' => 'Active Learners',
                 'metric_value' => (string) $this->totalStudents,
-                'css_gradient' => 'linear-gradient(135deg, #0f766e 0%, #0d9488 45%, #042f2e 100%)',
+                'css_gradient' => 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 50%, #4c1d95 100%)',
                 'avatar' => $userPhoto,
             ],
             [
@@ -201,12 +201,12 @@ class InstructorOverview extends Page
                     ? 'Prompt feedback accelerates learning. Jump into the review queue to grade assignments and offer guidance.'
                     : 'Great job staying on top of feedback! Your students appreciate your timely guidance and reviews.',
                 'badge' => $this->pendingSubmissionsCount > 0 ? 'Pending Reviews' : 'All Clear',
-                'badge_color' => $this->pendingSubmissionsCount > 0 ? 'bg-amber-500/20 text-amber-300 border-amber-400/30' : 'bg-teal-500/20 text-teal-300 border-teal-400/30',
+                'badge_color' => $this->pendingSubmissionsCount > 0 ? 'bg-orange-500/20 text-orange-200 border-orange-400/30' : 'bg-purple-500/20 text-purple-200 border-purple-400/30',
                 'cta_label' => 'Review Submissions',
                 'cta_url' => AssignmentSubmissionResource::getUrl(panel: 'instructor'),
                 'metric_label' => 'Submissions Queue',
                 'metric_value' => (string) $this->pendingSubmissionsCount,
-                'css_gradient' => 'linear-gradient(135deg, #0f172a 0%, #115e59 50%, #042f2e 100%)',
+                'css_gradient' => 'linear-gradient(135deg, #f97316 0%, #ea580c 50%, #9a3412 100%)',
                 'avatar' => $userPhoto,
             ],
             [
@@ -276,28 +276,28 @@ class InstructorOverview extends Page
                 'icon' => 'heroicon-o-clipboard-document-check',
                 'url' => route('filament.instructor.pages.attendance-register'),
                 'badge' => $unmarkedRegistersCount > 0 ? (string) $unmarkedRegistersCount : null,
-                'color' => $unmarkedRegistersCount > 0 ? 'bg-rose-600 text-white' : 'bg-teal-600 text-white',
+                'color' => $unmarkedRegistersCount > 0 ? 'bg-rose-600 text-white' : 'bg-[#7c3aed] text-white',
             ],
             [
                 'label' => 'Review Submissions',
                 'icon' => 'heroicon-o-clipboard-document-check',
                 'url' => AssignmentSubmissionResource::getUrl(),
                 'badge' => $this->pendingSubmissionsCount > 0 ? (string) $this->pendingSubmissionsCount : null,
-                'color' => 'bg-teal-600 text-white',
+                'color' => 'bg-[#7c3aed] text-white',
             ],
             [
                 'label' => 'Schedule Class',
                 'icon' => 'heroicon-o-calendar-days',
                 'url' => route('filament.instructor.pages.schedule'),
                 'badge' => null,
-                'color' => 'bg-emerald-600 text-white',
+                'color' => 'bg-orange-500 text-white',
             ],
             [
                 'label' => 'Student Results',
                 'icon' => 'heroicon-o-chart-bar-square',
                 'url' => route('filament.instructor.pages.student-results'),
                 'badge' => null,
-                'color' => 'bg-teal-700 text-white',
+                'color' => 'bg-indigo-600 text-white',
             ],
             [
                 'label' => 'Send Broadcast',

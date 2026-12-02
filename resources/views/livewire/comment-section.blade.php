@@ -19,7 +19,7 @@
             ></textarea>
             @error('body') <span style="color:#dc2626;font-size:0.72rem;">{{ $message }}</span> @enderror
             <div style="display:flex;justify-content:flex-end;">
-                <button type="submit" class="hub-btn" style="font-size:0.78rem;padding:0.35rem 0.9rem;background:var(--hub-primary,#0d9488);color:#fff;border:none;border-radius:0.45rem;cursor:pointer;">
+                <button type="submit" class="hub-btn" style="font-size:0.78rem;padding:0.35rem 0.9rem;background:var(--hub-primary,#7c3aed);color:#fff;border:none;border-radius:0.45rem;cursor:pointer;">
                     <span wire:loading.remove wire:target="addComment">Post Comment</span>
                     <span wire:loading wire:target="addComment">Posting…</span>
                 </button>
@@ -68,7 +68,7 @@
                         @error('replyBody') <span style="color:#dc2626;font-size:0.72rem;">{{ $message }}</span> @enderror
                         <div style="display:flex;gap:0.4rem;justify-content:flex-end;">
                             <button type="button" wire:click="cancelReply" style="font-size:0.75rem;padding:0.3rem 0.7rem;background:none;border:1px solid var(--hub-border);border-radius:0.4rem;cursor:pointer;color:var(--hub-ink);">Cancel</button>
-                            <button type="submit" style="font-size:0.75rem;padding:0.3rem 0.8rem;background:var(--hub-primary,#0d9488);color:#fff;border:none;border-radius:0.4rem;cursor:pointer;">Reply</button>
+                            <button type="submit" style="font-size:0.75rem;padding:0.3rem 0.8rem;background:var(--hub-primary,#7c3aed);color:#fff;border:none;border-radius:0.4rem;cursor:pointer;">Reply</button>
                         </div>
                     </form>
                 @endif

@@ -2,7 +2,7 @@
     <div class="hub-shell">
 
         {{-- Welcome Header Banner --}}
-        <section class="hub-card hub-card-dark" style="padding:1.25rem; background:#0a2d27; border-color:#0a2d27;">
+        <section class="hub-card hub-card-dark" style="padding:1.5rem; background:linear-gradient(135deg, #4c1d95 0%, #6d28d9 60%, #7c3aed 100%); border-color:#5b21b6; border-radius:1.5rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
                 <div>
                     <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
@@ -15,10 +15,10 @@
                             <span class="hub-chip hub-chip-green">Active Contributor</span>
                         @endif
                     </div>
-                    <h2 class="hub-title" style="color:#ffffff; font-size:1.4rem; margin-bottom:0.25rem;">
+                    <h2 class="hub-title et-serif" style="color:#ffffff; font-size:1.5rem; margin-bottom:0.25rem;">
                         {{ $roleTitle }}
                     </h2>
-                    <p class="hub-copy" style="color:#d1d5db; margin:0; font-size:0.85rem;">
+                    <p class="hub-copy" style="color:#ede9fe; margin:0; font-size:0.85rem;">
                         {{ $roleSubtitle }}
                     </p>
                 </div>
@@ -26,8 +26,8 @@
                 <div>
                     <a
                         href="{{ route('filament.contributor.resources.hub-posts.create') }}"
-                        class="hub-btn hub-btn-primary"
-                        style="padding:0.55rem 1rem; font-size:0.8rem; background:#0d9488; color:#ffffff; border-color:#0d9488; border-radius:999px; text-decoration:none;"
+                        class="hub-btn et-btn-orange"
+                        style="padding:0.6rem 1.15rem; font-size:0.82rem; background:#f97316; color:#ffffff; border-color:#f97316; border-radius:999px; text-decoration:none; font-weight:700;"
                     >
                         <i class="fa-solid fa-circle-plus"></i> Create New {{ ucfirst(str_replace('_', ' ', $allowedPostType)) }}
                     </a>
