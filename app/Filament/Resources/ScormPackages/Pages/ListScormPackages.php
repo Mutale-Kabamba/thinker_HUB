@@ -21,6 +21,11 @@ class ListScormPackages extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('openCreatorStudio')
+                ->label('Create SCORM / xAPI Course')
+                ->icon('heroicon-m-sparkles')
+                ->color('success')
+                ->url(fn (): string => \App\Filament\Pages\ScormCourseCreator::getUrl()),
             Action::make('uploadPackage')
                 ->label('Upload SCORM / xAPI (.zip)')
                 ->icon('heroicon-m-arrow-up-tray')

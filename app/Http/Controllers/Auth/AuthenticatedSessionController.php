@@ -65,6 +65,11 @@ class AuthenticatedSessionController extends Controller
             $request->session()->forget('instructor_reminder_shown_for_session');
         }
 
+        $intended = (string) $request->session()->get('url.intended', '');
+        if ($intended !== '' && (str_contains($intended, '/learn/offline') || str_contains($intended, '/offline.html'))) {
+            $request->session()->forget('url.intended');
+        }
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 

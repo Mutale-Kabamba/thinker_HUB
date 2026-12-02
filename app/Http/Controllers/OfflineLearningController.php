@@ -11,6 +11,7 @@ use App\Models\ScormAttempt;
 use App\Services\ProgressionService;
 use App\Services\ScormPackageService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -20,8 +21,12 @@ class OfflineLearningController extends Controller
     /**
      * Render the standalone Offline Library & Player shell (cached by Service Worker for 100% offline use).
      */
-    public function library(): View
+    public function library(Request $request): View|RedirectResponse
     {
+        if (! $request->user()) {
+            return redirect()->route('login');
+        }
+
         return view('offline.library');
     }
 

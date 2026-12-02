@@ -16,6 +16,13 @@ class CaptureUtmParameters
 
     public function handle(Request $request, Closure $next): Response
     {
+        if ($request->hasSession()) {
+            $intended = (string) $request->session()->get('url.intended', '');
+            if ($intended !== '' && (str_contains($intended, '/learn/offline') || str_contains($intended, '/offline.html'))) {
+                $request->session()->forget('url.intended');
+            }
+        }
+
         if ($request->isMethod('GET') && ! $request->expectsJson()) {
             $captured = $this->utmService->parseQueryParameters($request);
 

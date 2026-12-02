@@ -1344,14 +1344,16 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/lessons/{lesson}/resources/{index}/download', [\App\Http\Controllers\ScormRuntimeController::class, 'downloadLessonResource'])
         ->name('lessons.resource.download');
 
-    // Offline Learning Mode (Course Bundles, Sync Queue, and Standalone Offline Library)
-    Route::get('/learn/offline', [\App\Http\Controllers\OfflineLearningController::class, 'library'])
-        ->name('offline.library');
+    // Offline Learning Mode (Course Bundles and Sync Queue)
     Route::get('/offline/courses/{course}/bundle', [\App\Http\Controllers\OfflineLearningController::class, 'courseBundle'])
         ->name('offline.course.bundle');
     Route::post('/offline/sync', [\App\Http\Controllers\OfflineLearningController::class, 'sync'])
         ->name('offline.sync');
 });
+
+// Standalone Offline Library (checks auth directly without setting url.intended on background SW fetches)
+Route::get('/learn/offline', [\App\Http\Controllers\OfflineLearningController::class, 'library'])
+    ->name('offline.library');
 
 require __DIR__.'/auth.php';
 

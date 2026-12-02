@@ -51,4 +51,22 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
         $response->assertRedirect('/');
     }
+
+    public function test_login_never_redirects_to_offline_learning_library(): void
+    {
+        $user = User::factory()->create();
+
+        // Simulate unauthenticated background Service Worker request to /learn/offline before login
+        $this->get('/learn/offline')->assertRedirect(route('login', absolute: false));
+
+        // Even if an older session already stored /learn/offline as url.intended, login ignores it
+        $response = $this->withSession(['url.intended' => 'https://thinkerhub.online/learn/offline'])
+            ->post('/login', [
+                'email' => $user->email,
+                'password' => 'password',
+            ]);
+
+        $this->assertAuthenticated();
+        $response->assertRedirect(route('dashboard', absolute: false));
+    }
 }
