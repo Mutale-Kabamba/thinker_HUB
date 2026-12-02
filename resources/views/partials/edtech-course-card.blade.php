@@ -79,7 +79,7 @@
         {{-- Course Thumbnail --}}
         <div class="relative h-44 sm:h-48 overflow-hidden rounded-2xl bg-purple-50">
             <a href="{{ $courseShowUrl }}{{ $promoBadge ? '?promo=' . urlencode($promoBadge['code']) : '' }}" class="block w-full h-full">
-                <img src="{{ $courseImage }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="{{ $course->title }} image">
+                <img src="{{ $courseImage }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="{{ $course->title }} image">
             </a>
 
             <div class="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5 max-w-[65%]">
@@ -158,7 +158,7 @@
             <div class="mt-3 flex items-center gap-2 min-w-0">
                 <div class="h-7 w-7 shrink-0 rounded-full overflow-hidden bg-purple-100 flex items-center justify-center border border-purple-200/60">
                     @if ($instructorAvatar)
-                        <img src="{{ $instructorAvatar }}" alt="{{ $instructorName }}" class="h-full w-full object-cover" onerror="this.style.display='none'">
+                        <img src="{{ $instructorAvatar }}" loading="lazy" decoding="async" alt="{{ $instructorName }}" class="h-full w-full object-cover" onerror="this.style.display='none'">
                     @else
                         <span class="text-[10px] font-extrabold" style="color: #6d28d9;">{{ strtoupper(substr((string) $instructorName, 0, 2)) }}</span>
                     @endif

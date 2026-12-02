@@ -179,28 +179,28 @@
                     </div>
 
                     {{-- Action buttons --}}
-                    <div style="display:flex;gap:0.35rem;margin-top:0.55rem;flex-wrap:wrap;">
-                        <button type="button" wire:click="toggleBookmark({{ $material['id'] }})" style="background:none;border:1px solid {{ $material['bookmarked'] ? '#f59e0b' : 'var(--hub-border)' }};border-radius:6px;padding:0.3rem 0.65rem;font-size:0.75rem;cursor:pointer;color:{{ $material['bookmarked'] ? '#b45309' : '#475569' }};font-weight:600;display:inline-flex;align-items:center;gap:0.2rem;">
+                    <div style="display:flex;gap:0.5rem;margin-top:0.65rem;flex-wrap:wrap;">
+                        <button type="button" wire:click="toggleBookmark({{ $material['id'] }})" style="background:none;border:1px solid {{ $material['bookmarked'] ? '#f59e0b' : 'var(--hub-border)' }};border-radius:10px;min-height:44px;padding:0.5rem 0.85rem;font-size:0.8rem;cursor:pointer;color:{{ $material['bookmarked'] ? '#b45309' : '#475569' }};font-weight:600;display:inline-flex;align-items:center;gap:0.3rem;">
                             @if ($material['bookmarked'])
-                                <x-heroicon-s-star style="width:0.85rem;height:0.85rem;color:#f59e0b;" />
+                                <x-heroicon-s-star style="width:0.9rem;height:0.9rem;color:#f59e0b;" />
                                 <span>Saved</span>
                             @else
-                                <x-heroicon-o-star style="width:0.85rem;height:0.85rem;" />
+                                <x-heroicon-o-star style="width:0.9rem;height:0.9rem;" />
                                 <span>Save</span>
                             @endif
                         </button>
                         @if (!empty($material['file_path']))
-                            <button type="button" @click="openViewer(@js(route('file.view', ['type' => 'material', 'id' => $material['id']])), @js(rtrim($material['title'], '.') . '.' . pathinfo($material['file_path'], PATHINFO_EXTENSION))); $wire.recordView({{ $material['id'] }});" style="background:none;border:1px solid var(--hub-border);border-radius:6px;padding:0.3rem 0.65rem;font-size:0.75rem;cursor:pointer;color:#0e7490;font-weight:600;">View</button>
-                            <button type="button" wire:click="downloadFile({{ $material['id'] }})" style="background:none;border:1px solid var(--hub-border);border-radius:6px;padding:0.3rem 0.65rem;font-size:0.75rem;cursor:pointer;color:#6d28d9;font-weight:600;">Download</button>
+                            <button type="button" @click="openViewer(@js(route('file.view', ['type' => 'material', 'id' => $material['id']])), @js(rtrim($material['title'], '.') . '.' . pathinfo($material['file_path'], PATHINFO_EXTENSION))); $wire.recordView({{ $material['id'] }});" style="background:none;border:1px solid var(--hub-border);border-radius:10px;min-height:44px;padding:0.5rem 0.85rem;font-size:0.8rem;cursor:pointer;color:#0e7490;font-weight:600;">View</button>
+                            <button type="button" wire:click="downloadFile({{ $material['id'] }})" style="background:none;border:1px solid var(--hub-border);border-radius:10px;min-height:44px;padding:0.5rem 0.85rem;font-size:0.8rem;cursor:pointer;color:#6d28d9;font-weight:600;">Download</button>
                         @endif
                         @if (!empty($material['link_url']))
-                            <a href="{{ $material['link_url'] }}" target="_blank" rel="noopener" wire:click="recordView({{ $material['id'] }})" style="background:none;border:1px solid var(--hub-border);border-radius:6px;padding:0.3rem 0.65rem;font-size:0.75rem;cursor:pointer;color:#7c3aed;font-weight:600;text-decoration:none;">Open Link</a>
+                            <a href="{{ $material['link_url'] }}" target="_blank" rel="noopener" wire:click="recordView({{ $material['id'] }})" style="background:none;border:1px solid var(--hub-border);border-radius:10px;min-height:44px;padding:0.5rem 0.85rem;font-size:0.8rem;cursor:pointer;color:#7c3aed;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;">Open Link</a>
                         @endif
                         @if (!empty($material['video_url']))
-                            <a href="{{ route('materials.watch', $material['id']) }}" style="background:none;border:1px solid var(--hub-border);border-radius:6px;padding:0.3rem 0.65rem;font-size:0.75rem;cursor:pointer;color:#7c3aed;font-weight:600;text-decoration:none;" title="Watch video and earn points">Watch &amp; Earn</a>
+                            <a href="{{ route('materials.watch', $material['id']) }}" style="background:none;border:1px solid var(--hub-border);border-radius:10px;min-height:44px;padding:0.5rem 0.85rem;font-size:0.8rem;cursor:pointer;color:#7c3aed;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;" title="Watch video and earn points">Watch &amp; Earn</a>
                         @endif
                         @if (!empty($material['description']))
-                            <button type="button" @click="toggle({{ $material['id'] }})" :style="expanded === {{ $material['id'] }} ? 'background:#475569;color:#fff;border-color:#475569;' : ''" style="background:none;border:1px solid var(--hub-border);border-radius:6px;padding:0.3rem 0.65rem;font-size:0.75rem;cursor:pointer;color:#475569;font-weight:600;">Details</button>
+                            <button type="button" @click="toggle({{ $material['id'] }})" :style="expanded === {{ $material['id'] }} ? 'background:#475569;color:#fff;border-color:#475569;' : ''" style="background:none;border:1px solid var(--hub-border);border-radius:10px;min-height:44px;padding:0.5rem 0.85rem;font-size:0.8rem;cursor:pointer;color:#475569;font-weight:600;">Details</button>
                         @endif
                     </div>
 

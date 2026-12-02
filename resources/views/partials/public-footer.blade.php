@@ -37,9 +37,9 @@
 
 <div class="relative mt-16 sm:mt-20">
     {{-- Floating Overlapping 4-Stat Card Strip (Reference Layout) --}}
-    <div class="relative z-20 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 -mb-14 sm:-mb-12">
-        <div class="rounded-2xl sm:rounded-3xl bg-white p-5 sm:p-7 border border-purple-100" style="box-shadow: 0 20px 45px -15px rgba(91, 33, 182, 0.22);">
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+    <div class="relative z-20 mx-auto max-w-5xl px-3 sm:px-6 lg:px-8 -mb-14 sm:-mb-12">
+        <div class="rounded-2xl sm:rounded-3xl bg-white p-4 sm:p-7 border border-purple-100" style="box-shadow: 0 20px 45px -15px rgba(91, 33, 182, 0.22);">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
                 <div class="flex items-center gap-3.5">
                     <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white shadow-sm" style="background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);">
                         <i class="fa-solid fa-chalkboard-user text-base"></i>

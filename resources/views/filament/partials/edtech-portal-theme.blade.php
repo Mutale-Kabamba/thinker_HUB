@@ -340,5 +340,51 @@
         body.fi-body textarea {
             font-size: 16px !important;
         }
+
+        body.fi-body .hub-action-btn,
+        body.fi-body .fi-btn,
+        body.fi-body .fi-tabs-item {
+            min-height: 44px;
+        }
+    }
+
+    /* Zambia 360px-767px Mobile GPU Perf, Curved-Edge Clearance & Touch Ergonomics */
+    @media (max-width: 767px) {
+        body.fi-body .fi-topbar,
+        body.fi-body .fi-sidebar,
+        body.fi-body .fi-modal-window,
+        body.fi-body .fi-dropdown-panel,
+        body.fi-body .hub-glass {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
+        body.fi-body .fi-topbar {
+            background-color: rgba(255, 255, 255, 0.98) !important;
+            padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
+            padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
+        }
+
+        body.fi-body .fi-main {
+            padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
+            padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
+            padding-bottom: max(1.25rem, env(safe-area-inset-bottom)) !important;
+        }
+
+        body.fi-body .fi-btn-group,
+        body.fi-body .fi-ac-btn-action {
+            gap: 0.5rem;
+        }
+    }
+
+    @media (max-width: 390px) {
+        body.fi-body .fi-page-header-main-ctn {
+            gap: 0.5rem !important;
+        }
+
+        body.fi-body .fi-header-heading {
+            font-size: 1.25rem !important;
+            line-height: 1.3 !important;
+        }
     }
 </style>

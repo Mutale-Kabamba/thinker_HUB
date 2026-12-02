@@ -241,17 +241,17 @@
                     </div>
 
                     {{-- Action buttons --}}
-                    <div style="display:flex;gap:0.35rem;margin-top:0.55rem;flex-wrap:wrap;">
+                    <div style="display:flex;gap:0.5rem;margin-top:0.65rem;flex-wrap:wrap;">
                         @if (!empty($assignment['file_path']))
-                            <button type="button" @click="openViewer(@js(route('file.view', ['type' => 'assignment', 'id' => $assignment['id']])), @js($assignment['name'] . '.' . pathinfo($assignment['file_path'], PATHINFO_EXTENSION)))" style="background:none;border:1px solid var(--hub-border);border-radius:6px;padding:0.3rem 0.65rem;font-size:0.75rem;cursor:pointer;color:#0e7490;font-weight:600;">View</button>
-                            <button type="button" wire:click="downloadFile({{ $assignment['id'] }})" style="background:none;border:1px solid var(--hub-border);border-radius:6px;padding:0.3rem 0.65rem;font-size:0.75rem;cursor:pointer;color:#6d28d9;font-weight:600;">Download</button>
+                            <button type="button" @click="openViewer(@js(route('file.view', ['type' => 'assignment', 'id' => $assignment['id']])), @js($assignment['name'] . '.' . pathinfo($assignment['file_path'], PATHINFO_EXTENSION)))" style="background:none;border:1px solid var(--hub-border);border-radius:10px;min-height:44px;padding:0.5rem 0.9rem;font-size:0.8rem;cursor:pointer;color:#0e7490;font-weight:600;">View</button>
+                            <button type="button" wire:click="downloadFile({{ $assignment['id'] }})" style="background:none;border:1px solid var(--hub-border);border-radius:10px;min-height:44px;padding:0.5rem 0.9rem;font-size:0.8rem;cursor:pointer;color:#6d28d9;font-weight:600;">Download</button>
                         @endif
                         @if (!empty($assignment['is_graded']))
-                            <button type="button" disabled style="background:var(--hub-surface-soft, rgba(148,163,184,0.12));border:1px solid var(--hub-border);border-radius:6px;padding:0.3rem 0.65rem;font-size:0.75rem;cursor:not-allowed;color:var(--hub-muted);opacity:0.55;font-weight:600;" title="Assignment is graded — submissions locked">Submit</button>
+                            <button type="button" disabled style="background:var(--hub-surface-soft, rgba(148,163,184,0.12));border:1px solid var(--hub-border);border-radius:10px;min-height:44px;padding:0.5rem 0.9rem;font-size:0.8rem;cursor:not-allowed;color:var(--hub-muted);opacity:0.55;font-weight:600;" title="Assignment is graded — submissions locked">Submit</button>
                         @else
-                            <button type="button" @click="toggle({{ $assignment['id'] }}, 'submit')" :style="expanded === {{ $assignment['id'] }} && panel === 'submit' ? 'background:#7c3aed;color:#fff;border-color:#7c3aed;' : ''" style="background:none;border:1px solid var(--hub-border);border-radius:6px;padding:0.3rem 0.65rem;font-size:0.75rem;cursor:pointer;color:#7c3aed;font-weight:600;">Submit</button>
+                            <button type="button" @click="toggle({{ $assignment['id'] }}, 'submit')" :style="expanded === {{ $assignment['id'] }} && panel === 'submit' ? 'background:#7c3aed;color:#fff;border-color:#7c3aed;' : ''" style="background:none;border:1px solid var(--hub-border);border-radius:10px;min-height:44px;padding:0.5rem 0.9rem;font-size:0.8rem;cursor:pointer;color:#7c3aed;font-weight:600;">Submit</button>
                         @endif
-                        <button type="button" @click="toggle({{ $assignment['id'] }}, 'details')" :style="expanded === {{ $assignment['id'] }} && panel === 'details' ? 'background:#475569;color:#fff;border-color:#475569;' : ''" style="background:none;border:1px solid var(--hub-border);border-radius:6px;padding:0.3rem 0.65rem;font-size:0.75rem;cursor:pointer;color:#475569;font-weight:600;">Details</button>
+                        <button type="button" @click="toggle({{ $assignment['id'] }}, 'details')" :style="expanded === {{ $assignment['id'] }} && panel === 'details' ? 'background:#475569;color:#fff;border-color:#475569;' : ''" style="background:none;border:1px solid var(--hub-border);border-radius:10px;min-height:44px;padding:0.5rem 0.9rem;font-size:0.8rem;cursor:pointer;color:#475569;font-weight:600;">Details</button>
                     </div>
 
                     {{-- Expandable Details --}}

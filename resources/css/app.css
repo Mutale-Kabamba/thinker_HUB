@@ -708,9 +708,15 @@ body {
 	.btn-secondary,
 	.edtech-btn,
 	.edtech-btn-primary,
-		.edtech-btn-secondary {
-			min-height: 44px;
-		}
+	.edtech-btn-secondary {
+		min-height: 44px;
+	}
+
+	.et-btn-purple,
+	.et-btn-coral,
+	button[type="submit"] {
+		min-height: 48px;
+	}
 
 		input[type="text"],
 		input[type="email"],

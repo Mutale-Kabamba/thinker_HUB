@@ -1,9 +1,9 @@
-<div>
+<div class="contents lg:block lg:order-1">
     @if(!empty($courseCards) || !empty($recentScores) || $certificates->isNotEmpty())
-        <div class="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div class="contents lg:mb-5 lg:grid lg:grid-cols-3 lg:gap-5">
             {{-- Resume Learning & Real-Time Course Progress --}}
-            <div class="lg:col-span-2 edtech-card rounded-3xl border border-[#ede9fe] bg-white p-5 sm:p-6 dark:border-[#2a2447] dark:bg-[#171329]">
-                <div class="mb-4 flex items-center justify-between gap-2">
+            <div id="tour-student-continue" class="order-2 lg:order-none lg:col-span-2 edtech-card rounded-3xl border border-[#ede9fe] bg-white p-4 sm:p-6 dark:border-[#2a2447] dark:bg-[#171329]">
+                <div class="mb-3.5 sm:mb-4 flex items-center justify-between gap-2">
                     <div>
                         <h3 class="et-serif text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
                             Continue <span style="color: #7c3aed;">Learning</span>
@@ -12,7 +12,7 @@
                     </div>
                     <a
                         href="{{ route('offline.library') }}"
-                        class="inline-flex items-center gap-1.5 rounded-full border border-[#ddd6fe] bg-[#f5f3ff] px-3.5 py-1.5 text-[11px] font-bold text-[#6d28d9] hover:bg-[#ede9fe] dark:border-purple-800 dark:bg-purple-950/60 dark:text-purple-200 transition"
+                        class="inline-flex min-h-[40px] sm:min-h-[36px] items-center gap-1.5 rounded-full border border-[#ddd6fe] bg-[#f5f3ff] px-3.5 py-1.5 text-[11px] font-bold text-[#6d28d9] hover:bg-[#ede9fe] dark:border-purple-800 dark:bg-purple-950/60 dark:text-purple-200 transition shrink-0"
                     >
                         <span>Offline Library</span>
                     </a>
@@ -40,8 +40,8 @@
                         >
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-center justify-between gap-2">
-                                    <div class="flex items-center gap-2 min-w-0">
-                                        <p class="truncate text-xs sm:text-sm font-bold text-slate-900 dark:text-white">{{ $card['title'] }}</p>
+                                    <div class="flex items-center gap-2 min-w-0 flex-wrap">
+                                        <p class="truncate text-xs sm:text-sm font-bold text-slate-900 dark:text-white max-w-full">{{ $card['title'] }}</p>
                                         <span class="shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide {{ $card['delivery_mode'] === 'cohort' ? 'bg-purple-100/80 text-purple-800 dark:bg-purple-900/60 dark:text-purple-200' : ($card['delivery_mode'] === 'hybrid' ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-orange-50 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300') }}">
                                             {{ $card['delivery_label'] }}
                                         </span>
@@ -61,20 +61,20 @@
                                     <p class="mt-1.5 text-[11px] text-slate-500 dark:text-purple-200/70">Instructor-led sessions, materials, assignments &amp; quizzes</p>
                                 @endif
                             </div>
-                            <div class="flex shrink-0 items-center gap-2">
+                            <div class="flex shrink-0 items-center gap-2 w-full sm:w-auto">
                                 @if($card['uses_classroom'] && $card['bundle_url'])
                                     <button
                                         type="button"
                                         x-on:click="saveOffline()"
                                         :disabled="saving"
-                                        class="inline-flex min-h-[36px] items-center justify-center rounded-full border border-[#ddd6fe] bg-white px-3.5 py-1.5 text-xs font-bold text-[#6d28d9] hover:bg-[#f5f3ff] active:scale-[0.98] dark:border-purple-800 dark:bg-[#171329] dark:text-purple-200 transition cursor-pointer"
+                                        class="inline-flex min-h-[44px] sm:min-h-[38px] flex-1 sm:flex-initial items-center justify-center rounded-full border border-[#ddd6fe] bg-white px-3.5 py-2 text-xs font-bold text-[#6d28d9] hover:bg-[#f5f3ff] active:scale-[0.98] dark:border-purple-800 dark:bg-[#171329] dark:text-purple-200 transition cursor-pointer"
                                         x-text="saving ? 'Saving...' : (saved ? 'Saved' : 'Save Offline')"
                                     ></button>
                                 @endif
                                 @if($card['resume_url'])
                                     <a
                                         href="{{ $card['resume_url'] }}"
-                                        class="et-btn-purple inline-flex min-h-[36px] shrink-0 items-center justify-center rounded-full px-4 py-1.5 text-xs font-bold text-white active:scale-[0.98] transition"
+                                        class="et-btn-purple inline-flex min-h-[44px] sm:min-h-[38px] flex-1 sm:flex-initial shrink-0 items-center justify-center rounded-full px-4 py-2 text-xs font-bold text-white active:scale-[0.98] transition"
                                     >
                                         @if($card['uses_classroom'])
                                             {{ $card['is_completed'] ? 'Review' : 'Resume' }}
@@ -90,7 +90,7 @@
             </div>
 
             {{-- Recent Scores & Certificates --}}
-            <div class="edtech-card rounded-3xl border border-[#ede9fe] bg-white p-5 sm:p-6 dark:border-[#2a2447] dark:bg-[#171329] space-y-4">
+            <div id="tour-student-scores" class="order-7 lg:order-none edtech-card rounded-3xl border border-[#ede9fe] bg-white p-4 sm:p-6 dark:border-[#2a2447] dark:bg-[#171329] space-y-4">
                 <div>
                     <h3 class="et-serif mb-3 text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Recent Scores</h3>
                     @forelse($recentScores as $item)

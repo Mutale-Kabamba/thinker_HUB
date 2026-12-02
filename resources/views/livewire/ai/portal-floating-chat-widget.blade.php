@@ -154,8 +154,8 @@
             </button>
         </div>
     @else
-        {{-- Expanded Floating Chat Window --}}
-        <div class="fixed bottom-4 right-4 z-[9990] w-[calc(100vw-2rem)] sm:w-[440px] h-[580px] max-h-[85vh] rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        {{-- Expanded Floating Chat Window (Curved-edge safe margins & dvh height on mobile) --}}
+        <div class="fixed bottom-3 inset-x-3 sm:inset-x-auto sm:bottom-4 sm:right-4 z-[9990] w-auto sm:w-[440px] h-[min(580px,82dvh)] max-h-[85dvh] safe-pb rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 flex flex-col overflow-hidden">
             {{-- Header --}}
             <div class="p-3.5 bg-gray-50/90 dark:bg-gray-800/80 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between flex-shrink-0">
                 <div class="flex items-center space-x-2 truncate mr-2">

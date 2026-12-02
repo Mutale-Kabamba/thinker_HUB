@@ -51,7 +51,7 @@
         @endif
 
         {{-- Stats Grid --}}
-        <div class="hub-grid hub-grid-4">
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
             <section class="hub-card">
                 <p class="hub-eyebrow">Total Created</p>
                 <p class="hub-metric">{{ number_format($totalPosts) }}</p>

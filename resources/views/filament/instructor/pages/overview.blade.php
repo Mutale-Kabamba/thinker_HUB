@@ -143,7 +143,7 @@
             {{-- Left Wide Hero Announcement Banner (~70% / 8 cols on LG) --}}
             <div class="lg:col-span-8 flex flex-col justify-between space-y-2.5">
                 <div 
-                    class="relative overflow-hidden rounded-2xl shadow-sm h-[300px] sm:h-[230px] md:h-[220px] min-h-[300px] sm:min-h-[230px] md:min-h-[220px] max-h-[300px] sm:max-h-[230px] md:max-h-[220px] grid" 
+                    class="relative overflow-hidden rounded-2xl shadow-sm min-h-[168px] h-auto sm:h-[230px] md:h-[220px] grid" 
                     style="grid-template-areas: 'slide';"
                     x-on:mouseenter="pause()"
                     x-on:mouseleave="resume()"
@@ -159,12 +159,12 @@
                             x-transition:leave-start="opacity-100"
                             x-transition:leave-end="opacity-0"
                             style="background: {{ $banner['css_gradient'] }} !important; color: #ffffff !important; grid-area: slide;"
-                            class="w-full h-full relative overflow-hidden rounded-2xl text-white p-4 sm:p-5 md:p-6 border border-white/15 shadow-md flex flex-col-reverse sm:flex-row items-center justify-between sm:justify-between gap-3 sm:gap-5 box-border"
+                            class="w-full h-full relative overflow-hidden rounded-2xl text-white p-3.5 sm:p-5 md:p-6 border border-white/15 shadow-md flex flex-row items-center justify-between gap-3 sm:gap-5 box-border"
                         >
                             {{-- Text Content & Action --}}
-                            <div class="relative z-10 max-w-lg space-y-2 flex flex-col items-center sm:items-start text-center sm:text-left flex-1 min-w-0 justify-center">
-                                <div class="flex items-center justify-center sm:justify-start gap-2">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold border backdrop-blur-xs {{ $banner['badge_color'] }}">
+                            <div class="relative z-10 max-w-lg space-y-1.5 sm:space-y-2 flex flex-col items-start text-left flex-1 min-w-0 justify-center">
+                                <div class="flex items-center justify-start gap-2 flex-wrap">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold border {{ $banner['badge_color'] }}">
                                         {{ $banner['badge'] }}
                                     </span>
                                     <span class="text-[10px] sm:text-[11px] font-bold text-white/80">
@@ -172,7 +172,7 @@
                                     </span>
                                 </div>
 
-                                <h1 class="text-base sm:text-xl md:text-2xl font-black text-white tracking-tight leading-snug line-clamp-1 sm:line-clamp-2">
+                                <h1 class="text-base sm:text-xl md:text-2xl font-black text-white tracking-tight leading-snug line-clamp-2">
                                     {{ $banner['title'] }}
                                 </h1>
 
@@ -180,10 +180,10 @@
                                     {{ $banner['description'] }}
                                 </p>
 
-                                <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3">
+                                <div class="pt-1 flex flex-wrap items-center justify-start gap-2 sm:gap-3">
                                     <a 
                                         href="{{ $banner['cta_url'] }}" 
-                                        class="inline-flex items-center gap-1.5 px-4 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs font-extrabold text-slate-900 bg-white hover:bg-slate-50 shadow-sm hover:shadow-md transition-all duration-150 transform hover:-translate-y-0.5"
+                                        class="inline-flex min-h-[38px] sm:min-h-[36px] items-center gap-1.5 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs font-extrabold text-slate-900 bg-white hover:bg-slate-50 shadow-sm hover:shadow-md transition-all duration-150"
                                     >
                                         <span>{{ $banner['cta_label'] }}</span>
                                         <svg class="w-3.5 h-3.5 text-slate-800" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -191,8 +191,8 @@
                                         </svg>
                                     </a>
 
-                                    <div class="flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold text-white/90 bg-black/20 backdrop-blur-xs px-3 py-1.5 rounded-full border border-white/10">
-                                        <span class="text-white/70">{{ $banner['metric_label'] }}:</span>
+                                    <div class="flex items-center gap-1.5 text-[10px] sm:text-xs font-extrabold text-white/90 bg-black/25 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-white/10">
+                                        <span class="text-white/75">{{ $banner['metric_label'] }}:</span>
                                         <span>{{ $banner['metric_value'] }}</span>
                                     </div>
                                 </div>
@@ -200,7 +200,7 @@
 
                             {{-- Instructor Avatar / Photo --}}
                             <div class="relative flex-shrink-0 flex items-center justify-center">
-                                <div class="relative w-20 h-20 sm:w-28 sm:h-28 md:w-32 md:h-32 lg:w-36 lg:h-36 rounded-full p-1 sm:p-1.5 bg-white/20 backdrop-blur-md border-2 border-white/40 shadow-xl flex items-center justify-center">
+                                <div class="relative w-14 h-14 sm:w-28 sm:h-28 md:w-32 md:h-32 lg:w-36 lg:h-36 rounded-full p-1 sm:p-1.5 bg-white/20 border-2 border-white/40 shadow-xl flex items-center justify-center">
                                     @if (!empty($banner['avatar']))
                                         <img 
                                             src="{{ $banner['avatar'] }}" 
@@ -325,7 +325,7 @@
         <div class="space-y-3">
             <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">Status Overview</h2>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
                 
                 {{-- Card 1: Total Classes (Amber / Peach Pastel) --}}
                 <a 
@@ -486,7 +486,7 @@
                     @foreach ($quickActions as $action)
                         <a
                             href="{{ $action['url'] }}"
-                            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-slate-800/70 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-slate-700 dark:text-slate-200 hover:text-purple-700 dark:hover:text-purple-300 border border-slate-200/70 dark:border-slate-700/60 transition whitespace-nowrap transform hover:-translate-y-0.5 shadow-2xs"
+                            class="inline-flex min-h-[44px] sm:min-h-[38px] items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-50 dark:bg-slate-800/70 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-slate-700 dark:text-slate-200 hover:text-purple-700 dark:hover:text-purple-300 border border-slate-200/70 dark:border-slate-700/60 transition whitespace-nowrap shadow-2xs"
                         >
                             <x-filament::icon :icon="$action['icon']" class="w-4 h-4 text-purple-600 dark:text-purple-400" />
                             <span>{{ $action['label'] }}</span>

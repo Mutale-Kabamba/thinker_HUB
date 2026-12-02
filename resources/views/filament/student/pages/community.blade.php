@@ -40,39 +40,39 @@
                     </button>
                 </div>
 
-                <!-- Unified Pill Tabs (4-Column Fit Grid, Zero Horizontal Scrolling on Mobile) -->
-                <div class="grid grid-cols-4 gap-1 xs:gap-1.5 sm:gap-2.5 py-1 w-full max-w-xl mx-auto">
+                <!-- Unified Pill Tabs (Touch-friendly scrollable pills on 360px phones, 4-Col grid on 640px+) -->
+                <div class="flex items-center gap-2 overflow-x-auto touch-scroll-x pb-1 sm:grid sm:grid-cols-4 sm:gap-2.5 sm:overflow-visible sm:py-1 w-full max-w-xl mx-auto">
                     @php $isChats = ($tab === 'chats'); @endphp
                     <button 
                         type="button" 
                         wire:click="setTab('chats')" 
-                        class="w-full flex items-center justify-center gap-1 sm:gap-1.5 px-1 xs:px-2 sm:px-3 py-1.5 sm:py-2 rounded-full text-[11px] xs:text-xs sm:text-sm font-bold transition-all cursor-pointer {{ $isChats ? 'bg-[#008069] text-white shadow-xs border border-[#008069]' : 'bg-white dark:bg-[#111b21] text-gray-700 dark:text-gray-200 border border-gray-200/90 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/80 shadow-2xs' }}"
-                        @if($isChats) style="background-color: #008069 !important; color: #ffffff !important; border-color: #008069 !important;" @endif
+                        class="shrink-0 sm:w-full min-h-[44px] flex items-center justify-center gap-1.5 px-3.5 sm:px-3 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer {{ $isChats ? 'bg-[#7c3aed] text-white shadow-xs border border-[#7c3aed]' : 'bg-white dark:bg-[#111b21] text-gray-700 dark:text-gray-200 border border-gray-200/90 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/80 shadow-2xs' }}"
+                        @if($isChats) style="background-color: #7c3aed !important; color: #ffffff !important; border-color: #7c3aed !important;" @endif
                     >
-                        <x-heroicon-s-chat-bubble-left-right class="w-3.5 h-3.5 shrink-0 {{ $isChats ? 'text-white' : 'text-emerald-600 dark:text-emerald-400' }}" />
-                        <span class="truncate">Chats</span>
+                        <x-heroicon-s-chat-bubble-left-right class="w-3.5 h-3.5 shrink-0 {{ $isChats ? 'text-white' : 'text-purple-600 dark:text-purple-400' }}" />
+                        <span class="whitespace-nowrap">Chats</span>
                     </button>
 
                     @php $isResults = ($tab === 'results' || $tab === 'scores'); @endphp
                     <button 
                         type="button" 
                         wire:click="setTab('results')" 
-                        class="w-full flex items-center justify-center gap-1 sm:gap-1.5 px-1 xs:px-2 sm:px-3 py-1.5 sm:py-2 rounded-full text-[11px] xs:text-xs sm:text-sm font-bold transition-all cursor-pointer {{ $isResults ? 'bg-[#008069] text-white shadow-xs border border-[#008069]' : 'bg-white dark:bg-[#111b21] text-gray-700 dark:text-gray-200 border border-gray-200/90 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/80 shadow-2xs' }}"
-                        @if($isResults) style="background-color: #008069 !important; color: #ffffff !important; border-color: #008069 !important;" @endif
+                        class="shrink-0 sm:w-full min-h-[44px] flex items-center justify-center gap-1.5 px-3.5 sm:px-3 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer {{ $isResults ? 'bg-[#7c3aed] text-white shadow-xs border border-[#7c3aed]' : 'bg-white dark:bg-[#111b21] text-gray-700 dark:text-gray-200 border border-gray-200/90 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/80 shadow-2xs' }}"
+                        @if($isResults) style="background-color: #7c3aed !important; color: #ffffff !important; border-color: #7c3aed !important;" @endif
                     >
                         <x-heroicon-s-chart-bar class="w-3.5 h-3.5 shrink-0 {{ $isResults ? 'text-white' : 'text-purple-600 dark:text-purple-400' }}" />
-                        <span class="truncate">Score Board</span>
+                        <span class="whitespace-nowrap">Score Board</span>
                     </button>
 
                     @php $isFriends = ($tab === 'friends'); @endphp
                     <button 
                         type="button" 
                         wire:click="setTab('friends')" 
-                        class="w-full flex items-center justify-center gap-1 sm:gap-1.5 px-1 xs:px-2 sm:px-3 py-1.5 sm:py-2 rounded-full text-[11px] xs:text-xs sm:text-sm font-bold transition-all cursor-pointer {{ $isFriends ? 'bg-[#008069] text-white shadow-xs border border-[#008069]' : 'bg-white dark:bg-[#111b21] text-gray-700 dark:text-gray-200 border border-gray-200/90 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/80 shadow-2xs' }}"
-                        @if($isFriends) style="background-color: #008069 !important; color: #ffffff !important; border-color: #008069 !important;" @endif
+                        class="shrink-0 sm:w-full min-h-[44px] flex items-center justify-center gap-1.5 px-3.5 sm:px-3 py-2 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer {{ $isFriends ? 'bg-[#7c3aed] text-white shadow-xs border border-[#7c3aed]' : 'bg-white dark:bg-[#111b21] text-gray-700 dark:text-gray-200 border border-gray-200/90 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/80 shadow-2xs' }}"
+                        @if($isFriends) style="background-color: #7c3aed !important; color: #ffffff !important; border-color: #7c3aed !important;" @endif
                     >
                         <x-heroicon-s-user-group class="w-3.5 h-3.5 shrink-0 {{ $isFriends ? 'text-white' : 'text-sky-600 dark:text-sky-400' }}" />
-                        <span class="truncate">Friends</span>
+                        <span class="whitespace-nowrap">Friends</span>
                         @if ($this->pendingRequests->count() > 0)
                             <span class="bg-rose-600 text-white rounded-full text-[8px] xs:text-[9px] px-1 py-0.2 leading-none shrink-0 font-extrabold">{{ $this->pendingRequests->count() }}</span>
                         @endif

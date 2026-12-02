@@ -104,7 +104,7 @@
                     </div>
 
                     {{-- Action buttons --}}
-                    <div class="hub-mobile-card-actions">
+                    <div class="hub-mobile-card-actions flex flex-wrap gap-2 mt-2.5">
 
                         @if (!empty($assessment['file_paths']))
                             @if (count($assessment['file_paths']) === 1)

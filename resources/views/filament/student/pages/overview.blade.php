@@ -1,4 +1,5 @@
 <x-filament-panels::page>
+    <div class="flex flex-col gap-4 lg:gap-6 font-sans">
     <livewire:student.continue-learning-widget />
     <div
         x-data="{
@@ -38,17 +39,17 @@
                 this.selectedDate = (this.selectedDate === date) ? null : date;
             }
         }"
-        class="space-y-6 font-sans"
+        class="contents lg:block lg:order-2 lg:space-y-6 font-sans"
     >
         {{-- ============================================================ --}}
         {{-- 1. MAIN TOP HERO BANNER CAROUSEL & MY RANKING ROW            --}}
         {{-- ============================================================ --}}
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div class="contents lg:grid lg:grid-cols-12 lg:gap-5 lg:items-stretch">
             
             {{-- Left Wide Hero Announcement Banner (~70% / 8 cols on LG) --}}
-            <div id="tour-student-hero" class="lg:col-span-8 flex flex-col justify-between space-y-2.5">
+            <div id="tour-student-hero" class="order-1 lg:order-none lg:col-span-8 flex flex-col justify-between space-y-2">
                 <div 
-                    class="relative overflow-hidden rounded-2xl shadow-sm h-[300px] sm:h-[230px] md:h-[220px] min-h-[300px] sm:min-h-[230px] md:min-h-[220px] max-h-[300px] sm:max-h-[230px] md:max-h-[220px] grid" 
+                    class="relative overflow-hidden rounded-2xl shadow-sm min-h-[168px] h-auto sm:h-[225px] md:h-[220px] grid" 
                     style="grid-template-areas: 'slide';"
                     x-on:mouseenter="pause()"
                     x-on:mouseleave="resume()"
@@ -64,12 +65,12 @@
                             x-transition:leave-start="opacity-100"
                             x-transition:leave-end="opacity-0"
                             style="background: {{ $banner['css_gradient'] }} !important; color: #ffffff !important; grid-area: slide;"
-                            class="w-full h-full relative overflow-hidden rounded-2xl text-white p-3.5 sm:p-5 md:p-6 border border-white/15 shadow-md flex flex-col-reverse sm:flex-row items-center justify-between sm:justify-between gap-2.5 sm:gap-5 box-border"
+                            class="w-full h-full relative overflow-hidden rounded-2xl text-white p-3.5 sm:p-5 md:p-6 border border-white/15 shadow-md flex flex-row items-center justify-between gap-3 sm:gap-5 box-border"
                         >
-                            {{-- Text Content & Action (Center aligned) --}}
-                            <div class="relative z-10 max-w-lg space-y-1.5 sm:space-y-2.5 flex flex-col items-center sm:items-start text-center sm:text-left flex-1 min-w-0 justify-center">
-                                <div class="flex items-center justify-center sm:justify-start gap-2">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold border backdrop-blur-xs {{ $banner['badge_color'] }}">
+                            {{-- Text Content & Action (Compact Left-Aligned on 360px phones) --}}
+                            <div class="relative z-10 max-w-lg space-y-1.5 sm:space-y-2.5 flex flex-col items-start text-left flex-1 min-w-0 justify-center">
+                                <div class="flex items-center justify-start gap-2 flex-wrap">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold border {{ $banner['badge_color'] }}">
                                         {{ $banner['badge'] }}
                                     </span>
                                     <span class="text-[10px] sm:text-[11px] font-bold text-white/80">
@@ -77,7 +78,7 @@
                                     </span>
                                 </div>
 
-                                <h1 class="et-serif text-base sm:text-xl md:text-2xl font-extrabold text-white tracking-tight leading-snug line-clamp-1 sm:line-clamp-2">
+                                <h1 class="et-serif text-base sm:text-xl md:text-2xl font-extrabold text-white tracking-tight leading-snug line-clamp-2">
                                     {{ $banner['title'] }}
                                 </h1>
 
@@ -85,10 +86,10 @@
                                     {{ $banner['description'] }}
                                 </p>
 
-                                <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3">
+                                <div class="pt-1 flex flex-wrap items-center justify-start gap-2 sm:gap-3">
                                     <a 
                                         href="{{ $banner['cta_url'] }}" 
-                                        class="inline-flex items-center gap-1.5 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs font-extrabold text-slate-800 bg-white hover:bg-slate-50 shadow-sm hover:shadow-md transition-all duration-150 transform hover:-translate-y-0.5"
+                                        class="inline-flex min-h-[38px] sm:min-h-[36px] items-center gap-1.5 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-xs font-extrabold text-slate-800 bg-white hover:bg-slate-50 shadow-sm hover:shadow-md transition-all duration-150"
                                     >
                                         <span>{{ $banner['cta_label'] }}</span>
                                         <svg class="w-3.5 h-3.5 text-slate-800" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -96,16 +97,16 @@
                                         </svg>
                                     </a>
 
-                                    <div class="flex items-center gap-1.5 text-[11px] sm:text-xs font-extrabold text-white/90 bg-black/20 backdrop-blur-xs px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-white/10">
-                                        <span class="text-white/70">{{ $banner['metric_label'] }}:</span>
+                                    <div class="flex items-center gap-1.5 text-[10px] sm:text-xs font-extrabold text-white/90 bg-black/25 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-white/10">
+                                        <span class="text-white/75">{{ $banner['metric_label'] }}:</span>
                                         <span>{{ $banner['metric_value'] }}</span>
                                     </div>
                                 </div>
                             </div>
 
-                            {{-- Student Circular Profile Picture Card / Avatar (Center Aligned) --}}
+                            {{-- Student Circular Profile Picture Card / Avatar --}}
                             <div class="relative flex-shrink-0 flex items-center justify-center">
-                                <div class="relative w-20 h-20 sm:w-28 sm:h-28 md:w-32 md:h-32 lg:w-36 lg:h-36 rounded-full p-1 sm:p-1.5 bg-white/20 backdrop-blur-md border-2 border-white/40 shadow-xl flex items-center justify-center">
+                                <div class="relative w-14 h-14 sm:w-28 sm:h-28 md:w-32 md:h-32 lg:w-36 lg:h-36 rounded-full p-1 sm:p-1.5 bg-white/20 border-2 border-white/40 shadow-xl flex items-center justify-center">
                                     @if (!empty($banner['avatar']))
                                         <img 
                                             src="{{ $banner['avatar'] }}" 
@@ -166,8 +167,8 @@
                 </div>
             </div>
 
-            {{-- Right "My ranking" Card (~30% / 4 cols on LG) --}}
-            <div id="tour-student-ranking" class="lg:col-span-4 edtech-card bg-white dark:bg-[#171329] rounded-3xl p-5 border border-[#ede9fe] dark:border-[#2a2447] shadow-sm flex flex-col justify-between">
+            {{-- Right "My ranking" Card (~30% / 4 cols on LG; moved last on mobile) --}}
+            <div id="tour-student-ranking" class="order-8 lg:order-none lg:col-span-4 edtech-card bg-white dark:bg-[#171329] rounded-3xl p-4 sm:p-5 border border-[#ede9fe] dark:border-[#2a2447] shadow-sm flex flex-col justify-between">
                 <div class="space-y-3">
                     <h2 class="et-serif text-base font-extrabold text-slate-900 dark:text-slate-100">My Ranking</h2>
 
@@ -208,52 +209,52 @@
         </div>
 
         {{-- ============================================================ --}}
-        {{-- 2. WORKSPACE SECTION: RESUME + STATUS + COURSES + CALENDAR    --}}
+        {{-- 2. WORKSPACE SECTION: STATUS + COURSES + CALENDAR + AGENDA   --}}
         {{-- ============================================================ --}}
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="contents lg:grid lg:grid-cols-12 lg:gap-5 lg:items-start">
             
             {{-- LEFT WIDE COLUMN (70% / 8 cols on LG) --}}
-            <div class="lg:col-span-8 space-y-5">
+            <div class="contents lg:block lg:col-span-8 lg:space-y-5">
 
-                {{-- STATUS SECTION: 3 PASTEL KPI CARDS (MATERIALS, ASSIGNMENTS, ASSESSMENTS) --}}
-                <div id="tour-student-status" class="space-y-3">
+                {{-- STATUS SECTION: 3 PASTEL KPI CARDS (COMPACT 3-UP STRIP ON MOBILE) --}}
+                <div id="tour-student-status" class="order-3 lg:order-none space-y-2.5 sm:space-y-3">
                     <h2 class="et-serif text-base font-extrabold text-slate-900 dark:text-slate-100">Learning <span style="color: #7c3aed;">Status</span></h2>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-3 gap-2 sm:gap-4">
                         
                         {{-- Card 1: Learning Materials (Yellow / Peach Pastel) --}}
                         <a 
                             href="{{ route('filament.student.pages.materials') }}" 
-                            class="bg-[#FFF9EC] dark:bg-[#1c1917] border border-[#FEEFD0] dark:border-[#292524] rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 group no-underline"
+                            class="bg-[#FFF9EC] dark:bg-[#1c1917] border border-[#FEEFD0] dark:border-[#292524] rounded-2xl p-2.5 sm:p-4 flex flex-col justify-between relative overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 group no-underline min-w-0"
                         >
-                            <div class="flex items-start justify-between">
+                            <div class="flex items-start justify-between gap-1">
                                 {{-- Circular Icon Badge --}}
-                                <div class="w-9 h-9 rounded-full bg-[#FDE68A] text-[#B45309] dark:bg-amber-900/60 dark:text-amber-300 flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#FDE68A] text-[#B45309] dark:bg-amber-900/60 dark:text-amber-300 flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform shrink-0">
+                                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                                     </svg>
                                 </div>
 
                                 {{-- Circular Percentage Ring --}}
-                                <div class="relative w-11 h-11 flex items-center justify-center">
-                                    <svg class="w-11 h-11 transform -rotate-90" viewBox="0 0 36 36">
+                                <div class="relative w-8 h-8 sm:w-11 sm:h-11 flex items-center justify-center shrink-0">
+                                    <svg class="w-8 h-8 sm:w-11 sm:h-11 transform -rotate-90" viewBox="0 0 36 36">
                                         <path class="text-[#FDE68A]/50 dark:text-amber-900/40" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                                         <path class="text-[#F59E0B]" stroke-dasharray="{{ $stats['lessons_percent'] ?? 0 }}, 100" stroke-width="3.2" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                                     </svg>
-                                    <span class="absolute text-[10px] font-extrabold text-[#B45309] dark:text-amber-300">
+                                    <span class="absolute text-[9px] sm:text-[10px] font-extrabold text-[#B45309] dark:text-amber-300">
                                         {{ $stats['lessons_percent'] ?? 0 }}%
                                     </span>
                                 </div>
                             </div>
 
-                            <div class="mt-3">
-                                <div class="text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                            <div class="mt-2 sm:mt-3 min-w-0">
+                                <div class="text-lg sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight leading-none">
                                     {{ sprintf('%02d', $stats['lessons_completed'] ?? 0) }}
                                 </div>
-                                <div class="text-xs font-bold text-slate-800 dark:text-slate-200 mt-0.5 group-hover:text-[#B45309] dark:group-hover:text-amber-300 transition-colors">
-                                    Learning Materials &rarr;
+                                <div class="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-200 mt-1 group-hover:text-[#B45309] dark:group-hover:text-amber-300 transition-colors truncate">
+                                    Materials &rarr;
                                 </div>
-                                <div class="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
+                                <div class="hidden sm:block text-[10px] text-slate-400 dark:text-slate-500 font-medium">
                                     of {{ $stats['lessons_total'] ?? 0 }} viewed
                                 </div>
                             </div>
@@ -262,36 +263,36 @@
                         {{-- Card 2: Assignments (Rose / Pink Pastel) --}}
                         <a 
                             href="{{ route('filament.student.pages.assignments') }}" 
-                            class="bg-[#FFF0F3] dark:bg-[#201316] border border-[#FDDDE3] dark:border-[#351920] rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 group no-underline"
+                            class="bg-[#FFF0F3] dark:bg-[#201316] border border-[#FDDDE3] dark:border-[#351920] rounded-2xl p-2.5 sm:p-4 flex flex-col justify-between relative overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 group no-underline min-w-0"
                         >
-                            <div class="flex items-start justify-between">
+                            <div class="flex items-start justify-between gap-1">
                                 {{-- Circular Icon Badge --}}
-                                <div class="w-9 h-9 rounded-full bg-[#FECDD3] text-[#E11D48] dark:bg-rose-900/60 dark:text-rose-300 flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#FECDD3] text-[#E11D48] dark:bg-rose-900/60 dark:text-rose-300 flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform shrink-0">
+                                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                                     </svg>
                                 </div>
 
                                 {{-- Circular Percentage Ring --}}
-                                <div class="relative w-11 h-11 flex items-center justify-center">
-                                    <svg class="w-11 h-11 transform -rotate-90" viewBox="0 0 36 36">
+                                <div class="relative w-8 h-8 sm:w-11 sm:h-11 flex items-center justify-center shrink-0">
+                                    <svg class="w-8 h-8 sm:w-11 sm:h-11 transform -rotate-90" viewBox="0 0 36 36">
                                         <path class="text-[#FECDD3]/50 dark:text-rose-900/40" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                                         <path class="text-[#F43F5E]" stroke-dasharray="{{ $stats['assignments_percent'] ?? 0 }}, 100" stroke-width="3.2" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                                     </svg>
-                                    <span class="absolute text-[10px] font-extrabold text-[#E11D48] dark:text-rose-300">
+                                    <span class="absolute text-[9px] sm:text-[10px] font-extrabold text-[#E11D48] dark:text-rose-300">
                                         {{ $stats['assignments_percent'] ?? 0 }}%
                                     </span>
                                 </div>
                             </div>
 
-                            <div class="mt-3">
-                                <div class="text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                            <div class="mt-2 sm:mt-3 min-w-0">
+                                <div class="text-lg sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight leading-none">
                                     {{ sprintf('%02d', $stats['assignments_completed'] ?? 0) }}
                                 </div>
-                                <div class="text-xs font-bold text-slate-800 dark:text-slate-200 mt-0.5 group-hover:text-[#E11D48] dark:group-hover:text-rose-300 transition-colors">
-                                    Assignments &rarr;
+                                <div class="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-200 mt-1 group-hover:text-[#E11D48] dark:group-hover:text-rose-300 transition-colors truncate">
+                                    Tasks &rarr;
                                 </div>
-                                <div class="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
+                                <div class="hidden sm:block text-[10px] text-slate-400 dark:text-slate-500 font-medium">
                                     of {{ $stats['assignments_total'] ?? 0 }} completed
                                 </div>
                             </div>
@@ -300,36 +301,36 @@
                         {{-- Card 3: Assessments (Mint / Green Pastel) --}}
                         <a 
                             href="{{ route('filament.student.pages.assessments') }}" 
-                            class="bg-[#F0FDF4] dark:bg-[#0f1f17] border border-[#DCFCE7] dark:border-[#1a3324] rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 group no-underline"
+                            class="bg-[#F0FDF4] dark:bg-[#0f1f17] border border-[#DCFCE7] dark:border-[#1a3324] rounded-2xl p-2.5 sm:p-4 flex flex-col justify-between relative overflow-hidden transition-all duration-200 hover:shadow-md hover:-translate-y-0.5 group no-underline min-w-0"
                         >
-                            <div class="flex items-start justify-between">
+                            <div class="flex items-start justify-between gap-1">
                                 {{-- Circular Icon Badge --}}
-                                <div class="w-9 h-9 rounded-full bg-[#BBF7D0] text-[#16A34A] dark:bg-emerald-900/60 dark:text-emerald-300 flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#BBF7D0] text-[#16A34A] dark:bg-emerald-900/60 dark:text-emerald-300 flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform shrink-0">
+                                    <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
                                 </div>
 
                                 {{-- Circular Percentage Ring --}}
-                                <div class="relative w-11 h-11 flex items-center justify-center">
-                                    <svg class="w-11 h-11 transform -rotate-90" viewBox="0 0 36 36">
+                                <div class="relative w-8 h-8 sm:w-11 sm:h-11 flex items-center justify-center shrink-0">
+                                    <svg class="w-8 h-8 sm:w-11 sm:h-11 transform -rotate-90" viewBox="0 0 36 36">
                                         <path class="text-[#BBF7D0]/50 dark:text-emerald-900/40" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                                         <path class="text-[#10B981]" stroke-dasharray="{{ $stats['tests_percent'] ?? 0 }}, 100" stroke-width="3.2" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
                                     </svg>
-                                    <span class="absolute text-[10px] font-extrabold text-[#16A34A] dark:text-emerald-300">
+                                    <span class="absolute text-[9px] sm:text-[10px] font-extrabold text-[#16A34A] dark:text-emerald-300">
                                         {{ $stats['tests_percent'] ?? 0 }}%
                                     </span>
                                 </div>
                             </div>
 
-                            <div class="mt-3">
-                                <div class="text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight">
+                            <div class="mt-2 sm:mt-3 min-w-0">
+                                <div class="text-lg sm:text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight leading-none">
                                     {{ sprintf('%02d', $stats['tests_completed'] ?? 0) }}
                                 </div>
-                                <div class="text-xs font-bold text-slate-800 dark:text-slate-200 mt-0.5 group-hover:text-[#16A34A] dark:group-hover:text-emerald-300 transition-colors">
-                                    Assessments &rarr;
+                                <div class="text-[11px] sm:text-xs font-bold text-slate-800 dark:text-slate-200 mt-1 group-hover:text-[#16A34A] dark:group-hover:text-emerald-300 transition-colors truncate">
+                                    Tests &rarr;
                                 </div>
-                                <div class="text-[10px] text-slate-400 dark:text-slate-500 font-medium">
+                                <div class="hidden sm:block text-[10px] text-slate-400 dark:text-slate-500 font-medium">
                                     of {{ $stats['tests_total'] ?? 0 }} completed
                                 </div>
                             </div>
@@ -339,7 +340,7 @@
                 </div>
 
                 {{-- MY COURSES SECTION (TABLE / LIST) --}}
-                <div id="tour-student-courses-card" class="edtech-card bg-white dark:bg-[#171329] rounded-3xl p-5 border border-[#ede9fe] dark:border-[#2a2447] shadow-sm space-y-4">
+                <div id="tour-student-courses-card" class="order-5 lg:order-none edtech-card bg-white dark:bg-[#171329] rounded-3xl p-4 sm:p-5 border border-[#ede9fe] dark:border-[#2a2447] shadow-sm space-y-4">
                     <div class="flex items-center justify-between">
                         <h2 class="et-serif text-base font-extrabold text-slate-900 dark:text-slate-100">My Courses</h2>
 
@@ -488,10 +489,10 @@
             </div>
 
             {{-- RIGHT RAIL COLUMN (30% / 4 cols on LG) --}}
-            <div class="lg:col-span-4 space-y-5">
+            <div class="contents lg:block lg:col-span-4 lg:space-y-5">
                 
-                {{-- RIGHT RAIL TOP: STATUS MINI CALENDAR --}}
-                <div id="tour-student-calendar" class="edtech-card bg-white dark:bg-[#102028] rounded-2xl p-5 border border-slate-100 dark:border-[#233842] shadow-sm space-y-3">
+                {{-- RIGHT RAIL TOP: STATUS MINI CALENDAR (after My Courses on mobile) --}}
+                <div id="tour-student-calendar" class="order-6 lg:order-none edtech-card bg-white dark:bg-[#102028] rounded-3xl p-4 sm:p-5 border border-[#ede9fe] dark:border-[#2a2447] shadow-sm space-y-3">
                     <div class="flex items-center justify-between">
                         <div>
                             <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">{{ $calendar['month'] ?? 'Schedule' }}</h2>
@@ -578,7 +579,7 @@
                                 type="button"
                                 wire:click="selectDay('{{ $day['date'] }}')"
                                 title="{{ $day['has_due'] ? implode(', ', $day['due_names']) : $day['date'] }}"
-                                class="h-7 w-7 mx-auto rounded-full flex items-center justify-center text-xs transition-all relative
+                                class="h-9 w-9 sm:h-7 sm:w-7 mx-auto rounded-full flex items-center justify-center text-xs transition-all relative
                                     {{ $isSelected ? 'scale-110 ring-2 ring-[#7C3AED] ring-offset-2 dark:ring-offset-[#102028] font-black z-10' : '' }}
                                     {{ $circleBase }}
                                     {{ $outerRings }}"
@@ -605,8 +606,8 @@
                     </div>
                 </div>
 
-                {{-- RIGHT RAIL BOTTOM: UPCOMING / SELECTED DAY TIMELINE --}}
-                <div id="tour-student-agenda" class="edtech-card bg-white dark:bg-[#102028] rounded-2xl p-5 border border-slate-100 dark:border-[#233842] shadow-sm space-y-4">
+                {{-- RIGHT RAIL BOTTOM: UPCOMING / SELECTED DAY TIMELINE (promoted above My Courses & Calendar on mobile) --}}
+                <div id="tour-student-agenda" class="order-4 lg:order-none edtech-card bg-white dark:bg-[#102028] rounded-3xl p-4 sm:p-5 border border-[#ede9fe] dark:border-[#2a2447] shadow-sm space-y-4">
                     <div class="flex items-center justify-between">
                         <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">
                             @if ($selectedDate)
@@ -718,11 +719,12 @@
 
         </div>
     </div>
+    </div>
 
     {{-- CLASS DETAILS POP-UP MODAL ON OVERVIEW --}}
     @if ($showSessionDetailsModal && $selectedSessionDetails)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
-            <div class="bg-white dark:bg-[#102028] border border-slate-200 dark:border-[#233842] rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in duration-150">
+        <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/60">
+            <div class="bg-white dark:bg-[#102028] border border-slate-200 dark:border-[#233842] rounded-t-3xl sm:rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 safe-pb shadow-2xl space-y-4">
                 {{-- Header --}}
                 <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100 dark:border-[#233842]">
                     <div>
