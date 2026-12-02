@@ -579,7 +579,7 @@
                         <button
                             type="button"
                             @click="classroomSubTab = '{{ $tabKey }}'"
-                            class="pb-3 whitespace-nowrap border-b-2 transition"
+                            class="min-h-[44px] py-2.5 px-1 whitespace-nowrap border-b-2 transition"
                             :class="classroomSubTab === '{{ $tabKey }}' ? 'border-purple-600 text-purple-700 dark:text-purple-300' : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'"
                         >
                             {{ $tabLabel }}

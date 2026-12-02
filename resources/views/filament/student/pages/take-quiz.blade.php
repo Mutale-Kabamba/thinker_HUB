@@ -206,13 +206,13 @@
 
                         {{-- Question Actions Navigation Bar --}}
                         <div class="flex justify-between items-center mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 gap-3">
-                            <button x-show="currentQuestion > 0" @click="currentQuestion--" type="button" class="btn-secondary min-h-[44px] px-5 text-xs sm:text-sm active:scale-95">← Previous</button>
+                            <button x-show="currentQuestion > 0" @click="currentQuestion--" type="button" class="btn-secondary min-h-[48px] px-5 text-xs sm:text-sm active:scale-95">← Previous</button>
                             <span x-show="currentQuestion === 0"></span>
 
                             @if ($index < count($questions) - 1)
-                                <button @click="currentQuestion++" type="button" class="btn-primary min-h-[44px] px-6 text-xs sm:text-sm active:scale-95">Next →</button>
+                                <button @click="currentQuestion++" type="button" class="btn-primary min-h-[48px] px-6 text-xs sm:text-sm active:scale-95">Next →</button>
                             @else
-                                <button wire:click="submitQuiz" type="button" class="inline-flex items-center justify-center min-h-[44px] px-6 py-2 rounded-full font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-md active:scale-95 transition" wire:confirm="Are you sure you want to submit this quiz? You cannot change your answers after submission." wire:loading.attr="disabled">
+                                <button wire:click="submitQuiz" type="button" class="inline-flex items-center justify-center min-h-[48px] px-6 py-2 rounded-full font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-md active:scale-95 transition" wire:confirm="Are you sure you want to submit this quiz? You cannot change your answers after submission." wire:loading.attr="disabled">
                                     <span wire:loading.remove>Submit Assessment</span>
                                     <span wire:loading>Submitting…</span>
                                 </button>
@@ -221,13 +221,13 @@
                     </div>
                 @endforeach
 
-                {{-- Question Navigation Dots (Scrollable / Wrapping with 40px Tap Targets) --}}
-                <div class="hub-quiz-nav-dots flex justify-center gap-2 flex-wrap py-3 max-w-full overflow-x-auto touch-scroll-x">
+                {{-- Question Navigation Dots (Scrollable / Wrapping with 40px+ Tap Targets) --}}
+                <div class="hub-quiz-nav-dots flex justify-center gap-2 flex-wrap py-3 safe-pb max-w-full overflow-x-auto touch-scroll-x">
                     @foreach ($questions as $index => $question)
                         <button
                             @click="currentQuestion = {{ $index }}"
                             type="button"
-                            class="w-9 h-9 min-w-[36px] min-h-[36px] rounded-xl border-2 font-bold text-xs flex items-center justify-center transition active:scale-95"
+                            class="w-10 h-10 min-w-[40px] min-h-[40px] rounded-xl border-2 font-bold text-xs flex items-center justify-center transition active:scale-95"
                             :class="currentQuestion === {{ $index }} ? 'bg-purple-600 text-white border-purple-600 shadow-sm' : ($wire.answers[{{ $question['id'] }}] ? 'bg-emerald-100 text-emerald-700 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300')"
                         >
                             {{ $index + 1 }}

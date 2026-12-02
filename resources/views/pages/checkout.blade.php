@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     @include('partials.seo-meta', [
         'title' => 'Checkout — ' . $course->title . ' | think.er HUB',
         'description' => 'Secure course enrollment payment for ' . $course->title . '.',
@@ -23,7 +23,7 @@
                 rgba(13,148,136,.06) 28px,
                 rgba(13,148,136,.06) 30px
             );
-            min-height: 100vh;
+            min-height: 100dvh;
         }
 
         /* Sheet card */
@@ -171,6 +171,7 @@
         /* Pay button */
         .pay-btn {
             width: 100%;
+            min-height: 48px;
             background: #0a2d27;
             color: #fff;
             border: none;

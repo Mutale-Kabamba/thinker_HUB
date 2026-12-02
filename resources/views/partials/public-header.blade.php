@@ -169,15 +169,15 @@
     </div>
 
     {{-- Mobile Navigation Drawer --}}
-    <div class="border-t border-purple-100 bg-white/98 backdrop-blur-xl md:hidden max-h-[calc(100dvh-4.5rem)] overflow-y-auto safe-pb shadow-lg" x-show="mobileMenu" x-cloak x-transition>
-        <nav class="flex flex-col gap-1 p-4 font-semibold text-slate-700">
+    <div class="border-t border-purple-100 bg-white md:bg-white/98 md:backdrop-blur-xl md:hidden max-h-[calc(100dvh-4.5rem)] overflow-y-auto safe-pb shadow-lg" x-show="mobileMenu" x-cloak x-transition>
+        <nav class="flex flex-col gap-1.5 p-4 font-semibold text-slate-700">
             @foreach ($navItems as $item)
                 @php
                     $isActive = request()->routeIs($item['match']);
                 @endphp
                 <a
                     href="{{ route($item['route']) }}"
-                    class="rounded-xl px-4 py-3 text-sm transition {{ $isActive ? 'font-bold' : 'text-slate-700 hover:bg-purple-50/60' }}"
+                    class="rounded-xl px-4 min-h-[48px] flex items-center text-sm transition {{ $isActive ? 'font-bold' : 'text-slate-700 hover:bg-purple-50/60' }}"
                     style="{{ $isActive ? 'background-color: #f5f3ff; color: #7c3aed;' : '' }}"
                     @click="mobileMenu = false"
                 >{{ $item['label'] }}</a>
@@ -187,7 +187,7 @@
                 @auth
                     <a
                         href="{{ route('dashboard') }}"
-                        class="et-btn-purple inline-flex items-center justify-center gap-2 py-3 text-sm font-bold"
+                        class="et-btn-purple inline-flex items-center justify-center gap-2 min-h-[48px] text-sm font-bold"
                         @click="mobileMenu = false"
                     >
                         <i class="fa-solid fa-gauge-high text-xs"></i>
@@ -195,16 +195,16 @@
                     </a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-full border border-rose-200 bg-rose-50/70 py-2.5 text-sm font-bold text-rose-600">
+                        <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-full border border-rose-200 bg-rose-50/70 min-h-[48px] text-sm font-bold text-rose-600">
                             <i class="fa-solid fa-arrow-right-from-bracket text-xs"></i>
                             <span>Logout</span>
                         </button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="w-full rounded-full border border-purple-200 bg-purple-50/50 py-2.5 text-center text-sm font-bold" style="color: #6d28d9;" @click="mobileMenu = false">
+                    <a href="{{ route('login') }}" class="w-full inline-flex items-center justify-center rounded-full border border-purple-200 bg-purple-50/50 min-h-[48px] text-center text-sm font-bold" style="color: #6d28d9;" @click="mobileMenu = false">
                         Sign in
                     </a>
-                    <a href="{{ route('enroll') }}" class="et-btn-purple w-full py-3 text-center text-sm font-bold" @click="mobileMenu = false">
+                    <a href="{{ route('enroll') }}" class="et-btn-purple inline-flex items-center justify-center w-full min-h-[48px] text-center text-sm font-bold" @click="mobileMenu = false">
                         Enroll Now
                     </a>
                 @endauth

@@ -122,29 +122,29 @@
                         </div>
 
                         {{-- Actions Footer --}}
-                        <div class="flex items-center justify-between gap-2 pt-1">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                             @if (! $course['is_active'])
-                                <button type="button" disabled class="px-4 py-2 text-xs font-bold rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 cursor-not-allowed">
+                                <button type="button" disabled class="w-full sm:w-auto min-h-[44px] px-4 py-2 text-xs font-bold rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 cursor-not-allowed">
                                     Unavailable
                                 </button>
                             @elseif ($course['enrolled'])
                                 <div class="flex items-center gap-2 w-full justify-between">
                                     @if ($course['certificate_claimed'])
-                                        <a href="{{ url('/learn/certificates') }}" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                                        <a href="{{ url('/learn/certificates') }}" class="inline-flex min-h-[44px] items-center px-4 py-2 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                                             View Certificate
                                         </a>
                                     @elseif ($course['certificate_eligible'])
-                                        <button type="button" wire:click="claimCertificate({{ $course['id'] }})" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 cursor-pointer">
+                                        <button type="button" wire:click="claimCertificate({{ $course['id'] }})" class="inline-flex min-h-[44px] items-center px-4 py-2 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 cursor-pointer">
                                             Claim Certificate
                                         </button>
                                     @endif
                                     <button type="button" wire:click="unenroll({{ $course['id'] }})"
-                                            class="px-3.5 py-1.5 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 dark:text-rose-300 rounded-full border border-rose-200 dark:border-rose-800 cursor-pointer transition-colors ml-auto">
+                                            class="inline-flex min-h-[44px] items-center px-4 py-2 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 dark:bg-rose-900/30 dark:text-rose-300 rounded-full border border-rose-200 dark:border-rose-800 cursor-pointer transition-colors ml-auto">
                                         Unenroll
                                     </button>
                                 </div>
                             @elseif (! $course['can_enroll'])
-                                <button type="button" disabled class="px-4 py-2 text-xs font-bold rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 cursor-not-allowed">
+                                <button type="button" disabled class="w-full sm:w-auto min-h-[44px] px-4 py-2 text-xs font-bold rounded-full bg-slate-100 text-slate-400 dark:bg-slate-800 cursor-not-allowed">
                                     Locked
                                 </button>
                             @elseif ($course['is_payable'])
@@ -161,18 +161,18 @@
                                     <button type="button"
                                             onclick="window.openCourseOptionModal(@js($studentModalData))"
                                             @click.prevent="window.openCourseOptionModal(@js($studentModalData))"
-                                            class="et-btn-purple inline-flex items-center justify-center px-5 py-2 rounded-full text-xs font-bold text-white shadow-xs transition-colors cursor-pointer">
+                                            class="et-btn-purple w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-5 py-2 rounded-full text-xs font-bold text-white shadow-xs transition-colors cursor-pointer">
                                         Enroll &amp; Pay &rarr;
                                     </button>
                                 @else
                                     <a href="{{ $course['checkout_url'] }}"
-                                       class="et-btn-purple inline-flex items-center justify-center px-5 py-2 rounded-full text-xs font-bold text-white shadow-xs transition-colors">
+                                       class="et-btn-purple w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-5 py-2 rounded-full text-xs font-bold text-white shadow-xs transition-colors">
                                         Enroll &amp; Pay &rarr;
                                     </a>
                                 @endif
                             @else
                                 <button type="button" wire:click="enroll({{ $course['id'] }})"
-                                        class="et-btn-purple inline-flex items-center justify-center px-5 py-2 rounded-full text-xs font-bold text-white shadow-xs transition-colors cursor-pointer">
+                                        class="et-btn-purple w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center px-5 py-2 rounded-full text-xs font-bold text-white shadow-xs transition-colors cursor-pointer">
                                     Enroll Free &rarr;
                                 </button>
                             @endif

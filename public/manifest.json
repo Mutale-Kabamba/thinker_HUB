@@ -11,8 +11,8 @@
     "standalone",
     "minimal-ui"
   ],
-  "background_color": "#07191e",
-  "theme_color": "#006a67",
+  "background_color": "#0f0d1a",
+  "theme_color": "#7c3aed",
   "orientation": "portrait-primary",
   "categories": [
     "education",

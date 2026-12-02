@@ -66,7 +66,7 @@
     @endphp
 
     {{-- Udemy-Style Dark Top Navigation Bar --}}
-    <header class="sticky top-0 z-30 h-14 bg-[#0b1c22] text-white border-b border-slate-800 px-3 sm:px-5 flex items-center justify-between gap-3 shrink-0">
+    <header class="sticky top-0 z-30 min-h-14 safe-pt bg-[#141024] text-white border-b border-[#2a2447] px-3.5 sm:px-5 flex items-center justify-between gap-3 shrink-0">
         <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
             <a
                 href="{{ Route::has('portal.dashboard') ? route('portal.dashboard') : route('filament.student.pages.overview') }}"
@@ -103,7 +103,7 @@
             <button
                 type="button"
                 @click="mobileDrawerOpen = true"
-                class="lg:hidden inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-700 transition"
+                class="lg:hidden inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-purple-700/60 bg-purple-950/70 px-3 py-1.5 text-xs font-semibold text-white hover:bg-purple-900 transition"
             >
                 <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10"/></svg>
                 <span>Content</span>

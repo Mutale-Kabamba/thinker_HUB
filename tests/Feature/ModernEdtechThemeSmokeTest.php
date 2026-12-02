@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
@@ -303,5 +304,67 @@ class ModernEdtechThemeSmokeTest extends TestCase
                 ->assertSee('#7c3aed', false)
                 ->assertSee('fraunces', false);
         }
+    }
+
+    public function test_mobile_ergonomics_pwa_meta_and_student_overview_mobile_order_render_correctly(): void
+    {
+        $student = User::factory()->create([
+            'name' => 'Mobile Learner',
+            'role' => 'student',
+            'is_active' => true,
+        ]);
+
+        $course = Course::create([
+            'title' => 'Mobile Web Foundations',
+            'slug' => 'mobile-web-foundations',
+            'code' => 'MW-101',
+            'overview' => 'Mobile-first responsive design.',
+            'fees' => '500',
+            'is_active' => true,
+            'is_open_enrollment' => true,
+        ]);
+
+        // Public & Auth metadata checks (Mi Browser color-scheme protection, #7c3aed PWA theme-color, 100dvh)
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('<meta name="theme-color" content="#7c3aed">', false)
+            ->assertSee('<meta name="color-scheme" content="light">', false);
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('<meta name="color-scheme" content="light">', false)
+            ->assertSee('min-h-dvh', false);
+
+        $this->get(route('checkout.show', ['course' => $course->id]))
+            ->assertOk()
+            ->assertSee('min-height: 100dvh;', false)
+            ->assertSee('viewport-fit=cover', false);
+
+        // Student Overview mobile priority ordering & GPU/curved-edge responsive CSS guards
+        Enrollment::query()->create([
+            'user_id' => $student->id,
+            'course_id' => $course->id,
+        ]);
+
+        $this->actingAs($student);
+        $this->get('/learn/overview')
+            ->assertOk()
+            ->assertSee('id="tour-student-hero"', false)
+            ->assertSee('order-1 lg:order-none', false)
+            ->assertSee('id="tour-student-continue"', false)
+            ->assertSee('order-2 lg:order-none', false)
+            ->assertSee('id="tour-student-status"', false)
+            ->assertSee('order-3 lg:order-none', false)
+            ->assertSee('id="tour-student-agenda"', false)
+            ->assertSee('order-4 lg:order-none', false)
+            ->assertSee('id="tour-student-courses-card"', false)
+            ->assertSee('order-5 lg:order-none', false)
+            ->assertSee('id="tour-student-calendar"', false)
+            ->assertSee('order-6 lg:order-none', false)
+            ->assertSee('id="tour-student-scores"', false)
+            ->assertSee('order-7 lg:order-none', false)
+            ->assertSee('id="tour-student-ranking"', false)
+            ->assertSee('order-8 lg:order-none', false)
+            ->assertSee('backdrop-filter: none !important;', false);
     }
 }

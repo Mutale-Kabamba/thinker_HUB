@@ -81,7 +81,7 @@
             .fi-main {
                 height: 100% !important;
                 max-height: 100% !important;
-                padding: 0.35rem 0.5rem !important;
+                padding: 0.35rem 0.5rem max(0.35rem, env(safe-area-inset-bottom, 0.35rem)) !important;
                 overflow: hidden !important;
                 display: flex !important;
                 flex-direction: column !important;
@@ -508,19 +508,19 @@
             </div>
 
             <!-- Input Bar (Fixed at Bottom) -->
-            <div class="p-2.5 sm:p-3 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 flex-shrink-0">
+            <div class="p-2.5 sm:p-3 safe-pb bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 flex-shrink-0">
                 <form wire:submit.prevent="sendMessage" class="flex items-center space-x-2">
                     <input
                         type="text"
                         wire:model="message"
                         wire:loading.attr="disabled"
                         placeholder="Ask Study Buddy a question, request a quiz, or review code..."
-                        class="flex-1 px-3.5 sm:px-4 py-2.5 text-sm rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 disabled:opacity-60"
+                        class="flex-1 px-3.5 sm:px-4 py-2.5 text-base sm:text-sm rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 disabled:opacity-60"
                     />
                     <button
                         type="submit"
                         wire:loading.attr="disabled"
-                        class="p-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white transition flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-purple-500/50 shadow-sm shrink-0 cursor-pointer"
+                        class="min-w-[48px] min-h-[48px] p-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white transition flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-purple-500/50 shadow-sm shrink-0 cursor-pointer"
                         title="Send Message"
                         aria-label="Send Message"
                     >

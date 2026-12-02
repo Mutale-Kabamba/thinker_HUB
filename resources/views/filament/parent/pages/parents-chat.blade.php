@@ -1,6 +1,7 @@
 <x-filament-panels::page>
     <div 
         x-data="{
+            mobileView: 'list',
             scrollToBottom() {
                 this.$nextTick(() => {
                     const el = this.$refs.messagesContainer;
@@ -9,7 +10,7 @@
             }
         }"
         x-init="scrollToBottom()"
-        @chat-room-selected.window="scrollToBottom()"
+        @chat-room-selected.window="mobileView = 'chat'; scrollToBottom()"
         @chat-message-sent.window="scrollToBottom()"
         class="space-y-4"
     >
@@ -43,10 +44,10 @@
         </div>
 
         {{-- Main Chat Layout Card --}}
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[540px] lg:min-h-[620px] lg:max-h-[750px]">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 h-[calc(100dvh-11rem)] min-h-[460px] lg:h-auto lg:min-h-[620px] lg:max-h-[750px]">
             
-            {{-- ── Left Column: Rooms & Direct Chats List ── --}}
-            <div class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 flex flex-col h-full bg-slate-50/50 dark:bg-slate-900/50 max-h-[280px] lg:max-h-none">
+            {{-- ── Left Column: Rooms & Direct Chats List (toggles cleanly on mobile phones) ── --}}
+            <div :class="mobileView === 'chat' ? 'hidden lg:flex' : 'flex'" class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 flex-col h-full bg-slate-50/50 dark:bg-slate-900/50">
                 
                 {{-- Search & Filter Header --}}
                 <div class="p-3.5 border-b border-slate-200 dark:border-slate-800 space-y-2.5">
@@ -196,12 +197,20 @@
             </div>
 
             {{-- ── Right Column: Chat Room Messages & Composer ── --}}
-            <div class="lg:col-span-8 flex flex-col h-full bg-white dark:bg-slate-900">
+            <div :class="mobileView === 'chat' ? 'flex' : 'hidden lg:flex'" class="lg:col-span-8 flex-col h-full bg-white dark:bg-slate-900">
                 @if($this->activeRoom)
                     
                     {{-- Room Header --}}
-                    <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900">
-                        <div class="flex items-center gap-3 min-w-0">
+                    <div class="px-3.5 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-white dark:bg-slate-900">
+                        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                            <button
+                                type="button"
+                                @click="mobileView = 'list'"
+                                class="lg:hidden inline-flex min-w-[40px] min-h-[40px] items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 shrink-0"
+                                aria-label="Back to conversations"
+                            >
+                                <x-heroicon-o-arrow-left class="w-4 h-4" />
+                            </button>
                             <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0 border border-purple-200/60 font-bold text-xs">
                                 @if($this->activeRoom->type === 'course_parents')
                                     <x-heroicon-o-user-group class="w-5 h-5" />
@@ -291,18 +300,18 @@
                     </div>
 
                     {{-- Message Composer --}}
-                    <div class="p-3.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                    <div class="p-3 sm:p-3.5 safe-pb border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                         <form wire:submit.prevent="sendMessage" class="flex items-center gap-2">
                             <input 
                                 wire:model="newMessage" 
                                 type="text" 
                                 placeholder="Write a message to mutual parents in this forum..." 
-                                class="flex-1 text-xs py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-purple-500 focus:bg-white dark:focus:bg-slate-800"
+                                class="flex-1 text-base sm:text-xs py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-purple-500 focus:bg-white dark:focus:bg-slate-800"
                                 required
                             />
                             <button 
                                 type="submit" 
-                                class="p-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white shadow-xs transition flex items-center justify-center cursor-pointer shrink-0"
+                                class="min-w-[44px] min-h-[44px] p-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white shadow-xs transition flex items-center justify-center cursor-pointer shrink-0"
                                 title="Send Message"
                                 aria-label="Send Message"
                             >

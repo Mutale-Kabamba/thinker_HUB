@@ -10,7 +10,7 @@
             $viewingEnrollment = $viewingEnrollment ?? $this->viewing_enrollment;
             $editingEnrollment = $editingEnrollment ?? $this->editing_enrollment;
         @endphp
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
             
             {{-- Gross Revenue --}}
             <div class="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs transition hover:shadow-md">
