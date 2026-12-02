@@ -194,8 +194,13 @@ class FirebaseGoogleAuthController extends Controller
         Auth::login($user, true);
         $request->session()->regenerate();
 
+        $intended = (string) $request->session()->pull('url.intended', '');
+        if ($intended === '' || str_contains($intended, '/learn/offline') || str_contains($intended, '/offline.html')) {
+            $intended = route('dashboard', absolute: false);
+        }
+
         return response()->json([
-            'redirect' => $request->session()->pull('url.intended', route('dashboard', absolute: false)),
+            'redirect' => $intended,
             'message' => 'Signed in successfully.',
         ]);
     }

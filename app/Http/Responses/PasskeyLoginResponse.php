@@ -17,6 +17,11 @@ class PasskeyLoginResponse implements PasskeyLoginResponseContract
      */
     public function toResponse($request): Response
     {
+        $intended = (string) $request->session()->get('url.intended', '');
+        if ($intended !== '' && (str_contains($intended, '/learn/offline') || str_contains($intended, '/offline.html'))) {
+            $request->session()->forget('url.intended');
+        }
+
         $redirectUrl = redirect()->intended(route('dashboard', absolute: false))->getTargetUrl();
 
         if ($request->wantsJson()) {
