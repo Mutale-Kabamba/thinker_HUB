@@ -75,7 +75,7 @@
     .hub-rem-header {
         position: relative;
         padding: 1rem 1.1rem 0.9rem;
-        background: linear-gradient(135deg, #0a2d27 0%, #0f5248 58%, #0f172a 100%);
+        background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 58%, #1e1b4b 100%);
         color: #ffffff;
         overflow: hidden;
         flex-shrink: 0;
@@ -256,9 +256,9 @@
         color: #94a3b8;
     }
     .hub-rem-tab.is-active {
-        background: #0d9488;
+        background: #7c3aed;
         color: #ffffff;
-        box-shadow: 0 2px 6px rgba(13, 148, 136, 0.28);
+        box-shadow: 0 2px 6px rgba(124, 58, 237, 0.28);
     }
     .hub-rem-body {
         padding: 0.85rem 1rem;
@@ -639,7 +639,7 @@
                                     Register Marking ({{ $reminders['unmarked_count'] }})
                                 </span>
                             </div>
-                            <a href="{{ $reminders['attendance_register_url'] }}" style="font-size:0.7rem;font-weight:700;color:#0d9488;text-decoration:none;">
+                            <a href="{{ $reminders['attendance_register_url'] }}" style="font-size:0.7rem;font-weight:700;color:#7c3aed;text-decoration:none;">
                                 Open Sheet &rarr;
                             </a>
                         </div>
@@ -675,14 +675,14 @@
                                         <span>{{ $session['date_display'] }}</span>
                                         <span>&bull; {{ $session['time_display'] }}</span>
                                         @if ($session['student_name'])
-                                            <span style="color:#0d9488;font-weight:700;">1-on-1: {{ $session['student_name'] }}</span>
+                                            <span style="color:#7c3aed;font-weight:700;">1-on-1: {{ $session['student_name'] }}</span>
                                         @endif
                                     </div>
 
                                     <a
                                         href="{{ $session['action_url'] }}"
                                         class="hub-rem-action-btn"
-                                        style="background:#0d9488;color:#ffffff;"
+                                        style="background:#7c3aed;color:#ffffff;"
                                     >
                                         <span>Mark Register</span>
                                         <span>&rarr;</span>
@@ -703,7 +703,7 @@
                                     Assignments to Grade ({{ $reminders['pending_assignments_count'] }})
                                 </span>
                             </div>
-                            <a href="{{ $reminders['assignments_url'] }}" style="font-size:0.7rem;font-weight:700;color:#0d9488;text-decoration:none;">
+                            <a href="{{ $reminders['assignments_url'] }}" style="font-size:0.7rem;font-weight:700;color:#7c3aed;text-decoration:none;">
                                 Review Queue &rarr;
                             </a>
                         </div>
@@ -763,7 +763,7 @@
                                     Assessments ({{ $reminders['pending_assessments_count'] }})
                                 </span>
                             </div>
-                            <a href="{{ $reminders['assessments_url'] }}" style="font-size:0.7rem;font-weight:700;color:#0d9488;text-decoration:none;">
+                            <a href="{{ $reminders['assessments_url'] }}" style="font-size:0.7rem;font-weight:700;color:#7c3aed;text-decoration:none;">
                                 View All &rarr;
                             </a>
                         </div>
@@ -818,7 +818,7 @@
                                     Today's Classes ({{ $reminders['today_sessions_count'] }})
                                 </span>
                             </div>
-                            <a href="{{ $reminders['schedule_url'] }}" style="font-size:0.7rem;font-weight:700;color:#0d9488;text-decoration:none;">
+                            <a href="{{ $reminders['schedule_url'] }}" style="font-size:0.7rem;font-weight:700;color:#7c3aed;text-decoration:none;">
                                 Timetable &rarr;
                             </a>
                         </div>
@@ -860,7 +860,7 @@
                     <input
                         type="checkbox"
                         x-model="dontShowToday"
-                        style="width:1rem;height:1rem;border-radius:4px;accent-color:#0d9488;cursor:pointer;"
+                        style="width:1rem;height:1rem;border-radius:4px;accent-color:#7c3aed;cursor:pointer;"
                     />
                     <span style="font-size:0.74rem;color:#64748b;font-weight:600;">
                         Don't show again today

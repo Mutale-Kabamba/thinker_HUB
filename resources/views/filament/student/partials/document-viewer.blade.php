@@ -145,13 +145,18 @@
     .doc-reader td, .doc-reader th { border:1px solid #e5e7eb; padding:0.35rem 0.5rem; text-align:left; }
     .doc-reader a { color:#0e7490; }
 
-    /* Mobile-first: the viewer goes near-fullscreen on small screens. */
-    @media (max-width: 768px) {
+    /* Mobile-first: the viewer goes near-fullscreen on phones, comfortably wide on tablets. */
+    @media (max-width: 767px) {
         .doc-viewer-overlay { padding:0 !important; }
         .doc-viewer-panel { width:100vw !important; max-width:100vw !important; height:100dvh; max-height:100dvh !important; border-radius:0 !important; }
         .doc-viewer-body { padding:0 !important; }
         .doc-viewer-frame { height:100% !important; border-radius:0 !important; }
         .doc-reader { font-size:1.02rem; padding:0.9rem 1rem 3rem; }
+    }
+    @media (min-width: 768px) and (max-width: 1199px) {
+        .doc-viewer-overlay { padding:1rem !important; }
+        .doc-viewer-panel { width:92vw !important; max-width:92vw !important; max-height:88dvh !important; border-radius:16px !important; }
+        .doc-viewer-frame { height:72dvh !important; }
     }
 </style>
 

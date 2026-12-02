@@ -44,12 +44,12 @@
         >
             <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-teal-50 text-[#6d28d9] flex items-center justify-center font-bold">
+                    <div class="w-10 h-10 rounded-full bg-purple-50 text-[#6d28d9] flex items-center justify-center font-bold">
                         <i class="fa-solid fa-phone-flip text-[#6d28d9] text-base"></i>
                     </div>
                     <div>
                         <h3 class="text-base font-bold text-slate-900">Contact Thinker HUB</h3>
-                        <p class="text-xs font-semibold text-teal-700">+260 772 640 546</p>
+                        <p class="text-xs font-semibold text-purple-700">+260 772 640 546</p>
                     </div>
                 </div>
                 <button type="button" @click="contactModal = false" class="rounded-lg p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
@@ -121,7 +121,7 @@
             <div class="flex-1 text-sm text-slate-600 leading-relaxed">
                 <p class="font-semibold text-slate-900 mb-1">We value your privacy</p>
                 <p>We use essential cookies to keep this platform running and optional analytics cookies to improve your experience. By clicking "Accept All", you consent to our use of cookies as described in our
-                    <a href="{{ route('landing.cookies') }}" class="text-teal-700 underline underline-offset-2 hover:text-teal-900">Cookie Policy</a>.
+                    <a href="{{ route('landing.cookies') }}" class="text-purple-700 underline underline-offset-2 hover:text-purple-900">Cookie Policy</a>.
                 </p>
             </div>
             <div class="mt-4 flex gap-3 sm:mt-0 sm:shrink-0">
@@ -229,7 +229,7 @@
                         <p>We retain personal data only for as long as necessary to fulfil the purposes described above, or as required by applicable Zambian legislation. Academic records may be retained for a reasonable period after account closure for certification verification.</p>
 
                         <h3 class="mt-4 text-base font-bold text-slate-900">8. Contact</h3>
-                        <p>For any data protection enquiries, contact us at: <a href="mailto:thinkerhub@oristudiozm.com" class="text-teal-700 underline">thinkerhub@oristudiozm.com</a></p>
+                        <p>For any data protection enquiries, contact us at: <a href="mailto:thinkerhub@oristudiozm.com" class="text-purple-700 underline">thinkerhub@oristudiozm.com</a></p>
                         <p>Address: 10A Off Natwange Street, Airport, Livingstone, Zambia</p>
                     </div>
                 </template>
@@ -279,7 +279,7 @@
                         <p>In accordance with the <strong>Data Protection Act No. 3 of 2021</strong>, we obtain your consent before setting any non-essential cookies. You may change your preference at any time by clearing your browser cookies and revisiting the site.</p>
 
                         <h3 class="mt-4 text-base font-bold text-slate-900">5. Contact</h3>
-                        <p>Questions about our cookie practices? Email us at <a href="mailto:thinkerhub@oristudiozm.com" class="text-teal-700 underline">thinkerhub@oristudiozm.com</a>.</p>
+                        <p>Questions about our cookie practices? Email us at <a href="mailto:thinkerhub@oristudiozm.com" class="text-purple-700 underline">thinkerhub@oristudiozm.com</a>.</p>
                     </div>
                 </template>
 
@@ -327,7 +327,7 @@
                         <p>We may update these terms from time to time. Continued use of the platform after changes constitutes acceptance of the revised terms.</p>
 
                         <h3 class="mt-4 text-base font-bold text-slate-900">10. Contact</h3>
-                        <p>For questions about these terms, contact: <a href="mailto:thinkerhub@oristudiozm.com" class="text-teal-700 underline">thinkerhub@oristudiozm.com</a></p>
+                        <p>For questions about these terms, contact: <a href="mailto:thinkerhub@oristudiozm.com" class="text-purple-700 underline">thinkerhub@oristudiozm.com</a></p>
                         <p>Address: 10A Off Natwange Street, Airport, Livingstone, Zambia</p>
                     </div>
                 </template>

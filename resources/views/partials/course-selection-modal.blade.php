@@ -101,8 +101,8 @@
                     @click="selectOption(opt)"
                     class="group relative rounded-xl border p-3 sm:py-3 sm:px-3.5 transition-all duration-150 cursor-pointer flex items-center justify-between gap-3"
                     :class="selectedOption && selectedOption.id === opt.id
-                        ? 'border-teal-600 bg-teal-50/60 ring-1 ring-teal-600/30 shadow-2xs'
-                        : 'border-slate-200 bg-white hover:border-teal-300 hover:bg-slate-50/40'"
+                        ? 'border-purple-600 bg-purple-50/60 ring-1 ring-purple-600/30 shadow-2xs'
+                        : 'border-slate-200 bg-white hover:border-purple-300 hover:bg-slate-50/40'"
                 >
                     <div class="flex items-center gap-3 min-w-0 flex-1">
                         {{-- Radio Indicator --}}
@@ -110,8 +110,8 @@
                             <div
                                 class="h-4 w-4 rounded-full border flex items-center justify-center transition-colors"
                                 :class="selectedOption && selectedOption.id === opt.id
-                                    ? 'border-teal-600 bg-teal-600 text-white'
-                                    : 'border-slate-300 bg-white group-hover:border-teal-400'"
+                                    ? 'border-purple-600 bg-purple-600 text-white'
+                                    : 'border-slate-300 bg-white group-hover:border-purple-400'"
                             >
                                 <i class="fa-solid fa-check text-[8px]" x-show="selectedOption && selectedOption.id === opt.id"></i>
                             </div>
@@ -147,7 +147,7 @@
                         <span
                             class="text-[9px] font-semibold px-1.5 py-0.2 rounded inline-block"
                             :class="selectedOption && selectedOption.id === opt.id
-                                ? 'text-teal-700 font-bold'
+                                ? 'text-purple-700 font-bold'
                                 : 'text-slate-400'"
                             x-text="selectedOption && selectedOption.id === opt.id ? 'Selected' : (opt.mode_badge || '')"
                         >
@@ -165,7 +165,7 @@
                         <span class="text-slate-400 text-[11px] shrink-0">Selected:</span>
                         <strong class="text-slate-800 text-xs truncate" :title="selectedOption.level" x-text="selectedOption.level"></strong>
                         <span class="text-slate-300 shrink-0">&bull;</span>
-                        <strong class="text-teal-700 text-xs tabular-nums shrink-0 whitespace-nowrap" x-text="selectedOption.formatted_amount"></strong>
+                        <strong class="text-purple-700 text-xs tabular-nums shrink-0 whitespace-nowrap" x-text="selectedOption.formatted_amount"></strong>
                     </div>
                 </template>
             </div>

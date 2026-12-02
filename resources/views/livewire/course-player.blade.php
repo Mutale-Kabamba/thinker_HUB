@@ -91,8 +91,8 @@
 
             {{-- Progress Indicator (updates live in real time) --}}
             <div class="flex items-center gap-2 text-xs text-slate-200">
-                <div class="relative flex items-center justify-center w-8 h-8 rounded-full border-2 border-teal-500/50 bg-slate-900">
-                    <span class="text-[10px] font-bold text-teal-300" x-text="Math.max(liveOverallProgress, {{ (int) $overallProgress }}) + '%'">{{ $overallProgress }}%</span>
+                <div class="relative flex items-center justify-center w-8 h-8 rounded-full border-2 border-purple-500/50 bg-slate-900">
+                    <span class="text-[10px] font-bold text-purple-300" x-text="Math.max(liveOverallProgress, {{ (int) $overallProgress }}) + '%'">{{ $overallProgress }}%</span>
                 </div>
                 <span class="hidden sm:inline text-xs font-medium text-slate-300">
                     Your progress <span class="text-slate-400">(<span x-text="Math.max(liveCompletedCount, {{ (int) $completedCount }})">{{ $completedCount }}</span>/{{ $totalLessonCount }})</span>
@@ -105,7 +105,7 @@
                 @click="mobileDrawerOpen = true"
                 class="lg:hidden inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-700 transition"
             >
-                <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10"/></svg>
+                <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10"/></svg>
                 <span>Content</span>
             </button>
         </div>
@@ -123,7 +123,7 @@
             style="display: none;"
             class="hidden lg:inline-flex items-center gap-2 fixed right-0 top-20 z-30 bg-[#0b1c22] text-white border border-r-0 border-slate-700 px-3.5 py-2.5 rounded-l-lg shadow-lg text-xs font-semibold hover:bg-slate-800 transition"
         >
-            <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             <span>Course content</span>
         </button>
 
@@ -139,7 +139,7 @@
                         type="button"
                         wire:click="goToAdjacentLesson('prev')"
                         title="Previous lesson"
-                        class="hidden sm:flex items-center justify-center absolute left-0 top-1/2 -translate-y-1/2 z-20 w-9 h-12 bg-teal-600/90 hover:bg-teal-500 text-white rounded-r-md shadow-md transition"
+                        class="hidden sm:flex items-center justify-center absolute left-0 top-1/2 -translate-y-1/2 z-20 w-9 h-12 bg-purple-600/90 hover:bg-purple-500 text-white rounded-r-md shadow-md transition"
                     >
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/></svg>
                     </button>
@@ -150,7 +150,7 @@
                         type="button"
                         wire:click="goToAdjacentLesson('next')"
                         title="Next lesson"
-                        class="hidden sm:flex items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 z-20 w-9 h-12 bg-teal-600/90 hover:bg-teal-500 text-white rounded-l-md shadow-md transition"
+                        class="hidden sm:flex items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 z-20 w-9 h-12 bg-purple-600/90 hover:bg-purple-500 text-white rounded-l-md shadow-md transition"
                     >
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/></svg>
                     </button>
@@ -182,7 +182,7 @@
                             <div class="flex justify-end pt-8 mt-8 border-t border-slate-100">
                                 <button
                                     wire:click="markReadingComplete"
-                                    class="px-5 py-2.5 bg-teal-600 hover:bg-teal-700 font-semibold rounded-lg text-white text-sm transition"
+                                    class="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 font-semibold rounded-lg text-white text-sm transition"
                                 >
                                     Mark as Read &amp; Continue &rarr;
                                 </button>
@@ -237,17 +237,17 @@
                                     @endphp
                                     <a
                                         href="{{ route('lessons.resource.download', ['lesson' => $activeLesson->id, 'index' => $rIdx]) }}"
-                                        class="flex items-center justify-between p-3.5 rounded-lg border border-slate-200 bg-slate-50 hover:border-teal-400 transition text-sm text-slate-800"
+                                        class="flex items-center justify-between p-3.5 rounded-lg border border-slate-200 bg-slate-50 hover:border-purple-400 transition text-sm text-slate-800"
                                     >
                                         <span class="truncate font-medium">{{ $rName }}</span>
-                                        <span class="ml-3 px-2.5 py-1 rounded bg-teal-600 text-white text-xs font-semibold shrink-0">Download</span>
+                                        <span class="ml-3 px-2.5 py-1 rounded bg-purple-600 text-white text-xs font-semibold shrink-0">Download</span>
                                     </a>
                                 @empty
                                     <p class="text-slate-500 text-sm">No downloadable packets attached yet.</p>
                                 @endforelse
                             </div>
                             <div class="flex justify-end pt-3">
-                                <button wire:click="handleVideoCompletion" class="px-5 py-2 bg-teal-600 hover:bg-teal-700 font-semibold rounded-lg text-white text-sm transition">
+                                <button wire:click="handleVideoCompletion" class="px-5 py-2 bg-purple-600 hover:bg-purple-700 font-semibold rounded-lg text-white text-sm transition">
                                     Mark Complete &amp; Continue &rarr;
                                 </button>
                             </div>
@@ -255,7 +255,7 @@
                     @endif
                 @else
                     <div class="max-w-2xl mx-auto py-16 px-6 text-center space-y-4">
-                        <span class="inline-block rounded-full bg-teal-900/60 border border-teal-700/60 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-teal-300">
+                        <span class="inline-block rounded-full bg-purple-900/60 border border-purple-700/60 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-purple-300">
                             {{ $course->deliveryModeLabel() }} Course
                         </span>
                         <h3 class="text-xl font-bold text-white">{{ $course->title }}</h3>
@@ -263,7 +263,7 @@
                             This course is delivered through your Student Portal &mdash; access your live schedule, downloadable materials, assignments, and quizzes below.
                         </p>
                         <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-                            <a href="{{ url('/learn/courses') }}" class="rounded-lg bg-teal-600 hover:bg-teal-500 px-4 py-2 text-xs font-bold text-white transition">Course Materials</a>
+                            <a href="{{ url('/learn/courses') }}" class="rounded-lg bg-purple-600 hover:bg-purple-500 px-4 py-2 text-xs font-bold text-white transition">Course Materials</a>
                             <a href="{{ url('/learn/schedule') }}" class="rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 px-4 py-2 text-xs font-bold text-slate-200 transition">Live Schedule</a>
                             <a href="{{ url('/learn/assignments') }}" class="rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 px-4 py-2 text-xs font-bold text-slate-200 transition">Assignments</a>
                             <a href="{{ url('/learn/quizzes') }}" class="rounded-lg border border-slate-700 bg-slate-800/80 hover:bg-slate-700 px-4 py-2 text-xs font-bold text-slate-200 transition">Quizzes</a>
@@ -341,7 +341,7 @@
                             type="text"
                             x-model="query"
                             placeholder="Search lessons in this course..."
-                            class="flex-1 rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none"
+                            class="flex-1 rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 focus:border-purple-600 focus:ring-2 focus:ring-purple-500/20 outline-none"
                         />
                     </div>
                     <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white">
@@ -414,10 +414,10 @@
                                         <a
                                             href="{{ route('file.download', ['type' => 'lesson', 'id' => $activeLesson->id, 'index' => $attIndex]) }}"
                                             target="_blank"
-                                            class="flex items-center justify-between p-3.5 rounded-lg border border-slate-200 hover:border-teal-500 bg-white transition text-xs text-slate-800"
+                                            class="flex items-center justify-between p-3.5 rounded-lg border border-slate-200 hover:border-purple-500 bg-white transition text-xs text-slate-800"
                                         >
                                             <span class="truncate font-semibold">{{ basename($attPath) }}</span>
-                                            <span class="ml-2 px-2.5 py-1 rounded bg-teal-50 text-teal-700 font-bold shrink-0">Download</span>
+                                            <span class="ml-2 px-2.5 py-1 rounded bg-purple-50 text-purple-700 font-bold shrink-0">Download</span>
                                         </a>
                                     @endif
                                 @endforeach
@@ -434,9 +434,9 @@
                     class="py-6 space-y-6"
                 >
                     {{-- AI Assistant Banner --}}
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-teal-200/80 bg-teal-50/70 px-5 py-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-purple-200/80 bg-purple-50/70 px-5 py-4">
                         <div class="flex items-start gap-3">
-                            <div class="mt-0.5 flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600/10 text-teal-700 shrink-0">
+                            <div class="mt-0.5 flex h-8 w-8 items-center justify-center rounded-lg bg-purple-600/10 text-purple-700 shrink-0">
                                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                             </div>
                             <div>
@@ -446,7 +446,7 @@
                         </div>
                         <a
                             href="{{ Route::has('filament.student.pages.overview') ? route('filament.student.pages.overview') : url('/learn') }}"
-                            class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0A2D27] hover:bg-teal-800 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition shrink-0"
+                            class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0A2D27] hover:bg-purple-800 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition shrink-0"
                         >
                             <span>Get an instant answer</span>
                         </a>
@@ -459,11 +459,11 @@
                                 type="text"
                                 x-model="qaSearch"
                                 placeholder="Search all course questions"
-                                class="flex-1 rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none"
+                                class="flex-1 rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-purple-600 focus:ring-2 focus:ring-purple-500/20 outline-none"
                             />
                             <button
                                 type="button"
-                                class="inline-flex items-center justify-center w-11 rounded-lg bg-[#0A2D27] hover:bg-teal-800 text-white transition"
+                                class="inline-flex items-center justify-center w-11 rounded-lg bg-[#0A2D27] hover:bg-purple-800 text-white transition"
                                 aria-label="Search questions"
                             >
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
@@ -473,7 +473,7 @@
                         <div class="flex flex-wrap items-end gap-3 text-xs">
                             <div>
                                 <label class="block font-bold text-slate-700 mb-1">Sort by:</label>
-                                <select x-model="qaSort" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 focus:border-teal-600 outline-none">
+                                <select x-model="qaSort" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-700 focus:border-purple-600 outline-none">
                                     <option value="recent">Sort by most recent</option>
                                     <option value="oldest">Sort by oldest</option>
                                 </select>
@@ -512,7 +512,7 @@
                                             <p class="text-xs text-slate-600 mt-1 line-clamp-2">{{ $qDetail }}</p>
                                         @endif
                                         <p class="text-xs text-slate-500 mt-2">
-                                            <span class="font-semibold text-teal-700">{{ $authorName }}</span>
+                                            <span class="font-semibold text-purple-700">{{ $authorName }}</span>
                                             &middot;
                                             <span>{{ $q->created_at?->diffForHumans() }}</span>
                                         </p>
@@ -522,8 +522,8 @@
                                     <button
                                         type="button"
                                         @click="upvoted[{{ $q->id }}] = !upvoted[{{ $q->id }}]"
-                                        class="inline-flex items-center gap-1 font-semibold hover:text-teal-700 transition"
-                                        :class="upvoted[{{ $q->id }}] ? 'text-teal-700' : 'text-slate-600'"
+                                        class="inline-flex items-center gap-1 font-semibold hover:text-purple-700 transition"
+                                        :class="upvoted[{{ $q->id }}] ? 'text-purple-700' : 'text-slate-600'"
                                     >
                                         <span x-text="upvoted[{{ $q->id }}] ? 1 : 0"></span>
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
@@ -543,19 +543,19 @@
                         <div class="flex flex-wrap items-center gap-4">
                             <a
                                 href="{{ Route::has('filament.student.pages.overview') ? route('filament.student.pages.overview') : url('/learn') }}"
-                                class="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2D27] hover:bg-teal-800 px-4 py-2 text-xs font-bold text-white transition"
+                                class="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2D27] hover:bg-purple-800 px-4 py-2 text-xs font-bold text-white transition"
                             >
                                 Get an instant answer
                             </a>
                             <button
                                 type="button"
                                 @click="showAskForm = !showAskForm"
-                                class="text-xs font-bold text-slate-800 hover:text-teal-700 transition"
+                                class="text-xs font-bold text-slate-800 hover:text-purple-700 transition"
                             >
                                 Ask a new question
                             </button>
                             @if($questionPosted)
-                                <span class="text-xs font-semibold text-teal-700">Question posted!</span>
+                                <span class="text-xs font-semibold text-purple-700">Question posted!</span>
                             @endif
                         </div>
 
@@ -564,13 +564,13 @@
                                 type="text"
                                 wire:model="newQuestionTitle"
                                 placeholder="Question title or summary..."
-                                class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-teal-600 outline-none"
+                                class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-purple-600 outline-none"
                             />
                             <textarea
                                 wire:model="newQuestionBody"
                                 rows="3"
                                 placeholder="Add details so instructors and classmates can help you..."
-                                class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-teal-600 outline-none resize-none"
+                                class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 focus:border-purple-600 outline-none resize-none"
                             ></textarea>
                             <div class="flex justify-end gap-2">
                                 <button type="button" @click="showAskForm = false" class="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800">Cancel</button>
@@ -578,7 +578,7 @@
                                     type="button"
                                     wire:click="postQuestion"
                                     @click="showAskForm = false"
-                                    class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-xs font-bold text-white transition"
+                                    class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-xs font-bold text-white transition"
                                 >
                                     Publish Question
                                 </button>
@@ -597,13 +597,13 @@
                         x-model="lessonNote"
                         rows="5"
                         placeholder="Jot down key takeaways, timestamps, or questions for this lesson..."
-                        class="w-full rounded-xl border border-slate-300 p-3.5 text-sm text-slate-800 focus:border-teal-500 focus:ring-teal-500 outline-none"
+                        class="w-full rounded-xl border border-slate-300 p-3.5 text-sm text-slate-800 focus:border-purple-500 focus:ring-purple-500 outline-none"
                     ></textarea>
                     <div class="flex justify-end">
                         <button
                             type="button"
                             @click="saveNote({{ $activeLesson?->id ?? 'null' }})"
-                            class="px-4 py-2 rounded-lg bg-[#0A2D27] hover:bg-teal-800 text-xs font-semibold text-white transition"
+                            class="px-4 py-2 rounded-lg bg-[#0A2D27] hover:bg-purple-800 text-xs font-semibold text-white transition"
                         >
                             Save Note
                         </button>
@@ -620,11 +620,11 @@
                         @endphp
                         <article class="space-y-4 pb-6 border-b border-slate-200 last:border-b-0">
                             <div class="flex items-center gap-3">
-                                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-[#0A2D27] text-xs font-bold text-teal-200 shrink-0">
+                                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-[#0A2D27] text-xs font-bold text-purple-200 shrink-0">
                                     {{ $senderInitials }}
                                 </div>
                                 <div>
-                                    <p class="text-sm font-bold text-teal-800">{{ $senderName }}</p>
+                                    <p class="text-sm font-bold text-purple-800">{{ $senderName }}</p>
                                     <p class="text-xs text-slate-500">posted an announcement &middot; {{ $postedAt }}</p>
                                 </div>
                             </div>
@@ -638,7 +638,7 @@
                             </div>
 
                             @if($announcement->hasAttachment())
-                                <div class="inline-flex items-center gap-2 rounded-lg border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-semibold text-teal-800">
+                                <div class="inline-flex items-center gap-2 rounded-lg border border-purple-200 bg-purple-50 px-3 py-1.5 text-xs font-semibold text-purple-800">
                                     <span>Attachment: {{ $announcement->attachment_name ?: basename((string) $announcement->attachment_path) }}</span>
                                 </div>
                             @endif
@@ -665,7 +665,7 @@
                             <button
                                 type="button"
                                 @click="ratingModalOpen = true"
-                                class="rounded-lg border border-teal-600 px-3.5 py-1.5 text-xs font-bold text-teal-700 hover:bg-teal-50 transition"
+                                class="rounded-lg border border-purple-600 px-3.5 py-1.5 text-xs font-bold text-purple-700 hover:bg-purple-50 transition"
                             >
                                 {{ $userRating > 0 ? 'Edit your rating' : 'Leave a rating' }}
                             </button>
@@ -694,14 +694,14 @@
                                         class="w-full flex items-center gap-3 text-xs group"
                                     >
                                         <div class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
-                                            <div class="h-full bg-slate-600 group-hover:bg-teal-600 transition-all" style="width: {{ $meta['percent'] }}%"></div>
+                                            <div class="h-full bg-slate-600 group-hover:bg-purple-600 transition-all" style="width: {{ $meta['percent'] }}%"></div>
                                         </div>
                                         <div class="flex items-center gap-0.5 text-amber-500 shrink-0">
                                             @for($i = 1; $i <= 5; $i++)
                                                 <svg class="w-3.5 h-3.5 {{ $i <= $star ? 'fill-current' : 'text-slate-300 fill-current' }}" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
                                             @endfor
                                         </div>
-                                        <span class="w-9 text-right font-semibold text-teal-700 underline">{{ $meta['percent'] }}%</span>
+                                        <span class="w-9 text-right font-semibold text-purple-700 underline">{{ $meta['percent'] }}%</span>
                                     </button>
                                 @endforeach
                             </div>
@@ -717,13 +717,13 @@
                                     type="text"
                                     x-model="reviewSearch"
                                     placeholder="Search reviews"
-                                    class="flex-1 rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-800 placeholder-slate-400 focus:border-teal-600 outline-none"
+                                    class="flex-1 rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-800 placeholder-slate-400 focus:border-purple-600 outline-none"
                                 />
-                                <button type="button" class="w-10 rounded-lg bg-[#0A2D27] hover:bg-teal-800 text-white inline-flex items-center justify-center transition" aria-label="Search reviews">
+                                <button type="button" class="w-10 rounded-lg bg-[#0A2D27] hover:bg-purple-800 text-white inline-flex items-center justify-center transition" aria-label="Search reviews">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                                 </button>
                             </div>
-                            <select x-model="ratingFilter" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-teal-600 outline-none">
+                            <select x-model="ratingFilter" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-purple-600 outline-none">
                                 <option value="all">All ratings</option>
                                 <option value="5">5 stars</option>
                                 <option value="4">4 stars</option>
@@ -766,7 +766,7 @@
                                                 type="button"
                                                 @click="helpfulVotes[{{ $rev->id }}] = (helpfulVotes[{{ $rev->id }}] === 'up' ? null : 'up')"
                                                 class="inline-flex h-7 w-7 items-center justify-center rounded-full border transition"
-                                                :class="helpfulVotes[{{ $rev->id }}] === 'up' ? 'border-teal-600 bg-teal-50 text-teal-700' : 'border-slate-300 text-slate-600 hover:border-slate-500'"
+                                                :class="helpfulVotes[{{ $rev->id }}] === 'up' ? 'border-purple-600 bg-purple-50 text-purple-700' : 'border-slate-300 text-slate-600 hover:border-slate-500'"
                                                 aria-label="Helpful"
                                             >
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/></svg>
@@ -901,7 +901,7 @@
                                             :href="googleCalendarUrl(r)"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700 hover:text-teal-900 underline"
+                                            class="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-700 hover:text-purple-900 underline"
                                         >
                                             Add to Google Calendar
                                         </a>
@@ -913,9 +913,9 @@
 
                         <div x-show="addingReminder" x-transition style="display: none;" class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <input type="text" x-model="newTitle" placeholder="Reminder label" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-teal-600" />
-                                <input type="time" x-model="newTime" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-teal-600" />
-                                <select x-model="newFrequency" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-teal-600">
+                                <input type="text" x-model="newTitle" placeholder="Reminder label" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-purple-600" />
+                                <input type="time" x-model="newTime" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-purple-600" />
+                                <select x-model="newFrequency" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-purple-600">
                                     <option value="Daily">Daily</option>
                                     <option value="Weekdays">Weekdays</option>
                                     <option value="Weekly">Weekly</option>
@@ -923,14 +923,14 @@
                             </div>
                             <div class="flex justify-end gap-2">
                                 <button type="button" @click="addingReminder = false" class="px-3 py-1.5 text-xs font-semibold text-slate-600">Cancel</button>
-                                <button type="button" @click="addReminder()" class="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-xs font-bold text-white">Save Reminder</button>
+                                <button type="button" @click="addReminder()" class="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-xs font-bold text-white">Save Reminder</button>
                             </div>
                         </div>
 
                         <button
                             type="button"
                             @click="addingReminder = !addingReminder"
-                            class="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2D27] hover:bg-teal-800 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition"
+                            class="inline-flex items-center gap-1.5 rounded-lg bg-[#0A2D27] hover:bg-purple-800 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition"
                         >
                             <span>+ Add another</span>
                         </button>
@@ -945,7 +945,7 @@
                                 type="button"
                                 @click="saveCourse()"
                                 :disabled="savingOffline"
-                                class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-xs font-semibold text-white transition"
+                                class="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-xs font-semibold text-white transition"
                                 x-text="savingOffline ? 'Saving...' : (savedOffline ? 'Saved for Offline Study' : 'Save Course Offline')"
                             ></button>
                             <a href="{{ route('offline.library') }}" class="px-4 py-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
@@ -1026,11 +1026,11 @@
                                         type="button"
                                         wire:click="selectLesson({{ $lesson->id }})"
                                         @click="mobileDrawerOpen = false; loadNote({{ $lesson->id }})"
-                                        class="w-full flex items-start gap-3 px-4 py-3 text-left transition {{ $isActive ? 'bg-teal-50/90' : 'hover:bg-slate-50' }} {{ !$isUnlocked ? 'opacity-50 cursor-not-allowed' : '' }}"
+                                        class="w-full flex items-start gap-3 px-4 py-3 text-left transition {{ $isActive ? 'bg-purple-50/90' : 'hover:bg-slate-50' }} {{ !$isUnlocked ? 'opacity-50 cursor-not-allowed' : '' }}"
                                     >
                                         <span class="mt-0.5 shrink-0">
                                             @if($isCompleted)
-                                                <span class="inline-flex items-center justify-center w-4 h-4 rounded bg-teal-600 text-white">
+                                                <span class="inline-flex items-center justify-center w-4 h-4 rounded bg-purple-600 text-white">
                                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
                                                 </span>
                                             @elseif($isUnlocked)
@@ -1065,11 +1065,11 @@
                                 type="button"
                                 wire:click="selectLesson({{ $lesson->id }})"
                                 @click="mobileDrawerOpen = false; loadNote({{ $lesson->id }})"
-                                class="w-full flex items-start gap-3 px-4 py-3 text-left transition {{ $isActive ? 'bg-teal-50/90' : 'hover:bg-slate-50' }} {{ !$isUnlocked ? 'opacity-50 cursor-not-allowed' : '' }}"
+                                class="w-full flex items-start gap-3 px-4 py-3 text-left transition {{ $isActive ? 'bg-purple-50/90' : 'hover:bg-slate-50' }} {{ !$isUnlocked ? 'opacity-50 cursor-not-allowed' : '' }}"
                             >
                                 <span class="mt-0.5 shrink-0">
                                     @if($isCompleted)
-                                        <span class="inline-flex items-center justify-center w-4 h-4 rounded bg-teal-600 text-white">
+                                        <span class="inline-flex items-center justify-center w-4 h-4 rounded bg-purple-600 text-white">
                                             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
                                         </span>
                                     @elseif($isUnlocked)
@@ -1165,12 +1165,12 @@
                     x-model="reviewText"
                     rows="3"
                     placeholder="Tell us about your own personal experience taking this course. Was it a good match for you?"
-                    class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none resize-none"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:border-purple-600 focus:ring-2 focus:ring-purple-500/20 outline-none resize-none"
                 ></textarea>
 
                 <div class="flex items-center justify-between gap-3 pt-1">
                     @if($ratingSaved)
-                        <span class="text-xs font-semibold text-teal-700">Rating saved. Thank you!</span>
+                        <span class="text-xs font-semibold text-purple-700">Rating saved. Thank you!</span>
                     @else
                         <span class="text-[11px] text-slate-400">Optional written feedback</span>
                     @endif
@@ -1178,7 +1178,7 @@
                         type="button"
                         @click="$wire.submitRating(selectedRating, reviewText)"
                         wire:loading.attr="disabled"
-                        class="inline-flex items-center justify-center rounded-lg bg-[#0A2D27] hover:bg-teal-800 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition disabled:opacity-60"
+                        class="inline-flex items-center justify-center rounded-lg bg-[#0A2D27] hover:bg-purple-800 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition disabled:opacity-60"
                     >
                         <span wire:loading.remove wire:target="submitRating">Save and Continue</span>
                         <span wire:loading wire:target="submitRating">Saving...</span>

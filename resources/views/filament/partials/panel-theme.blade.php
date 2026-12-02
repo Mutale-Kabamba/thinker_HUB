@@ -8,8 +8,8 @@
         --color-text-main: #0f172a;
         --color-text-muted: #64748b;
         
-        --color-brand-primary: #0d9488;
-        --color-brand-primary-hover: #0f766e;
+        --color-brand-primary: #7c3aed;
+        --color-brand-primary-hover: #6d28d9;
         --color-brand-secondary: #6366f1;
         
         --badge-mint-bg: #ecfdf5;
@@ -28,8 +28,8 @@
         --hub-border: #e2e8f0;
         --hub-ink: #0f172a;
         --hub-muted: #64748b;
-        --hub-primary: #0d9488;
-        --hub-primary-soft: #ccfbf1;
+        --hub-primary: #7c3aed;
+        --hub-primary-soft: #ede9fe;
         --hub-accent: #6366f1;
         --hub-danger: #e11d48;
         --hub-success: #059669;
@@ -87,9 +87,9 @@
 
     .hub-card-dark {
         border-radius: 16px !important;
-        background: #0f766e !important;
-        border: 1px solid #0f766e !important;
-        box-shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.3) !important;
+        background: #6d28d9 !important;
+        border: 1px solid #6d28d9 !important;
+        box-shadow: 0 10px 25px -5px rgba(124, 58, 237, 0.3) !important;
         color: #ffffff !important;
     }
 
@@ -169,10 +169,10 @@
     .hub-btn-primary,
     :is(.fi-form-actions, .fi-sc-actions, #content\.form-actions) button[type="submit"]:not(.fi-btn-color-gray):not(.fi-btn-color-danger),
     .fi-modal-footer-actions button[type="submit"]:not(.fi-btn-color-gray):not(.fi-btn-color-danger) {
-        background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%) !important;
+        background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important;
         color: #ffffff !important;
-        border-color: #0f766e !important;
-        box-shadow: 0 4px 14px -2px rgba(13, 148, 136, 0.4) !important;
+        border-color: #6d28d9 !important;
+        box-shadow: 0 4px 14px -2px rgba(124, 58, 237, 0.4) !important;
     }
 
     .fi-btn-color-primary:hover,
@@ -182,10 +182,10 @@
     .hub-btn-primary:hover,
     :is(.fi-form-actions, .fi-sc-actions, #content\.form-actions) button[type="submit"]:not(.fi-btn-color-gray):not(.fi-btn-color-danger):hover,
     .fi-modal-footer-actions button[type="submit"]:not(.fi-btn-color-gray):not(.fi-btn-color-danger):hover {
-        background: linear-gradient(135deg, #0f766e 0%, #115e59 100%) !important;
+        background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%) !important;
         color: #ffffff !important;
         transform: translateY(-1px) !important;
-        box-shadow: 0 6px 20px -2px rgba(13, 148, 136, 0.5) !important;
+        box-shadow: 0 6px 20px -2px rgba(124, 58, 237, 0.5) !important;
     }
 
     .fi-btn-color-primary:active,
@@ -193,7 +193,7 @@
     .fi-btn.fi-color-primary:active,
     [data-color="primary"].fi-btn:active {
         transform: translateY(0) !important;
-        box-shadow: 0 2px 8px -2px rgba(13, 148, 136, 0.3) !important;
+        box-shadow: 0 2px 8px -2px rgba(124, 58, 237, 0.3) !important;
     }
 
     .fi-btn-color-primary svg,
@@ -438,8 +438,8 @@
     }
 
     .fi-input-wrp:focus-within {
-        border-color: #0d9488 !important;
-        box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16) !important;
+        border-color: #7c3aed !important;
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.16) !important;
     }
 
     /* Reset unlayered @tailwindcss/forms & preflight overrides inside Filament input wrappers */
@@ -893,13 +893,13 @@
     }
 
     .edtech-hero-banner {
-        background: linear-gradient(135deg, #0f766e 0%, #0d9488 60%, #14b8a6 100%);
+        background: linear-gradient(135deg, #6d28d9 0%, #7c3aed 60%, #8b5cf6 100%);
         color: #ffffff;
         border-radius: 20px;
         padding: 1.75rem;
         position: relative;
         overflow: hidden;
-        box-shadow: 0 10px 25px -5px rgba(13, 148, 136, 0.35);
+        box-shadow: 0 10px 25px -5px rgba(124, 58, 237, 0.35);
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -986,8 +986,8 @@
         transition: all 0.15s ease;
     }
 
-    .hub-btn-primary { background: linear-gradient(135deg, #0d9488, #0f766e); color: #fff; box-shadow: 0 4px 12px -2px rgba(13, 148, 136, 0.35); }
-    .hub-btn-primary:hover { background: #0f766e; transform: translateY(-1px); }
+    .hub-btn-primary { background: linear-gradient(135deg, #7c3aed, #6d28d9); color: #fff; box-shadow: 0 4px 12px -2px rgba(124, 58, 237, 0.35); }
+    .hub-btn-primary:hover { background: #6d28d9; transform: translateY(-1px); }
     .hub-btn-muted { background: #ffffff; color: #0f172a; border-color: #e2e8f0; }
     .dark .hub-btn-muted { background: #102028; color: #f1f5f9; border-color: #233842; }
     .hub-btn-muted:hover { background: #f8fafc; border-color: #cbd5e1; }
@@ -1292,7 +1292,7 @@
         border: 1px solid var(--hub-border);
     }
 
-    .hub-day-today { background: #0f766e; color: #fff; border-color: #115e59; }
+    .hub-day-today { background: #6d28d9; color: #fff; border-color: #5b21b6; }
     .hub-day-due { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
     .hub-day-past { opacity: 0.45; }
     .hub-day-selected { outline: 2px solid #3b82f6; outline-offset: 1px; border-radius: 8px; }
@@ -1645,8 +1645,8 @@
     }
 
     .hub-status-dot.is-scheduled {
-        background: #14b8a6;
-        box-shadow: 0 0 5px rgba(20, 184, 166, 0.45);
+        background: #8b5cf6;
+        box-shadow: 0 0 5px rgba(139, 92, 246, 0.45);
     }
 
     .hub-status-dot.is-completed {
@@ -1723,7 +1723,7 @@
         min-width: 0;
     }
 
-    .hub-side-session-card.is-scheduled { border-left-color: #14b8a6; }
+    .hub-side-session-card.is-scheduled { border-left-color: #8b5cf6; }
     .hub-side-session-card.is-completed { border-left-color: #10b981; }
     .hub-side-session-card.is-rescheduled { border-left-color: #38bdf8; }
     .hub-side-session-card.is-cancelled { border-left-color: #f43f5e; }
@@ -1957,7 +1957,7 @@
         flex-shrink: 0;
     }
 
-    .hub-event-indicator.is-scheduled { background: #14b8a6; }
+    .hub-event-indicator.is-scheduled { background: #8b5cf6; }
     .hub-event-indicator.is-completed { background: #10b981; }
     .hub-event-indicator.is-rescheduled { background: #38bdf8; }
     .hub-event-indicator.is-cancelled { background: #f43f5e; }
@@ -2074,7 +2074,7 @@
         border-left: 2.5px solid var(--hub-primary);
     }
 
-    .hub-week-session-card.is-scheduled { border-left-color: #14b8a6; }
+    .hub-week-session-card.is-scheduled { border-left-color: #8b5cf6; }
     .hub-week-session-card.is-completed { border-left-color: #10b981; }
     .hub-week-session-card.is-rescheduled { border-left-color: #38bdf8; }
     .hub-week-session-card.is-cancelled { border-left-color: #f43f5e; }
@@ -2111,7 +2111,7 @@
         color: var(--hub-muted);
     }
 
-    .hub-status-micro-pill.is-scheduled { color: #14b8a6; background: rgba(20, 184, 166, 0.12); }
+    .hub-status-micro-pill.is-scheduled { color: #8b5cf6; background: rgba(139, 92, 246, 0.12); }
     .hub-status-micro-pill.is-completed { color: #10b981; background: rgba(16, 185, 129, 0.12); }
     .hub-status-micro-pill.is-rescheduled { color: #38bdf8; background: rgba(56, 189, 248, 0.12); }
     .hub-status-micro-pill.is-cancelled { color: #f43f5e; background: rgba(244, 63, 94, 0.12); }
@@ -2227,7 +2227,7 @@
         text-align: left;
     }
 
-    .hub-day-session-card.is-scheduled { border-left-color: #14b8a6; }
+    .hub-day-session-card.is-scheduled { border-left-color: #8b5cf6; }
     .hub-day-session-card.is-completed { border-left-color: #10b981; }
     .hub-day-session-card.is-rescheduled { border-left-color: #38bdf8; }
     .hub-day-session-card.is-cancelled { border-left-color: #f43f5e; }
@@ -3752,29 +3752,29 @@
     .fi-panel-instructor .fi-sidebar-item-active .fi-sidebar-item-btn,
     .fi-panel-instructor .fi-sidebar-item-button.fi-active,
     .fi-panel-instructor .fi-sidebar-item-button[aria-current="page"] {
-        background: rgba(13, 148, 136, 0.09) !important;
-        color: #0d9488 !important;
+        background: rgba(124, 58, 237, 0.09) !important;
+        color: #7c3aed !important;
         font-weight: 600 !important;
-        border: 1px solid rgba(13, 148, 136, 0.22) !important;
-        box-shadow: 0 1px 3px 0 rgba(13, 148, 136, 0.08) !important;
+        border: 1px solid rgba(124, 58, 237, 0.22) !important;
+        box-shadow: 0 1px 3px 0 rgba(124, 58, 237, 0.08) !important;
     }
     .dark .fi-panel-instructor .fi-sidebar-item-active > .fi-sidebar-item-btn,
     .dark .fi-panel-instructor .fi-sidebar-item-active .fi-sidebar-item-btn,
     .dark .fi-panel-instructor .fi-sidebar-item-button.fi-active,
     .dark .fi-panel-instructor .fi-sidebar-item-button[aria-current="page"] {
-        background: rgba(20, 184, 166, 0.16) !important;
-        color: #2dd4bf !important;
+        background: rgba(139, 92, 246, 0.16) !important;
+        color: #c4b5fd !important;
         border: 1px solid rgba(45, 212, 191, 0.25) !important;
     }
     .fi-panel-instructor .fi-sidebar-item-active .fi-sidebar-item-btn svg,
     .fi-panel-instructor .fi-sidebar-item-button.fi-active svg,
     .fi-panel-instructor .fi-sidebar-item-button[aria-current="page"] svg {
-        color: #0d9488 !important;
+        color: #7c3aed !important;
     }
     .dark .fi-panel-instructor .fi-sidebar-item-active .fi-sidebar-item-btn svg,
     .dark .fi-panel-instructor .fi-sidebar-item-button.fi-active svg,
     .dark .fi-panel-instructor .fi-sidebar-item-button[aria-current="page"] svg {
-        color: #2dd4bf !important;
+        color: #c4b5fd !important;
     }
 
     /* STUDENT PANEL ACTIVE */
@@ -3813,7 +3813,7 @@
     .fi-panel-admin .fi-sidebar-item-button.fi-active,
     .fi-panel-admin .fi-sidebar-item-button[aria-current="page"] {
         background: rgba(15, 118, 110, 0.09) !important;
-        color: #0f766e !important;
+        color: #6d28d9 !important;
         font-weight: 600 !important;
         border: 1px solid rgba(15, 118, 110, 0.22) !important;
         box-shadow: 0 1px 3px 0 rgba(15, 118, 110, 0.08) !important;
@@ -3823,18 +3823,18 @@
     .dark .fi-panel-admin .fi-sidebar-item-button.fi-active,
     .dark .fi-panel-admin .fi-sidebar-item-button[aria-current="page"] {
         background: rgba(45, 212, 191, 0.16) !important;
-        color: #2dd4bf !important;
+        color: #c4b5fd !important;
         border: 1px solid rgba(45, 212, 191, 0.25) !important;
     }
     .fi-panel-admin .fi-sidebar-item-active .fi-sidebar-item-btn svg,
     .fi-panel-admin .fi-sidebar-item-button.fi-active svg,
     .fi-panel-admin .fi-sidebar-item-button[aria-current="page"] svg {
-        color: #0f766e !important;
+        color: #6d28d9 !important;
     }
     .dark .fi-panel-admin .fi-sidebar-item-active .fi-sidebar-item-btn svg,
     .dark .fi-panel-admin .fi-sidebar-item-button.fi-active svg,
     .dark .fi-panel-admin .fi-sidebar-item-button[aria-current="page"] svg {
-        color: #2dd4bf !important;
+        color: #c4b5fd !important;
     }
 
     /* CONTRIBUTOR PANEL ACTIVE */
@@ -4076,8 +4076,8 @@
     button.fi-dropdown-list-item:hover,
     a.fi-dropdown-list-item:hover,
     .fi-dropdown-list-item-btn:hover {
-        background: rgba(13, 148, 136, 0.1) !important;
-        color: #0d9488 !important;
+        background: rgba(124, 58, 237, 0.1) !important;
+        color: #7c3aed !important;
         transform: translateX(2px) !important;
     }
 
@@ -4085,8 +4085,8 @@
     .dark button.fi-dropdown-list-item:hover,
     .dark a.fi-dropdown-list-item:hover,
     .dark .fi-dropdown-list-item-btn:hover {
-        background: rgba(13, 148, 136, 0.22) !important;
-        color: #2dd4bf !important;
+        background: rgba(124, 58, 237, 0.22) !important;
+        color: #c4b5fd !important;
     }
 
     .fi-dropdown-list-item svg,
@@ -4096,14 +4096,14 @@
         width: 1.15rem !important;
         height: 1.15rem !important;
         flex-shrink: 0 !important;
-        color: #0d9488 !important;
+        color: #7c3aed !important;
         transition: transform 0.15s ease !important;
     }
 
     .dark .fi-dropdown-list-item svg,
     .dark button.fi-dropdown-list-item svg,
     .dark a.fi-dropdown-list-item svg {
-        color: #2dd4bf !important;
+        color: #c4b5fd !important;
     }
 
     .fi-dropdown-list-item:hover svg,
@@ -4289,7 +4289,7 @@
     .dark .fi-ta-actions button,
     .dark .fi-ta-actions a,
     .dark [class*="fi-ta-action"] {
-        color: #2dd4bf !important;
+        color: #c4b5fd !important;
     }
 
     .dark .fi-ta-action:hover,
@@ -4368,8 +4368,8 @@
 
     .dark .fi-ta-search-field input:focus,
     .dark .fi-input:focus {
-        border-color: #0d9488 !important;
-        box-shadow: 0 0 0 1px #0d9488 !important;
+        border-color: #7c3aed !important;
+        box-shadow: 0 0 0 1px #7c3aed !important;
     }
 
     /* 4. Pagination Controls in Dark Mode */
@@ -4394,9 +4394,9 @@
 
     .dark .fi-pagination-item-btn.fi-active,
     .dark [aria-current="page"].fi-pagination-item-btn {
-        background: #0d9488 !important;
+        background: #7c3aed !important;
         color: #ffffff !important;
-        border-color: #0d9488 !important;
+        border-color: #7c3aed !important;
     }
 
     .dark .fi-ta-pagination select,
@@ -4446,7 +4446,7 @@
         left: 0;
         right: 0;
         height: 3.5px;
-        background: linear-gradient(90deg, #0d9488 0%, #14b8a6 50%, #6366f1 100%);
+        background: linear-gradient(90deg, #7c3aed 0%, #8b5cf6 50%, #6366f1 100%);
     }
 
     @media (min-width: 768px) {
@@ -4476,7 +4476,7 @@
 
     :is(.fi-resource-create-record-page, .fi-resource-edit-record-page, .fi-resource-view-record-page) .fi-breadcrumbs-item-label:hover {
         background: #f1f5f9 !important;
-        color: #0d9488 !important;
+        color: #7c3aed !important;
     }
 
     .dark :is(.fi-resource-create-record-page, .fi-resource-edit-record-page, .fi-resource-view-record-page) .fi-breadcrumbs-item-label {
@@ -4485,7 +4485,7 @@
 
     .dark :is(.fi-resource-create-record-page, .fi-resource-edit-record-page, .fi-resource-view-record-page) .fi-breadcrumbs-item-label:hover {
         background: #1e293b !important;
-        color: #14b8a6 !important;
+        color: #8b5cf6 !important;
     }
 
     /* Heading & Subheading */
@@ -4588,7 +4588,7 @@
         width: 4px;
         height: 16px;
         border-radius: 999px;
-        background: linear-gradient(180deg, #0d9488, #14b8a6);
+        background: linear-gradient(180deg, #7c3aed, #8b5cf6);
         flex-shrink: 0;
     }
 
@@ -4674,14 +4674,14 @@
 
     :is(.fi-resource-create-record-page, .fi-resource-edit-record-page, .fi-resource-view-record-page) .fi-input-wrp:focus-within {
         background-color: #ffffff !important;
-        border-color: #0d9488 !important;
-        box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16) !important;
+        border-color: #7c3aed !important;
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.16) !important;
     }
 
     .dark :is(.fi-resource-create-record-page, .fi-resource-edit-record-page, .fi-resource-view-record-page) .fi-input-wrp:focus-within {
         background-color: #111b21 !important;
-        border-color: #0d9488 !important;
-        box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25) !important;
+        border-color: #7c3aed !important;
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25) !important;
     }
 
     :is(.fi-resource-create-record-page, .fi-resource-edit-record-page, .fi-resource-view-record-page) input.fi-input {
@@ -4785,8 +4785,8 @@
     :is(.fi-resource-create-record-page, .fi-resource-edit-record-page, .fi-resource-view-record-page) .fi-fo-textarea:focus-within,
     :is(.fi-resource-create-record-page, .fi-resource-edit-record-page, .fi-resource-view-record-page) .fi-fo-textarea-wrp .fi-input-wrp:focus-within {
         background-color: #ffffff !important;
-        border-color: #0d9488 !important;
-        box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18) !important;
+        border-color: #7c3aed !important;
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.18) !important;
     }
 
     .dark :is(.fi-resource-create-record-page, .fi-resource-edit-record-page, .fi-resource-view-record-page) textarea,
@@ -4809,8 +4809,8 @@
     .dark :is(.fi-resource-create-record-page, .fi-resource-edit-record-page, .fi-resource-view-record-page) .fi-input-wrp:has(textarea):focus-within,
     .dark :is(.fi-resource-create-record-page, .fi-resource-edit-record-page, .fi-resource-view-record-page) .fi-fo-textarea:focus-within {
         background-color: #111b21 !important;
-        border-color: #0d9488 !important;
-        box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25) !important;
+        border-color: #7c3aed !important;
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25) !important;
     }
 
     /* Tabs Styling & Overflow Suppression */
@@ -4863,8 +4863,8 @@
     }
 
     :is(.fi-resource-create-record-page, .fi-resource-edit-record-page, .fi-resource-view-record-page) .filepond--drop-label:hover {
-        border-color: #0d9488 !important;
-        background: rgba(13, 148, 136, 0.04) !important;
+        border-color: #7c3aed !important;
+        background: rgba(124, 58, 237, 0.04) !important;
     }
 
     /* Repeater & Builder Items */
@@ -4931,10 +4931,10 @@
 
     /* Primary Submit Button (Create / Save) */
     :is(.fi-resource-create-record-page, .fi-resource-edit-record-page, .fi-resource-view-record-page) :is(.fi-form-actions, .fi-sc-actions, #content\.form-actions, [wire\:partial*="form-actions"]) :is(button[type="submit"], button.fi-btn-color-primary, button.fi-color-primary, button[wire\:click="create"], button[wire\:target="create"], button[wire\:click="save"], button[wire\:target="save"]) {
-        background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%) !important;
+        background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important;
         color: #ffffff !important;
-        border: 1px solid #0f766e !important;
-        box-shadow: 0 4px 14px -2px rgba(13, 148, 136, 0.4) !important;
+        border: 1px solid #6d28d9 !important;
+        box-shadow: 0 4px 14px -2px rgba(124, 58, 237, 0.4) !important;
         border-radius: 9999px !important;
         padding: 0.55rem 1.4rem !important;
         font-weight: 700 !important;
@@ -4948,9 +4948,9 @@
     }
 
     :is(.fi-resource-create-record-page, .fi-resource-edit-record-page, .fi-resource-view-record-page) :is(.fi-form-actions, .fi-sc-actions, #content\.form-actions, [wire\:partial*="form-actions"]) :is(button[type="submit"], button.fi-btn-color-primary, button.fi-color-primary, button[wire\:click="create"], button[wire\:target="create"], button[wire\:click="save"], button[wire\:target="save"]):hover {
-        background: linear-gradient(135deg, #0f766e 0%, #115e59 100%) !important;
+        background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%) !important;
         transform: translateY(-1px) !important;
-        box-shadow: 0 6px 20px -2px rgba(13, 148, 136, 0.5) !important;
+        box-shadow: 0 6px 20px -2px rgba(124, 58, 237, 0.5) !important;
     }
 
     :is(.fi-resource-create-record-page, .fi-resource-edit-record-page, .fi-resource-view-record-page) :is(.fi-form-actions, .fi-sc-actions, #content\.form-actions, [wire\:partial*="form-actions"]) :is(button[type="submit"], button.fi-btn-color-primary, button.fi-color-primary) * {
@@ -5125,22 +5125,22 @@
     .fi-toggle[aria-checked="true"],
     button[role="switch"][aria-checked="true"],
     button[role="switch"].fi-toggle-on {
-        background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%) !important;
-        border: 2px solid #0f766e !important;
-        box-shadow: 0 0 0 1px rgba(13, 148, 136, 0.3), 0 3px 8px -1px rgba(13, 148, 136, 0.5) !important;
+        background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important;
+        border: 2px solid #6d28d9 !important;
+        box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.3), 0 3px 8px -1px rgba(124, 58, 237, 0.5) !important;
     }
 
     /* Track: HOVER when ON */
     .fi-toggle.fi-toggle-on:hover,
     button[role="switch"][aria-checked="true"]:hover {
-        background: linear-gradient(135deg, #0f766e 0%, #115e59 100%) !important;
-        border-color: #115e59 !important;
+        background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%) !important;
+        border-color: #5b21b6 !important;
     }
 
     /* Focus visible */
     .fi-toggle:focus-visible,
     button[role="switch"]:focus-visible {
-        box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.4) !important;
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.4) !important;
     }
 
     /* Toggle Knob / Thumb (the white sliding circle) */
@@ -5286,7 +5286,7 @@
     /* Hover state for unchecked button pill */
     .fi-fo-toggle-buttons label:hover,
     .fi-toggle-buttons label:hover {
-        border-color: #0d9488 !important;
+        border-color: #7c3aed !important;
         color: #0f172a !important;
         background: #f8fafc !important;
         transform: translateY(-1px) !important;
@@ -5296,7 +5296,7 @@
     .dark .fi-fo-toggle-buttons label:hover,
     .dark .fi-toggle-buttons label:hover {
         background: #243447 !important;
-        border-color: #0d9488 !important;
+        border-color: #7c3aed !important;
         color: #ffffff !important;
     }
 
@@ -5309,12 +5309,12 @@
     .fi-toggle-buttons input:checked ~ label,
     .fi-fo-toggle-buttons label[aria-checked="true"],
     .fi-toggle-buttons label[aria-checked="true"] {
-        background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%) !important;
-        border-color: #0f766e !important;
+        background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important;
+        border-color: #6d28d9 !important;
         color: #ffffff !important;
         font-weight: 700 !important;
         transform: translateY(-1px) !important;
-        box-shadow: 0 4px 14px -1px rgba(13, 148, 136, 0.45) !important;
+        box-shadow: 0 4px 14px -1px rgba(124, 58, 237, 0.45) !important;
     }
 
     .fi-fo-toggle-buttons-btn-ctn:has(input:checked) label *,
@@ -5396,9 +5396,9 @@
 
     input[type="radio"].fi-radio-input:checked,
     .fi-fo-radio input[type="radio"]:checked {
-        border-color: #0d9488 !important;
-        background-color: #0d9488 !important;
-        box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25) !important;
+        border-color: #7c3aed !important;
+        background-color: #7c3aed !important;
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25) !important;
     }
 
     input[type="radio"].fi-radio-input:checked::before,
@@ -5413,12 +5413,12 @@
 
     /* 1. Smooth SPA Navigation & Page Transitions */
     #nprogress .bar {
-        background: linear-gradient(90deg, #0d9488, #14b8a6, #0ea5e9) !important;
+        background: linear-gradient(90deg, #7c3aed, #8b5cf6, #0ea5e9) !important;
         height: 2.5px !important;
     }
 
     #nprogress .peg {
-        box-shadow: 0 0 8px #0d9488, 0 0 4px #14b8a6 !important;
+        box-shadow: 0 0 8px #7c3aed, 0 0 4px #8b5cf6 !important;
     }
 
     .fi-main {
@@ -5553,11 +5553,11 @@
 
     .fi-ta-actions .fi-ac-icon-btn-group:hover,
     .fi-ta-actions .fi-icon-btn:hover {
-        border-color: #0d9488 !important;
+        border-color: #7c3aed !important;
         background: #f0fdfa !important;
-        color: #0f766e !important;
+        color: #6d28d9 !important;
         transform: translateY(-1px) !important;
-        box-shadow: 0 3px 6px rgba(13, 148, 136, 0.12) !important;
+        box-shadow: 0 3px 6px rgba(124, 58, 237, 0.12) !important;
     }
 
     .dark .fi-ta-actions .fi-ac-icon-btn-group,
@@ -5569,8 +5569,8 @@
 
     .dark .fi-ta-actions .fi-ac-icon-btn-group:hover,
     .dark .fi-ta-actions .fi-icon-btn:hover {
-        background: rgba(20, 184, 166, 0.14) !important;
-        border-color: #14b8a6 !important;
+        background: rgba(139, 92, 246, 0.14) !important;
+        border-color: #8b5cf6 !important;
         color: #5eead4 !important;
     }
 
@@ -5655,8 +5655,8 @@
 
     .fi-wi-stats-overview-stat:hover,
     .edtech-stat-card:hover {
-        border-color: rgba(13, 148, 136, 0.38) !important;
-        box-shadow: 0 6px 16px -4px rgba(13, 148, 136, 0.1) !important;
+        border-color: rgba(124, 58, 237, 0.38) !important;
+        box-shadow: 0 6px 16px -4px rgba(124, 58, 237, 0.1) !important;
         transform: translateY(-1px) !important;
     }
 
@@ -5885,4 +5885,5 @@
         }
     }
 </style>
+@include('filament.partials.edtech-portal-theme')
 

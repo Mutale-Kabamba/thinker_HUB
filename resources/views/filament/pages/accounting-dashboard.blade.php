@@ -10,7 +10,7 @@
             $viewingEnrollment = $viewingEnrollment ?? $this->viewing_enrollment;
             $editingEnrollment = $editingEnrollment ?? $this->editing_enrollment;
         @endphp
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             
             {{-- Gross Revenue --}}
             <div class="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs transition hover:shadow-md">
@@ -114,7 +114,7 @@
                             type="text"
                             wire:model.live.debounce.300ms="search"
                             placeholder="Student, reference, course, or notes..."
-                            class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3.5 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                            class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3.5 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                         />
                     </div>
                 </div>
@@ -124,7 +124,7 @@
                     <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Course Scope</label>
                     <select
                         wire:model.live="courseId"
-                        class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                        class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                     >
                         <option value="">All Courses</option>
                         @foreach ($courseOptions as $id => $title)
@@ -138,7 +138,7 @@
                     <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Channel</label>
                     <select
                         wire:model.live="channel"
-                        class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                        class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                     >
                         <option value="all">All Channels</option>
                         <option value="direct_checkout">Direct Online Checkout</option>
@@ -152,7 +152,7 @@
                     <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Fee Type</label>
                     <select
                         wire:model.live="feeType"
-                        class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                        class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                     >
                         <option value="all">All Fee Types</option>
                         <option value="paid">Paid Only</option>
@@ -165,7 +165,7 @@
                     <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Time Period</label>
                     <select
                         wire:model.live="dateRange"
-                        class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                        class="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                     >
                         <option value="all">All Time</option>
                         <option value="today">Today</option>
@@ -346,7 +346,7 @@
                                         <button
                                             type="button"
                                             wire:click="editTransaction({{ $item->id }})"
-                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-teal-600 hover:bg-teal-700 text-[11px] font-semibold text-white shadow-2xs transition active:scale-95 cursor-pointer"
+                                            class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-purple-600 hover:bg-purple-700 text-[11px] font-semibold text-white shadow-2xs transition active:scale-95 cursor-pointer"
                                             title="Edit & Reconcile Transaction"
                                         >
                                             <x-heroicon-o-pencil-square class="w-3.5 h-3.5" />
@@ -389,7 +389,7 @@
                     
                     <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                         <div class="flex items-center gap-2.5">
-                            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/50 text-teal-600 dark:text-teal-400">
+                            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400">
                                 <x-heroicon-o-receipt-percent class="h-6 w-6" />
                             </span>
                             <div>
@@ -476,7 +476,7 @@
                         <button
                             type="button"
                             wire:click="editTransaction({{ $detail->id }})"
-                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-xs font-semibold text-white shadow-2xs transition active:scale-98 cursor-pointer"
+                            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-xs font-semibold text-white shadow-2xs transition active:scale-98 cursor-pointer"
                         >
                             <x-heroicon-o-pencil-square class="w-4 h-4" />
                             <span>Edit / Reconcile Transaction</span>
@@ -505,7 +505,7 @@
                     {{-- Modal Header --}}
                     <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                         <div class="flex items-center gap-2.5">
-                            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 dark:bg-teal-950/50 text-teal-600 dark:text-teal-400">
+                            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400">
                                 <x-heroicon-o-pencil-square class="h-6 w-6" />
                             </span>
                             <div>
@@ -539,7 +539,7 @@
                             <button
                                 type="button"
                                 wire:click="setFeeToCourseTuition"
-                                class="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 hover:text-teal-800 dark:text-teal-400 underline cursor-pointer"
+                                class="inline-flex items-center gap-1 text-[11px] font-semibold text-purple-700 hover:text-purple-800 dark:text-purple-400 underline cursor-pointer"
                                 title="Pre-fill standard course tuition"
                             >
                                 <x-heroicon-o-sparkles class="w-3.5 h-3.5" />
@@ -560,7 +560,7 @@
                                 </label>
                                 <select
                                     wire:model="editRegistrationType"
-                                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                                     required
                                 >
                                     <option value="admin_manual">Admin Manual Added (Campus / Office)</option>
@@ -577,7 +577,7 @@
                                 </label>
                                 <select
                                     wire:model.live="editPaymentStatus"
-                                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                                     required
                                 >
                                     <option value="paid">Paid Student (Tuition Collected)</option>
@@ -598,7 +598,7 @@
                                         step="0.01"
                                         min="0"
                                         wire:model="editFeeAmount"
-                                        class="w-full pl-13 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                                        class="w-full pl-13 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-bold text-slate-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                                         required
                                     />
                                 </div>
@@ -612,7 +612,7 @@
                                 </label>
                                 <select
                                     wire:model="editPaymentMethod"
-                                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                                     required
                                 >
                                     <option value="bank_transfer">Bank Transfer / Direct Deposit</option>
@@ -634,7 +634,7 @@
                                     type="text"
                                     wire:model="editProvider"
                                     placeholder="e.g. Stanbic Bank Zambia, Absa, Airtel Money, Finance Reception Desk"
-                                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                                 />
                             </div>
 
@@ -647,7 +647,7 @@
                                     type="text"
                                     wire:model="editTransactionReference"
                                     placeholder="e.g. REC-2026-4412, TX-STB-8812"
-                                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs font-mono text-slate-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                                     required
                                 />
                                 <p class="mt-0.5 text-[10px] text-slate-400">Used for financial audit and reconciliation.</p>
@@ -661,7 +661,7 @@
                                 <input
                                     type="datetime-local"
                                     wire:model="editPaidAt"
-                                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                                 />
                             </div>
 
@@ -672,7 +672,7 @@
                                 </label>
                                 <select
                                     wire:model="editRegisteredByUserId"
-                                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                                    class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                                 >
                                     <option value="">Automated Gateway / System</option>
                                     @foreach ($staffOptions as $staffId => $staffName)
@@ -692,7 +692,7 @@
                                 wire:model="editPaymentNotes"
                                 rows="3"
                                 placeholder="e.g. Paid in cash at campus front reception. Receipt #REC-4412 issued. Or: Reconciled with verified Stanbic Bank deposit slip."
-                                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs text-slate-900 dark:text-white focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
                             ></textarea>
                         </div>
 
@@ -708,7 +708,7 @@
                             <button
                                 type="submit"
                                 wire:loading.attr="disabled"
-                                class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 active:scale-98 text-xs font-bold text-white shadow-xs transition cursor-pointer"
+                                class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-98 text-xs font-bold text-white shadow-xs transition cursor-pointer"
                             >
                                 <x-heroicon-o-check class="w-4 h-4" />
                                 <span>Save &amp; Reconcile Changes</span>

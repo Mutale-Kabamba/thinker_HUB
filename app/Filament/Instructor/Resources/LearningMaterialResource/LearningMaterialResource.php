@@ -197,7 +197,7 @@ class LearningMaterialResource extends Resource
                         'Answer Kits' => 'info',
                         'Project Guides' => 'indigo',
                         'Cheat Sheets' => 'emerald',
-                        'Practice Exercises' => 'teal',
+                        'Practice Exercises' => 'primary',
                         'Past Papers' => 'amber',
                         'Rules' => 'danger',
                         'General Notices' => 'gray',

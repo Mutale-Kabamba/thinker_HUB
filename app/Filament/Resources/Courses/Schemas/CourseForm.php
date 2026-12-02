@@ -417,37 +417,37 @@ class CourseForm
                                                     Placeholder::make('roadmap_explanation')
                                                         ->label('')
                                                         ->content(new \Illuminate\Support\HtmlString('
-                                                            <div class="rounded-xl border border-teal-200 bg-teal-50/70 p-4 text-xs text-slate-700 space-y-3 dark:border-teal-900/50 dark:bg-teal-950/20 dark:text-slate-200">
-                                                                <div class="flex items-center gap-2 font-bold text-teal-900 dark:text-teal-300 text-sm">
-                                                                    <svg class="w-5 h-5 text-teal-600 dark:text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                                            <div class="rounded-xl border border-purple-200 bg-purple-50/70 p-4 text-xs text-slate-700 space-y-3 dark:border-purple-900/50 dark:bg-purple-950/20 dark:text-slate-200">
+                                                                <div class="flex items-center gap-2 font-bold text-purple-900 dark:text-purple-300 text-sm">
+                                                                    <svg class="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                                                     Skill Level Progression Roadmap Framework & Guidelines
                                                                 </div>
                                                                 <p class="leading-relaxed text-slate-600 dark:text-slate-300">
                                                                     Map out clear milestone competencies, tools, and real-world project outcomes for each level offered in your course. Use the detailed guidelines below:
                                                                 </p>
                                                                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
-                                                                    <div class="rounded-lg border border-teal-100 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                                                                    <div class="rounded-lg border border-purple-100 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                                                                         <span class="inline-block px-2 py-0.5 text-[11px] font-bold rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 mb-1">1. Beginner</span>
                                                                         <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug"><strong>Target:</strong> Absolute beginners with zero prior background.<br><strong>Focus:</strong> Core fundamentals, syntax, terminology, setup of tools, and guided basic exercises.</p>
                                                                     </div>
-                                                                    <div class="rounded-lg border border-teal-100 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                                                                    <div class="rounded-lg border border-purple-100 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                                                                         <span class="inline-block px-2 py-0.5 text-[11px] font-bold rounded-md bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 mb-1">2. Intermediate</span>
                                                                         <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug"><strong>Target:</strong> Learners with foundational knowledge.<br><strong>Focus:</strong> Practical problem-solving, modular code, APIs, database integration, and independent mini-projects.</p>
                                                                     </div>
-                                                                    <div class="rounded-lg border border-teal-100 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                                                                    <div class="rounded-lg border border-purple-100 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                                                                         <span class="inline-block px-2 py-0.5 text-[11px] font-bold rounded-md bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300 mb-1">3. Advanced</span>
                                                                         <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug"><strong>Target:</strong> Experienced practitioners.<br><strong>Focus:</strong> Complex architecture, performance optimization, security, CI/CD, and enterprise-grade delivery.</p>
                                                                     </div>
-                                                                    <div class="rounded-lg border border-teal-100 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                                                                    <div class="rounded-lg border border-purple-100 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                                                                         <span class="inline-block px-2 py-0.5 text-[11px] font-bold rounded-md bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300 mb-1">4. Advanced (Beginner to Advanced)</span>
                                                                         <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug"><strong>Zero-to-Hero Track:</strong> Comprehensive journey taking learners all the way from ground zero through advanced mastery.</p>
                                                                     </div>
-                                                                    <div class="rounded-lg border border-teal-100 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                                                                    <div class="rounded-lg border border-purple-100 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
                                                                         <span class="inline-block px-2 py-0.5 text-[11px] font-bold rounded-md bg-indigo-100 text-indigo-900 dark:bg-indigo-950 dark:text-indigo-300 mb-1">5. Advanced (Intermediate to Advanced)</span>
                                                                         <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug"><strong>Specialist Track:</strong> Skips beginner setup to accelerate skilled learners into senior/lead specialist capabilities.</p>
                                                                     </div>
-                                                                    <div class="rounded-lg border border-teal-100 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-                                                                        <span class="inline-block px-2 py-0.5 text-[11px] font-bold rounded-md bg-teal-100 text-teal-900 dark:bg-teal-950 dark:text-teal-300 mb-1">6. Intermediate (Beginner to Intermediate)</span>
+                                                                    <div class="rounded-lg border border-purple-100 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                                                                        <span class="inline-block px-2 py-0.5 text-[11px] font-bold rounded-md bg-purple-100 text-purple-900 dark:bg-purple-950 dark:text-purple-300 mb-1">6. Intermediate (Beginner to Intermediate)</span>
                                                                         <p class="text-[11px] text-slate-600 dark:text-slate-300 leading-snug"><strong>Bridge Track:</strong> Guides novices through core principles into confident, autonomous, and job-ready practical execution.</p>
                                                                     </div>
                                                                 </div>

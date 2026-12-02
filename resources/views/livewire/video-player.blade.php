@@ -18,7 +18,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
                 </a>
                 <h3 class="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2 min-w-0">
-                    <svg class="w-5 h-5 text-teal-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/></svg>
+                    <svg class="w-5 h-5 text-purple-400 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"/></svg>
                     <span class="truncate">{{ $title }}</span>
                 </h3>
             </div>
@@ -97,10 +97,10 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-2 mb-2">
                 <div class="flex items-center gap-2 flex-wrap">
                     <span class="font-semibold text-slate-300">Watch Progress:</span>
-                    <span class="font-bold text-teal-400" x-text="progressPercent + '%'">0%</span>
+                    <span class="font-bold text-purple-400" x-text="progressPercent + '%'">0%</span>
                     <span
                         class="text-[11px] px-2 py-0.5 rounded text-slate-300 font-medium"
-                        :class="isPlaying ? 'bg-teal-900/60 text-teal-300 border border-teal-700/50' : 'bg-slate-800 text-slate-400'"
+                        :class="isPlaying ? 'bg-purple-900/60 text-purple-300 border border-purple-700/50' : 'bg-slate-800 text-slate-400'"
                         x-text="isPlaying ? '▶ Actively Playing' : '⏸ Paused'"
                     ></span>
                 </div>
@@ -124,7 +124,7 @@
                 <!-- Active Watched Bar -->
                 <div
                     class="h-full rounded-full transition-all duration-300 ease-out"
-                    :class="progressPercent >= 85 ? 'bg-gradient-to-r from-emerald-500 to-teal-400' : 'bg-gradient-to-r from-cyan-500 to-blue-500'"
+                    :class="progressPercent >= 85 ? 'bg-gradient-to-r from-emerald-500 to-purple-400' : 'bg-gradient-to-r from-cyan-500 to-blue-500'"
                     :style="'width: ' + Math.min(100, progressPercent) + '%;'"
                 ></div>
             </div>
@@ -132,7 +132,7 @@
             <!-- Anti-Scrubbing Safeguard Info -->
             <div class="mt-2.5 flex items-center justify-between text-[11px] text-slate-400 flex-wrap gap-2">
                 <div class="flex items-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-teal-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    <svg class="w-3.5 h-3.5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                     <span>Anti-Scrubbing Active: Progress counts only while video is actively playing.</span>
                 </div>
 

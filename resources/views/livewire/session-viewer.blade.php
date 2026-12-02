@@ -32,7 +32,7 @@
                         <h1 class="text-xs sm:text-base font-bold text-white truncate max-w-xs sm:max-w-md" title="{{ $session->title }}">
                             {{ $session->title ?: 'Course Session' }}
                         </h1>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $session->isVideo() ? 'bg-purple-950 text-purple-300 border border-purple-800' : 'bg-teal-950 text-teal-300 border border-teal-800' }}">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $session->isVideo() ? 'bg-purple-950 text-purple-300 border border-purple-800' : 'bg-purple-950 text-purple-300 border border-purple-800' }}">
                             {{ $session->isVideo() ? 'Video Guide' : 'Reading Material' }}
                         </span>
                     </div>

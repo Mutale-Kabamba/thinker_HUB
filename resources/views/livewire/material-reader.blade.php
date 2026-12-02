@@ -1,5 +1,5 @@
 <div
-    class="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-teal-500 selection:text-white"
+    class="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-purple-500 selection:text-white"
     x-data="pdfMaterialTracker({
         pdfUrl: @js($fileUrl),
         pointsClaimed: @js($pointsEarned),
@@ -29,7 +29,7 @@
                                 {{ $material->title }}
                             </h1>
                             @if ($material->category)
-                                <span class="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-semibold bg-teal-950 text-teal-300 border border-teal-800 shrink-0">
+                                <span class="px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-semibold bg-purple-950 text-purple-300 border border-purple-800 shrink-0">
                                     {{ $material->category }}
                                 </span>
                             @endif
@@ -65,12 +65,12 @@
                     <div class="flex items-center gap-1.5">
                         <span
                             class="w-2 h-2 rounded-full"
-                            :class="pointsClaimed ? 'bg-emerald-400' : (isTabActive ? 'bg-teal-400 animate-ping' : 'bg-amber-400')"
+                            :class="pointsClaimed ? 'bg-emerald-400' : (isTabActive ? 'bg-purple-400 animate-ping' : 'bg-amber-400')"
                         ></span>
                         <span class="text-[10px] sm:text-[11px] font-medium text-slate-400" x-text="isTabActive ? 'Active Reading' : 'Paused'"></span>
                     </div>
 
-                    <div class="text-[11px] sm:text-xs font-mono font-bold text-teal-300">
+                    <div class="text-[11px] sm:text-xs font-mono font-bold text-purple-300">
                         <span x-text="formatTime(activeSeconds)">00:00</span>
                         <span class="text-slate-500 font-normal">/ 03:00</span>
                     </div>
@@ -129,7 +129,7 @@
         <div class="w-full bg-slate-800 h-1 mt-2.5 rounded-full overflow-hidden">
             <div
                 class="h-full transition-all duration-300 ease-out"
-                :class="progressPercent >= 100 ? 'bg-emerald-400' : 'bg-gradient-to-r from-teal-500 to-emerald-400'"
+                :class="progressPercent >= 100 ? 'bg-emerald-400' : 'bg-gradient-to-r from-purple-500 to-emerald-400'"
                 :style="`width: ${progressPercent}%`"
             ></div>
         </div>
@@ -139,7 +139,7 @@
     <main class="flex-1 w-full max-w-5xl mx-auto p-3 sm:p-6 flex flex-col items-center pb-24 md:pb-8">
         <!-- Loading State -->
         <div x-show="isLoading" class="flex flex-col items-center justify-center py-20 text-center">
-            <i class="fa-solid fa-circle-notch fa-spin text-4xl text-teal-400 mb-3"></i>
+            <i class="fa-solid fa-circle-notch fa-spin text-4xl text-purple-400 mb-3"></i>
             <p class="text-sm font-semibold text-slate-200" x-text="loadingStatus">Loading document...</p>
             <p class="text-xs text-slate-400 mt-1">Rendering high-resolution pages directly on canvas</p>
         </div>
@@ -411,7 +411,7 @@
                             <iframe src="${targetUrl}#toolbar=1" class="w-full h-[78vh] border-0 rounded-2xl bg-white" title="Document Viewer">
                                 <div class="p-8 text-center text-slate-400">
                                     <p class="mb-4">Your browser does not support inline PDF viewing.</p>
-                                    <a href="${targetUrl}" download class="px-4 py-2 rounded-xl bg-teal-600 text-white font-bold">
+                                    <a href="${targetUrl}" download class="px-4 py-2 rounded-xl bg-purple-600 text-white font-bold">
                                         Download Document
                                     </a>
                                 </div>

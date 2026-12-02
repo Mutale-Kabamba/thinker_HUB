@@ -266,7 +266,7 @@
 >
     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#0b1c22] px-4 py-2 text-xs text-slate-300">
         <div class="flex items-center gap-2 min-w-0">
-            <span class="rounded bg-teal-900/70 px-2 py-0.5 font-semibold uppercase tracking-wider text-teal-300 shrink-0">
+            <span class="rounded bg-purple-900/70 px-2 py-0.5 font-semibold uppercase tracking-wider text-purple-300 shrink-0">
                 {{ strtoupper(str_replace('_', ' ', $package->standard)) }}
             </span>
             <span class="font-medium text-white truncate">{{ $package->title }}</span>

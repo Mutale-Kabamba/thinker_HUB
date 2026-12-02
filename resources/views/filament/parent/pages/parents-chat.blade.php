@@ -14,17 +14,17 @@
         class="space-y-4"
     >
         {{-- Privacy Notice Banner --}}
-        <div class="rounded-2xl bg-gradient-to-r from-teal-900/90 to-emerald-900/90 text-white p-4 shadow-sm border border-teal-800/40 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="rounded-2xl bg-gradient-to-r from-purple-900/90 to-emerald-900/90 text-white p-4 shadow-sm border border-purple-800/40 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-teal-500/20 border border-teal-400/30 flex items-center justify-center text-teal-300 shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center text-purple-300 shrink-0">
                     <x-heroicon-o-shield-check class="w-5 h-5" />
                 </div>
                 <div>
                     <h4 class="font-bold text-sm text-white flex items-center gap-2">
                         <span>Mutual Parents Community Privacy</span>
-                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-200 border border-teal-400/30">Verified</span>
+                        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30">Verified</span>
                     </h4>
-                    <p class="text-xs text-teal-100/80 leading-relaxed mt-0.5">
+                    <p class="text-xs text-purple-100/80 leading-relaxed mt-0.5">
                         In accordance with thinker HUB safety standards, you can only see, interact with, and message fellow parents whose children are enrolled in the same course(s) as your child.
                     </p>
                 </div>
@@ -34,7 +34,7 @@
                 <button 
                     wire:click="$set('showNewChatModal', true)" 
                     type="button" 
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-400 hover:bg-teal-300 text-teal-950 shadow-xs transition cursor-pointer"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-400 hover:bg-purple-300 text-purple-950 shadow-xs transition cursor-pointer"
                 >
                     <x-heroicon-o-paper-airplane class="w-4 h-4" />
                     <span>New Direct Message</span>
@@ -43,10 +43,10 @@
         </div>
 
         {{-- Main Chat Layout Card --}}
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[620px] max-h-[750px]">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[540px] lg:min-h-[620px] lg:max-h-[750px]">
             
             {{-- ── Left Column: Rooms & Direct Chats List ── --}}
-            <div class="md:col-span-4 border-r border-slate-200 dark:border-slate-800 flex flex-col h-full bg-slate-50/50 dark:bg-slate-900/50">
+            <div class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 flex flex-col h-full bg-slate-50/50 dark:bg-slate-900/50 max-h-[280px] lg:max-h-none">
                 
                 {{-- Search & Filter Header --}}
                 <div class="p-3.5 border-b border-slate-200 dark:border-slate-800 space-y-2.5">
@@ -56,7 +56,7 @@
                             wire:model.live.debounce.300ms="search" 
                             type="text" 
                             placeholder="Filter forums or parents..." 
-                            class="w-full text-xs pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-teal-500"
+                            class="w-full text-xs pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-purple-500"
                         />
                     </div>
 
@@ -64,21 +64,21 @@
                         <button 
                             wire:click="$set('filter', 'all')" 
                             type="button" 
-                            class="flex-1 py-1 px-2 rounded-lg text-[11px] font-bold text-center transition {{ $filter === 'all' ? 'bg-teal-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800' }}"
+                            class="flex-1 py-1 px-2 rounded-lg text-[11px] font-bold text-center transition {{ $filter === 'all' ? 'bg-purple-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800' }}"
                         >
                             All
                         </button>
                         <button 
                             wire:click="$set('filter', 'forums')" 
                             type="button" 
-                            class="flex-1 py-1 px-2 rounded-lg text-[11px] font-bold text-center transition {{ $filter === 'forums' ? 'bg-teal-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800' }}"
+                            class="flex-1 py-1 px-2 rounded-lg text-[11px] font-bold text-center transition {{ $filter === 'forums' ? 'bg-purple-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800' }}"
                         >
                             Course Forums
                         </button>
                         <button 
                             wire:click="$set('filter', 'direct')" 
                             type="button" 
-                            class="flex-1 py-1 px-2 rounded-lg text-[11px] font-bold text-center transition {{ $filter === 'direct' ? 'bg-teal-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800' }}"
+                            class="flex-1 py-1 px-2 rounded-lg text-[11px] font-bold text-center transition {{ $filter === 'direct' ? 'bg-purple-600 text-white shadow-2xs' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800' }}"
                         >
                             Direct Chats
                         </button>
@@ -103,9 +103,9 @@
                             @if($matchesSearch)
                             <div 
                                 wire:click="selectRoom({{ $fRoom['id'] }})"
-                                class="p-3 rounded-xl cursor-pointer transition-all flex items-start gap-3 {{ $selectedRoomId === $fRoom['id'] ? 'bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 shadow-2xs' : 'hover:bg-white dark:hover:bg-slate-800/60' }}"
+                                class="p-3 rounded-xl cursor-pointer transition-all flex items-start gap-3 {{ $selectedRoomId === $fRoom['id'] ? 'bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800 shadow-2xs' : 'hover:bg-white dark:hover:bg-slate-800/60' }}"
                             >
-                                <div class="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0 border border-teal-200/60">
+                                <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0 border border-purple-200/60">
                                     <x-heroicon-o-academic-cap class="w-5 h-5" />
                                 </div>
                                 <div class="flex-1 min-w-0">
@@ -121,11 +121,11 @@
                                         {{ $fRoom['latest_message'] ?: 'No posts yet. Start discussion!' }}
                                     </p>
                                     <div class="flex items-center gap-1.5 mt-1">
-                                        <span class="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-teal-100/80 dark:bg-teal-950 text-teal-800 dark:text-teal-300">
+                                        <span class="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-purple-100/80 dark:bg-purple-950 text-purple-800 dark:text-purple-300">
                                             Cohort Forum
                                         </span>
                                         @if($fRoom['unread'])
-                                            <span class="h-2 w-2 rounded-full bg-teal-500"></span>
+                                            <span class="h-2 w-2 rounded-full bg-purple-500"></span>
                                         @endif
                                     </div>
                                 </div>
@@ -153,7 +153,7 @@
                             @if($matchesSearch)
                             <div 
                                 wire:click="selectRoom({{ $dRoom['id'] }})"
-                                class="p-3 rounded-xl cursor-pointer transition-all flex items-start gap-3 {{ $selectedRoomId === $dRoom['id'] ? 'bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 shadow-2xs' : 'hover:bg-white dark:hover:bg-slate-800/60' }}"
+                                class="p-3 rounded-xl cursor-pointer transition-all flex items-start gap-3 {{ $selectedRoomId === $dRoom['id'] ? 'bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800 shadow-2xs' : 'hover:bg-white dark:hover:bg-slate-800/60' }}"
                             >
                                 <div class="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center font-bold text-xs text-slate-700 dark:text-slate-200 shrink-0 overflow-hidden border border-slate-300 dark:border-slate-600">
                                     @if(!empty($dRoom['avatar']))
@@ -179,7 +179,7 @@
                                             Course Parent
                                         </span>
                                         @if($dRoom['unread'])
-                                            <span class="h-2 w-2 rounded-full bg-teal-500"></span>
+                                            <span class="h-2 w-2 rounded-full bg-purple-500"></span>
                                         @endif
                                     </div>
                                 </div>
@@ -196,13 +196,13 @@
             </div>
 
             {{-- ── Right Column: Chat Room Messages & Composer ── --}}
-            <div class="md:col-span-8 flex flex-col h-full bg-white dark:bg-slate-900">
+            <div class="lg:col-span-8 flex flex-col h-full bg-white dark:bg-slate-900">
                 @if($this->activeRoom)
                     
                     {{-- Room Header --}}
                     <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-xl bg-teal-100 dark:bg-teal-900/60 text-teal-700 dark:text-teal-300 flex items-center justify-center shrink-0 border border-teal-200/60 font-bold text-xs">
+                            <div class="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0 border border-purple-200/60 font-bold text-xs">
                                 @if($this->activeRoom->type === 'course_parents')
                                     <x-heroicon-o-user-group class="w-5 h-5" />
                                 @else
@@ -227,7 +227,7 @@
                         <div class="flex items-center gap-2">
                             <a 
                                 href="{{ route('filament.parent.pages.course-parents') }}" 
-                                class="text-xs font-bold text-teal-600 dark:text-teal-400 hover:underline inline-flex items-center gap-1"
+                                class="text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline inline-flex items-center gap-1"
                                 title="View all verified parents in your child's courses"
                             >
                                 <x-heroicon-o-users class="w-3.5 h-3.5" />
@@ -265,12 +265,12 @@
                                         <div class="flex items-center gap-1.5 pl-1">
                                             <span class="text-[11px] font-bold text-slate-700 dark:text-slate-300">{{ $sender?->name ?? 'Parent' }}</span>
                                             @if($childNames)
-                                                <span class="text-[10px] text-teal-600 dark:text-teal-400 font-medium">({{ $childNames }}'s Parent)</span>
+                                                <span class="text-[10px] text-purple-600 dark:text-purple-400 font-medium">({{ $childNames }}'s Parent)</span>
                                             @endif
                                         </div>
                                     @endif
 
-                                    <div class="p-3.5 rounded-2xl text-xs leading-relaxed {{ $isMine ? 'bg-teal-600 text-white rounded-br-xs shadow-xs' : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-bl-xs border border-slate-200 dark:border-slate-700 shadow-2xs' }}">
+                                    <div class="p-3.5 rounded-2xl text-xs leading-relaxed {{ $isMine ? 'bg-purple-600 text-white rounded-br-xs shadow-xs' : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 rounded-bl-xs border border-slate-200 dark:border-slate-700 shadow-2xs' }}">
                                         <p class="whitespace-pre-line">{{ $msg->body }}</p>
                                     </div>
 
@@ -297,12 +297,12 @@
                                 wire:model="newMessage" 
                                 type="text" 
                                 placeholder="Write a message to mutual parents in this forum..." 
-                                class="flex-1 text-xs py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-teal-500 focus:bg-white dark:focus:bg-slate-800"
+                                class="flex-1 text-xs py-2.5 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-hidden focus:border-purple-500 focus:bg-white dark:focus:bg-slate-800"
                                 required
                             />
                             <button 
                                 type="submit" 
-                                class="p-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white shadow-xs transition flex items-center justify-center cursor-pointer shrink-0"
+                                class="p-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white shadow-xs transition flex items-center justify-center cursor-pointer shrink-0"
                                 title="Send Message"
                                 aria-label="Send Message"
                             >
@@ -313,7 +313,7 @@
 
                 @else
                     <div class="h-full flex flex-col items-center justify-center text-center p-8 text-slate-400">
-                        <div class="w-14 h-14 rounded-full bg-teal-50 dark:bg-teal-950 flex items-center justify-center text-teal-600 mb-3">
+                        <div class="w-14 h-14 rounded-full bg-purple-50 dark:bg-purple-950 flex items-center justify-center text-purple-600 mb-3">
                             <x-heroicon-o-chat-bubble-left-right class="w-7 h-7" />
                         </div>
                         <h4 class="font-bold text-slate-800 dark:text-slate-200 text-base">Select a Forum or Conversation</h4>
@@ -357,13 +357,13 @@
                                     </div>
                                     <div class="min-w-0">
                                         <p class="text-xs font-bold text-slate-900 dark:text-white truncate">{{ $mp['name'] }}</p>
-                                        <p class="text-[11px] text-teal-600 dark:text-teal-400 font-medium">{{ $mp['children'] }}</p>
+                                        <p class="text-[11px] text-purple-600 dark:text-purple-400 font-medium">{{ $mp['children'] }}</p>
                                     </div>
                                 </div>
                                 <button 
                                     wire:click="startDirectChat({{ $mp['id'] }})" 
                                     type="button" 
-                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-2xs transition"
+                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white shadow-2xs transition"
                                 >
                                     <span>Chat</span>
                                     <x-heroicon-o-chevron-right class="w-3 h-3" />

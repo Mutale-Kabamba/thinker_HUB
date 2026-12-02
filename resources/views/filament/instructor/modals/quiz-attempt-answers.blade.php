@@ -7,16 +7,16 @@
     @endphp
 
     {{-- Header Summary Card --}}
-    <div style="background: linear-gradient(135deg, #0f766e 0%, #042f2e 100%); color: #ffffff; padding: 1.25rem; border-radius: 12px; margin-bottom: 1.25rem;">
+    <div style="background: linear-gradient(135deg, #6d28d9 0%, #042f2e 100%); color: #ffffff; padding: 1.25rem; border-radius: 12px; margin-bottom: 1.25rem;">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
             <div>
-                <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.85; color: #99f6e4;">
+                <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.85; color: #ddd6fe;">
                     Quiz Submission Review
                 </span>
                 <h3 style="font-size: 1.15rem; font-weight: 800; margin: 0.2rem 0; color: #ffffff;">
                     {{ $quiz?->title ?? 'Quiz Attempt' }}
                 </h3>
-                <p style="font-size: 0.8rem; margin: 0; opacity: 0.9; color: #ccfbf1;">
+                <p style="font-size: 0.8rem; margin: 0; opacity: 0.9; color: #ede9fe;">
                     {{ $quiz?->course?->title ?? 'Course' }} &middot; Student: <strong style="color: #ffffff;">{{ $student?->name ?? 'Student' }}</strong> ({{ $student?->email }})
                 </p>
             </div>
@@ -24,14 +24,14 @@
             {{-- Score & Status Badges --}}
             <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
                 <div style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(4px); padding: 0.5rem 0.85rem; border-radius: 8px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2);">
-                    <div style="font-size: 0.65rem; text-transform: uppercase; font-weight: 700; color: #ccfbf1;">Score</div>
+                    <div style="font-size: 0.65rem; text-transform: uppercase; font-weight: 700; color: #ede9fe;">Score</div>
                     <div style="font-size: 1.1rem; font-weight: 800; color: #ffffff;">
                         {{ $attempt->score ?? 0 }} / {{ $attempt->total_points ?? 0 }}
                     </div>
                 </div>
 
                 <div style="background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(4px); padding: 0.5rem 0.85rem; border-radius: 8px; text-align: center; border: 1px solid rgba(255, 255, 255, 0.2);">
-                    <div style="font-size: 0.65rem; text-transform: uppercase; font-weight: 700; color: #ccfbf1;">Percentage</div>
+                    <div style="font-size: 0.65rem; text-transform: uppercase; font-weight: 700; color: #ede9fe;">Percentage</div>
                     <div style="font-size: 1.1rem; font-weight: 800; color: {{ $attempt->passed ? '#86efac' : '#fca5a5' }};">
                         {{ $attempt->percentage !== null ? $attempt->percentage . '%' : '—' }}
                     </div>
@@ -55,7 +55,7 @@
         </div>
 
         {{-- Meta info footer --}}
-        <div style="display: flex; gap: 1rem; margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.15); font-size: 0.72rem; color: #ccfbf1; flex-wrap: wrap;">
+        <div style="display: flex; gap: 1rem; margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.15); font-size: 0.72rem; color: #ede9fe; flex-wrap: wrap;">
             <span>Passing Mark: <strong>{{ $quiz?->pass_percentage ?? 50 }}%</strong></span>
             @if ($attempt->is_retake && $attempt->raw_score !== null)
                 <span>Raw Score: <strong>{{ $attempt->raw_score }} pts</strong></span>
@@ -206,8 +206,8 @@
                                 {{ $answer?->text_answer ?: '(No response submitted)' }}
                             </div>
                             @if ($answer?->feedback)
-                                <div style="margin-top: 0.5rem; font-size: 0.78rem; color: #0f766e; background: #f0fdfa; border: 1px solid #99f6e4; padding: 0.45rem 0.65rem; border-radius: 6px;">
-                                    <strong style="color: #0f766e;">🤖 Feedback & Rationale:</strong> {{ $answer->feedback }}
+                                <div style="margin-top: 0.5rem; font-size: 0.78rem; color: #6d28d9; background: #f5f3ff; border: 1px solid #ddd6fe; padding: 0.45rem 0.65rem; border-radius: 6px;">
+                                    <strong style="color: #6d28d9;">🤖 Feedback & Rationale:</strong> {{ $answer->feedback }}
                                 </div>
                             @endif
                         </div>

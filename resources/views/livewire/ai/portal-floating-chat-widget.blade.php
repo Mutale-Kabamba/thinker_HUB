@@ -9,11 +9,11 @@
             'short' => 'Admin AI Co-Pilot',
             'badge' => 'Executive Manager',
             'color' => 'teal',
-            'bg_primary' => 'bg-teal-600 hover:bg-teal-700',
-            'text_primary' => 'text-teal-600 dark:text-teal-400',
-            'bg_light' => 'bg-teal-50 dark:bg-teal-950/60',
-            'border_light' => 'border-teal-200 dark:border-teal-800',
-            'user_bubble' => 'bg-[#0f766e]',
+            'bg_primary' => 'bg-purple-600 hover:bg-purple-700',
+            'text_primary' => 'text-purple-600 dark:text-purple-400',
+            'bg_light' => 'bg-purple-50 dark:bg-purple-950/60',
+            'border_light' => 'border-purple-200 dark:border-purple-800',
+            'user_bubble' => 'bg-[#6d28d9]',
             'icon' => 'heroicon-o-shield-check',
         ],
         'instructor' => [
@@ -33,11 +33,11 @@
             'short' => 'Study Buddy',
             'badge' => 'Academic Tutor',
             'color' => 'teal',
-            'bg_primary' => 'bg-teal-600 hover:bg-teal-700',
-            'text_primary' => 'text-teal-600 dark:text-teal-400',
-            'bg_light' => 'bg-teal-50 dark:bg-teal-950/60',
-            'border_light' => 'border-teal-200 dark:border-teal-800',
-            'user_bubble' => 'bg-teal-700',
+            'bg_primary' => 'bg-purple-600 hover:bg-purple-700',
+            'text_primary' => 'text-purple-600 dark:text-purple-400',
+            'bg_light' => 'bg-purple-50 dark:bg-purple-950/60',
+            'border_light' => 'border-purple-200 dark:border-purple-800',
+            'user_bubble' => 'bg-purple-700',
             'icon' => 'heroicon-o-academic-cap',
         ],
         default => [
@@ -45,11 +45,11 @@
             'short' => 'AI Assistant',
             'badge' => 'Assistant',
             'color' => 'teal',
-            'bg_primary' => 'bg-teal-600 hover:bg-teal-700',
-            'text_primary' => 'text-teal-600 dark:text-teal-400',
-            'bg_light' => 'bg-teal-50 dark:bg-teal-950/60',
-            'border_light' => 'border-teal-200 dark:border-teal-800',
-            'user_bubble' => 'bg-teal-700',
+            'bg_primary' => 'bg-purple-600 hover:bg-purple-700',
+            'text_primary' => 'text-purple-600 dark:text-purple-400',
+            'bg_light' => 'bg-purple-50 dark:bg-purple-950/60',
+            'border_light' => 'border-purple-200 dark:border-purple-800',
+            'user_bubble' => 'bg-purple-700',
             'icon' => 'heroicon-o-sparkles',
         ],
     };
@@ -140,8 +140,8 @@
                 aria-label="Open floating {{ $theme['name'] }}"
             >
                 <span class="relative flex h-2.5 w-2.5">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 {{ $portal === 'instructor' ? 'bg-indigo-400' : 'bg-teal-400' }}"></span>
-                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 {{ $portal === 'instructor' ? 'bg-indigo-500' : 'bg-teal-500' }}"></span>
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 {{ $portal === 'instructor' ? 'bg-indigo-400' : 'bg-purple-400' }}"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 {{ $portal === 'instructor' ? 'bg-indigo-500' : 'bg-purple-500' }}"></span>
                 </span>
 
                 <div class="w-6 h-6 rounded-lg {{ $theme['bg_light'] }} {{ $theme['text_primary'] }} flex items-center justify-center">
@@ -269,7 +269,7 @@
                     <span class="text-[10px] text-gray-500 dark:text-gray-400 whitespace-nowrap">Material:</span>
                     <select
                         wire:model="selectedMaterialId"
-                        class="text-[11px] rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-1 px-2 flex-1 focus:ring-1 focus:ring-teal-500 truncate"
+                        class="text-[11px] rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white py-1 px-2 flex-1 focus:ring-1 focus:ring-purple-500 truncate"
                     >
                         <option value="">General Course Context</option>
                         @foreach ($materials as $mat)
@@ -310,25 +310,25 @@
                                 <button
                                     type="button"
                                     wire:click="sendMessage('Provide a full system overview: user counts, active courses, enrollments, revenue, and pending actions')"
-                                    class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-[10px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-teal-500 text-gray-700 dark:text-gray-300 transition shadow-2xs cursor-pointer"
+                                    class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-[10px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-purple-500 text-gray-700 dark:text-gray-300 transition shadow-2xs cursor-pointer"
                                 >
-                                    <x-heroicon-o-chart-bar-square class="w-3 h-3 text-teal-600" />
+                                    <x-heroicon-o-chart-bar-square class="w-3 h-3 text-purple-600" />
                                     <span>System Vitals</span>
                                 </button>
                                 <button
                                     type="button"
                                     wire:click="sendMessage('List all pending instructor applications awaiting administrative review')"
-                                    class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-[10px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-teal-500 text-gray-700 dark:text-gray-300 transition shadow-2xs cursor-pointer"
+                                    class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-[10px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-purple-500 text-gray-700 dark:text-gray-300 transition shadow-2xs cursor-pointer"
                                 >
-                                    <x-heroicon-o-academic-cap class="w-3 h-3 text-teal-600" />
+                                    <x-heroicon-o-academic-cap class="w-3 h-3 text-purple-600" />
                                     <span>Pending Instructors</span>
                                 </button>
                                 <button
                                     type="button"
                                     wire:click="sendMessage('Break down platform revenue by payment method, provider, and courses')"
-                                    class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-[10px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-teal-500 text-gray-700 dark:text-gray-300 transition shadow-2xs cursor-pointer"
+                                    class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-[10px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-purple-500 text-gray-700 dark:text-gray-300 transition shadow-2xs cursor-pointer"
                                 >
-                                    <x-heroicon-o-currency-dollar class="w-3 h-3 text-teal-600" />
+                                    <x-heroicon-o-currency-dollar class="w-3 h-3 text-purple-600" />
                                     <span>Revenue Breakdown</span>
                                 </button>
                             @elseif ($portal === 'instructor')
@@ -360,17 +360,17 @@
                                 <button
                                     type="button"
                                     wire:click="sendMessage('Quiz me on my enrolled course topics')"
-                                    class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-[10px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-teal-500 text-gray-700 dark:text-gray-300 transition shadow-2xs cursor-pointer"
+                                    class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-[10px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-purple-500 text-gray-700 dark:text-gray-300 transition shadow-2xs cursor-pointer"
                                 >
-                                    <x-heroicon-o-question-mark-circle class="w-3 h-3 text-teal-600" />
+                                    <x-heroicon-o-question-mark-circle class="w-3 h-3 text-purple-600" />
                                     <span>Quiz Practice</span>
                                 </button>
                                 <button
                                     type="button"
                                     wire:click="sendMessage('Explain my mistakes from my last completed quiz')"
-                                    class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-[10px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-teal-500 text-gray-700 dark:text-gray-300 transition shadow-2xs cursor-pointer"
+                                    class="inline-flex items-center space-x-1 px-2.5 py-1 rounded-full text-[10px] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-purple-500 text-gray-700 dark:text-gray-300 transition shadow-2xs cursor-pointer"
                                 >
-                                    <x-heroicon-o-document-magnifying-glass class="w-3 h-3 text-teal-600" />
+                                    <x-heroicon-o-document-magnifying-glass class="w-3 h-3 text-purple-600" />
                                     <span>Review Last Quiz</span>
                                 </button>
                             @endif
@@ -424,7 +424,7 @@
                         wire:model="message"
                         wire:loading.attr="disabled"
                         placeholder="Ask {{ $theme['short'] }}..."
-                        class="flex-1 px-3 py-2 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-teal-500 disabled:opacity-60"
+                        class="flex-1 px-3 py-2 text-xs rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-purple-500 disabled:opacity-60"
                     />
                     <button
                         type="submit"

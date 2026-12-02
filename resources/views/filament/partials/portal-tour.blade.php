@@ -82,12 +82,12 @@
     .driver-popover-progress-text {
         font-size: 0.75rem !important;
         font-weight: 700 !important;
-        color: #0d9488 !important;
+        color: #7c3aed !important;
         letter-spacing: 0.025em !important;
     }
 
     .dark .driver-popover-progress-text {
-        color: #2dd4bf !important;
+        color: #c4b5fd !important;
     }
 
     .driver-popover-footer {
@@ -133,14 +133,14 @@
     }
 
     .driver-popover-next-btn {
-        background: #0d9488 !important;
+        background: #7c3aed !important;
         color: #ffffff !important;
         border: 1px solid transparent !important;
         box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
     }
 
     .driver-popover-next-btn:hover {
-        background: #0f766e !important;
+        background: #6d28d9 !important;
     }
 
     .driver-popover-arrow-side-left {

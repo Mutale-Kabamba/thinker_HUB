@@ -153,4 +153,75 @@ class ModernEdtechThemeSmokeTest extends TestCase
             ->assertSee('Applied Data Analytics')
             ->assertSee('K1,500');
     }
+
+    public function test_all_other_portals_render_modern_edtech_purple_and_orange_theme(): void
+    {
+        $admin = User::factory()->create([
+            'name' => 'Admin User',
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+
+        $instructor = User::factory()->create([
+            'name' => 'Instructor User',
+            'role' => 'instructor',
+            'is_active' => true,
+        ]);
+
+        $contributor = User::factory()->create([
+            'name' => 'Contributor User',
+            'role' => 'blogger',
+            'is_active' => true,
+        ]);
+
+        $parent = User::factory()->create([
+            'name' => 'Parent User',
+            'role' => 'parent',
+            'is_active' => true,
+        ]);
+
+        // 1. Admin Portal (/manage)
+        $this->actingAs($admin);
+        foreach (['/manage', '/manage/accounting-dashboard', '/manage/ai-copilot', '/manage/settings'] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('fi-panel-admin')
+                ->assertSee('#7c3aed', false)
+                ->assertSee('fraunces', false)
+                ->assertSee('15.25rem', false);
+        }
+
+        // 2. Instructor Workspace (/teach)
+        $this->actingAs($instructor);
+        $this->get('/teach')->assertRedirect('/teach/instructor-overview');
+        foreach (['/teach/instructor-overview', '/teach/schedule', '/teach/analytics', '/teach/student-results', '/teach/broadcasts', '/teach/settings'] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('fi-panel-instructor')
+                ->assertSee('#7c3aed', false)
+                ->assertSee('fraunces', false);
+        }
+
+        // 3. Contributor Desk (/contribute)
+        $this->actingAs($contributor);
+        $this->get('/contribute')->assertRedirect('/contribute/contributor-overview');
+        foreach (['/contribute/contributor-overview', '/contribute/settings'] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('fi-panel-contributor')
+                ->assertSee('#7c3aed', false)
+                ->assertSee('fraunces', false);
+        }
+
+        // 4. Parents Portal (/parent)
+        $this->actingAs($parent);
+        $this->get('/parent')->assertRedirect('/parent/overview');
+        foreach (['/parent/overview', '/parent/manage-kids', '/parent/parents-chat', '/parent/parent-settings'] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('fi-panel-parent')
+                ->assertSee('#7c3aed', false)
+                ->assertSee('fraunces', false);
+        }
+    }
 }
