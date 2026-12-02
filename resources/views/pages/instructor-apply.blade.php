@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     @include('partials.seo-meta', [
         'title' => 'Apply as Instructor | think.er HUB',
         'description' => 'Register as a tutor on think.er HUB, publish your course, and manage your learners in one platform.',

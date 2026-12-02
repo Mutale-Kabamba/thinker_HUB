@@ -670,6 +670,21 @@ body {
 	padding-top: max(0.75rem, var(--sat));
 }
 
+/* iPhone / iOS Standalone PWA Safe-Area & Viewport Fit */
+@media all and (display-mode: standalone) {
+	html,
+	body {
+		width: 100%;
+		max-width: 100%;
+		min-height: 100dvh;
+		overscroll-behavior-y: contain;
+	}
+
+	.hub-public-header {
+		padding-top: var(--sat);
+	}
+}
+
 /* Zero Horizontal Overflow Guard */
 .prevent-overflow {
 	max-width: 100%;

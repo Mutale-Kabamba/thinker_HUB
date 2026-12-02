@@ -329,6 +329,7 @@ class ModernEdtechThemeSmokeTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('<meta name="theme-color" content="#7c3aed">', false)
+            ->assertSee('<meta name="apple-mobile-web-app-status-bar-style" content="default">', false)
             ->assertSee('<meta name="color-scheme" content="light">', false);
 
         $this->get('/login')

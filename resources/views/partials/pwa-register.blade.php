@@ -3,7 +3,7 @@
 <meta name="color-scheme" content="light">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="think.er HUB">
 <meta name="application-name" content="think.er HUB">
 <meta name="msapplication-TileColor" content="#7c3aed">

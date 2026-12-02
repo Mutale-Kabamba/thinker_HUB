@@ -60,7 +60,7 @@
         : 0;
 @endphp
 
-<header class="hub-public-header sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-purple-100/80">
+<header class="hub-public-header sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-purple-100/80" style="padding-top: env(safe-area-inset-top, 0px);">
     @if (! empty($tickerAnnouncements))
         <div class="hub-top-ticker overflow-hidden" style="background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 50%, #5b21b6 100%); color: #ffffff; border-bottom: 1px solid rgba(255,255,255,0.12);">
             <div class="hub-ticker-viewport relative flex items-center h-8 overflow-hidden">

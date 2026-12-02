@@ -549,6 +549,16 @@
 
     /* Zambia 360px-767px Mobile GPU Perf, Curved-Edge Clearance & Touch Ergonomics */
     @media (max-width: 767px) {
+        body.fi-body,
+        body.fi-body .fi-layout,
+        body.fi-body .fi-main,
+        body.fi-body .fi-page,
+        body.fi-body .fi-page-content {
+            min-width: 0 !important;
+            max-width: 100% !important;
+            overflow-x: clip !important;
+        }
+
         body.fi-body .fi-topbar,
         body.fi-body .fi-sidebar,
         body.fi-body .fi-modal-window,
@@ -560,14 +570,48 @@
 
         body.fi-body .fi-topbar {
             background-color: rgba(255, 255, 255, 0.98) !important;
-            padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
-            padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
+            padding-top: max(0.45rem, env(safe-area-inset-top, 0px)) !important;
+            padding-bottom: 0.45rem !important;
+            padding-left: max(0.65rem, env(safe-area-inset-left, 0px)) !important;
+            padding-right: max(0.65rem, env(safe-area-inset-right, 0px)) !important;
+            min-height: calc(3.35rem + env(safe-area-inset-top, 0px)) !important;
+            height: auto !important;
+            max-width: 100% !important;
+            overflow-x: clip !important;
+        }
+
+        .dark body.fi-body .fi-topbar {
+            background-color: rgba(23, 19, 41, 0.98) !important;
+        }
+
+        body.fi-body .fi-topbar-open-sidebar-btn,
+        body.fi-body .fi-topbar-close-sidebar-btn {
+            min-width: 40px !important;
+            min-height: 40px !important;
+            width: 2.5rem !important;
+            height: 2.5rem !important;
+        }
+
+        body.fi-body .fi-sidebar,
+        body.fi-body .fi-main-sidebar {
+            padding-top: env(safe-area-inset-top, 0px) !important;
+            padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)) !important;
+        }
+
+        body.fi-body .fi-simple-layout,
+        body.fi-body .fi-simple-main-ctn {
+            min-height: 100dvh !important;
+            padding-top: max(1rem, env(safe-area-inset-top, 0px)) !important;
+            padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px)) !important;
+            padding-left: max(0.75rem, env(safe-area-inset-left, 0px)) !important;
+            padding-right: max(0.75rem, env(safe-area-inset-right, 0px)) !important;
         }
 
         body.fi-body .fi-main {
-            padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
-            padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
-            padding-bottom: max(1.25rem, env(safe-area-inset-bottom)) !important;
+            padding-top: 0.25rem !important;
+            padding-left: max(0.75rem, env(safe-area-inset-left, 0px)) !important;
+            padding-right: max(0.75rem, env(safe-area-inset-right, 0px)) !important;
+            padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom, 0px) + 1rem)) !important;
         }
 
         body.fi-body .fi-btn-group,

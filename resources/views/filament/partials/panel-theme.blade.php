@@ -1139,8 +1139,9 @@
 
         .hub-top-search {
             width: 100% !important;
-            font-size: 0.78rem !important;
-            padding: 0.4rem 0.8rem !important;
+            font-size: 16px !important;
+            min-height: 40px !important;
+            padding: 0.38rem 2rem 0.38rem 2.15rem !important;
             min-width: 0 !important;
             box-sizing: border-box !important;
         }
@@ -1152,7 +1153,8 @@
             flex-shrink: 0 !important;
             display: flex !important;
             align-items: center !important;
-            gap: 0.35rem !important;
+            gap: 0.25rem !important;
+            max-width: 100% !important;
         }
 
         /* Sidebar off-canvas overlay & z-index */
@@ -2853,7 +2855,7 @@
 
         /* Filament action modals: full width on mobile */
         .fi-modal-window {
-            max-width: calc(100vw - 1rem) !important;
+            max-width: calc(100% - 1rem) !important;
             margin: 0.5rem !important;
         }
 
@@ -5804,12 +5806,13 @@
     @media (max-width: 767px) {
         html, body, .fi-layout, .fi-main {
             overflow-x: clip !important;
-            max-width: 100vw !important;
+            max-width: 100% !important;
+            width: 100% !important;
         }
 
         .fi-main {
-            padding-inline: 0.75rem !important;
-            padding-bottom: max(4.5rem, env(safe-area-inset-bottom, 1rem)) !important;
+            padding-inline: max(0.75rem, env(safe-area-inset-left, 0px)) max(0.75rem, env(safe-area-inset-right, 0px)) !important;
+            padding-bottom: max(2rem, calc(env(safe-area-inset-bottom, 0px) + 1rem)) !important;
         }
 
         .fi-page-header-main-ctn,

@@ -9,7 +9,7 @@
         x-data
         x-on:click.prevent="$dispatch('toggle-portal-ai-floating')"
     @endif
-    class="inline-flex items-center justify-center gap-1.5 p-2 sm:px-3.5 sm:py-1.5 rounded-full bg-[#f5f3ff] hover:bg-[#ede9fe] dark:bg-purple-950/60 dark:hover:bg-purple-900/60 text-[#6d28d9] dark:text-purple-200 border border-[#ddd6fe] dark:border-purple-800 text-xs font-bold transition ml-2.5 sm:ml-0 mr-1 sm:mr-2 cursor-pointer shadow-2xs shrink-0"
+    class="inline-flex items-center justify-center gap-1.5 p-2 sm:px-3.5 sm:py-1.5 rounded-full bg-[#f5f3ff] hover:bg-[#ede9fe] dark:bg-purple-950/60 dark:hover:bg-purple-900/60 text-[#6d28d9] dark:text-purple-200 border border-[#ddd6fe] dark:border-purple-800 text-xs font-bold transition ml-0.5 sm:ml-0 mr-0.5 sm:mr-2 cursor-pointer shadow-2xs shrink-0"
     title="{{ $isUnpinned && ! $isFullAiPage ? 'Toggle Floating Study Buddy' : 'Open AI Study Buddy' }}"
     aria-label="AI Study Buddy"
 >
