@@ -46,15 +46,15 @@
         x-transition:leave-end="opacity-0 translate-y-4 scale-98"
     >
         {{-- Top Gradient Header --}}
-        <div class="bg-[#0a2d27] px-5 py-3.5 text-white relative overflow-hidden">
-            <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-teal-600/20 blur-xl pointer-events-none"></div>
+        <div class="px-5 py-3.5 text-white relative overflow-hidden" style="background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);">
+            <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-purple-400/20 blur-xl pointer-events-none"></div>
             <div class="flex items-center justify-between gap-3 relative z-10">
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-2">
-                        <span class="inline-flex items-center rounded-full bg-yellow-400/20 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-yellow-300 border border-yellow-400/30">
+                        <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white" style="background-color: #f97316;">
                             Select Plan
                         </span>
-                        <span class="text-[11px] font-mono text-teal-300" x-text="courseCode"></span>
+                        <span class="text-[11px] font-mono text-purple-200" x-text="courseCode"></span>
                     </div>
                     <h3 id="course-opt-title" class="mt-1 text-base sm:text-lg font-black text-white leading-snug truncate" x-text="courseTitle"></h3>
                 </div>
@@ -174,7 +174,7 @@
                 type="button"
                 @click="proceedToCheckout()"
                 :disabled="!selectedOption"
-                class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-full bg-yellow-400 px-5 py-2.5 text-xs font-bold text-[#0a2d27] transition hover:bg-yellow-300 active:scale-[.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0"
+                class="et-btn-orange w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-xs font-bold active:scale-[.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shrink-0"
             >
                 <span>Proceed to Checkout</span>
                 <i class="fa-solid fa-arrow-right text-[10px]"></i>

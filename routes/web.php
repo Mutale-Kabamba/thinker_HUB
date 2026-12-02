@@ -56,6 +56,10 @@ $loadPublicCourses = static function (int $limit = 0) {
             ->withCount('ratings')
             ->latest();
 
+        if (Schema::hasTable('lessons')) {
+            $query->withCount('lessons');
+        }
+
         if (Schema::hasTable('course_instructor') && Schema::hasTable('users')) {
             $query->with([
                 'instructors' => static fn ($instructorQuery) => $instructorQuery
@@ -313,15 +317,15 @@ Route::get('/', function () use ($loadPublicCourses, $loadHomeStats, $publicCour
         ->shuffle()
         ->values();
 
-    $courses = $coursesWithStudents->take(3);
+    $courses = $coursesWithStudents->take(6);
 
-    if ($courses->count() < 3) {
+    if ($courses->count() < 6) {
         $courses = $courses
-            ->concat($coursesWithoutStudents->take(3 - $courses->count()))
+            ->concat($coursesWithoutStudents->take(6 - $courses->count()))
             ->values();
     }
 
-    $courses = $courses->take(3);
+    $courses = $courses->take(6);
     $stats = $loadHomeStats();
     $reviews = $loadRecentCourseReviews();
     $ratingStats = $loadGlobalRatingStats();

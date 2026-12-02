@@ -1,76 +1,76 @@
-<div class="public-layout hub-public bg-[#f8fcf9] text-slate-900 font-sans antialiased min-h-screen">
+<div class="public-layout hub-public bg-white text-slate-900 font-sans antialiased min-h-screen">
     @include('partials.public-header')
 
-    <main>
-        {{-- Hero & Search Header --}}
-        <section class="bg-[#0a2d27] relative overflow-hidden py-16 sm:py-20 text-white">
-            <div class="mx-auto max-w-6xl px-6 lg:px-8 text-center relative z-10">
-                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-yellow-400">Knowledge &amp; Opportunities Hub</p>
-                <h1 class="mt-4 text-4xl font-black sm:text-5xl lg:text-6xl tracking-tight leading-tight">
-                    Tips, Insights &amp; Opportunities
-                </h1>
-                <p class="mx-auto mt-4 max-w-2xl text-slate-300 text-base sm:text-lg leading-relaxed">
-                    Discover practical tech tips, career opportunities, short articles, and curated video tutorials from our mentors.
-                </p>
+    <main class="overflow-x-clip">
+        {{-- Framed Hero & Search Header --}}
+        <section class="pt-6 sm:pt-10 pb-6 bg-white">
+            <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+                <div class="relative rounded-[2rem] sm:rounded-[2.5rem] border-2 px-6 sm:px-12 py-10 sm:py-14 text-center overflow-hidden" style="border-color: #ddd6fe; background: radial-gradient(650px 240px at 50% 0%, rgba(139, 92, 246, 0.06), transparent 70%), #ffffff;">
+                    <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #f97316;">Knowledge &amp; Opportunities Hub</p>
+                    <h1 class="et-serif mt-3 text-3xl font-extrabold text-slate-900 sm:text-5xl leading-tight">
+                        Tips, Insights &amp; <span style="color: #7c3aed;">Opportunities</span>
+                    </h1>
+                    <p class="mx-auto mt-3.5 max-w-2xl text-slate-500 text-xs sm:text-sm leading-relaxed">
+                        Discover practical tech tips, career opportunities, short articles, and curated video tutorials from our mentors.
+                    </p>
 
-                {{-- Real-time Minimal & Clean Search Input --}}
-                <div class="mx-auto mt-8 max-w-xl relative">
-                    <div class="relative flex items-center">
-                        <input
-                            type="text"
-                            wire:model.live.debounce.300ms="search"
-                            placeholder="Search by keywords, title, or topic..."
-                            class="w-full rounded-full bg-white/10 text-white placeholder-slate-300 px-6 py-3 border border-white/20 focus:bg-white focus:text-slate-900 focus:placeholder-slate-400 focus:border-transparent focus:ring-2 focus:ring-teal-400/40 focus:outline-none text-sm font-medium transition-all duration-300"
-                        >
-                        @if ($search !== '')
-                            <button
-                                wire:click="resetSearch"
-                                type="button"
-                                class="absolute right-4 text-slate-400 hover:text-slate-700 transition-colors p-1"
-                                title="Clear search"
+                    {{-- Real-time Minimal & Clean Search Input --}}
+                    <div class="mx-auto mt-7 max-w-xl relative">
+                        <div class="relative flex items-center">
+                            <input
+                                type="text"
+                                wire:model.live.debounce.300ms="search"
+                                placeholder="Search by keywords, title, or topic..."
+                                class="w-full rounded-full bg-purple-50/50 text-slate-900 placeholder-slate-400 px-6 py-3 border border-purple-200 focus:bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none text-sm font-medium transition-all duration-300"
                             >
-                                <i class="fa-solid fa-circle-xmark text-base"></i>
-                            </button>
-                        @endif
-                    </div>
-                </div>
-
-                {{-- Submit / Register Contributor CTA Button --}}
-                <div class="mt-6 flex flex-wrap justify-center gap-3">
-                    @auth
-                        <button
-                            wire:click="openSubmitModal"
-                            type="button"
-                            class="inline-flex items-center gap-2 rounded-full bg-yellow-400 px-6 py-2.5 text-xs font-bold text-[#0a2d27] hover:bg-white transition-all transform hover:-translate-y-0.5"
-                        >
-                            <i class="fa-solid fa-plus"></i> Submit Resource / Opportunity
-                        </button>
-                    @else
-                        <button
-                            wire:click="openRegisterModal"
-                            type="button"
-                            class="inline-flex items-center gap-2 rounded-full bg-yellow-400 px-6 py-2.5 text-xs font-bold text-[#0a2d27] hover:bg-white transition-all transform hover:-translate-y-0.5"
-                        >
-                            <i class="fa-solid fa-user-plus"></i> Register to Submit (Blogger / Researcher / Employer)
-                        </button>
-                    @endauth
-                </div>
-
-                {{-- Notice Banner --}}
-                @if ($submitNoticeMessage)
-                    <div class="mx-auto mt-6 max-w-xl p-4 bg-emerald-500/20 border border-emerald-400/40 rounded-2xl text-emerald-200 text-xs font-semibold flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
-                            <span>{{ $submitNoticeMessage }}</span>
+                            @if ($search !== '')
+                                <button
+                                    wire:click="resetSearch"
+                                    type="button"
+                                    class="absolute right-4 text-slate-400 hover:text-slate-700 transition-colors p-1"
+                                    title="Clear search"
+                                >
+                                    <i class="fa-solid fa-circle-xmark text-base"></i>
+                                </button>
+                            @endif
                         </div>
-                        <button wire:click="$set('submitNoticeMessage', null)" type="button" class="text-emerald-300 hover:text-white">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
                     </div>
-                @endif
+
+                    {{-- Submit / Register Contributor CTA Button --}}
+                    <div class="mt-6 flex flex-wrap justify-center gap-3">
+                        @auth
+                            <button
+                                wire:click="openSubmitModal"
+                                type="button"
+                                class="et-btn-orange inline-flex items-center gap-2 px-6 py-2.5 text-xs font-bold cursor-pointer"
+                            >
+                                <i class="fa-solid fa-plus"></i> Submit Resource / Opportunity
+                            </button>
+                        @else
+                            <button
+                                wire:click="openRegisterModal"
+                                type="button"
+                                class="et-btn-orange inline-flex items-center gap-2 px-6 py-2.5 text-xs font-bold cursor-pointer"
+                            >
+                                <i class="fa-solid fa-user-plus"></i> Register to Submit (Blogger / Researcher / Employer)
+                            </button>
+                        @endauth
+                    </div>
+
+                    {{-- Notice Banner --}}
+                    @if ($submitNoticeMessage)
+                        <div class="mx-auto mt-6 max-w-xl p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-800 text-xs font-semibold flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+                                <span>{{ $submitNoticeMessage }}</span>
+                            </div>
+                            <button wire:click="$set('submitNoticeMessage', null)" type="button" class="text-emerald-600 hover:text-emerald-900">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    @endif
+                </div>
             </div>
-            <div class="absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none"></div>
-            <div class="absolute bottom-0 left-0 w-80 h-80 bg-yellow-400/5 rounded-full blur-2xl -ml-20 -mb-20 pointer-events-none"></div>
         </section>
 
         {{-- Filters Section --}}
@@ -81,7 +81,7 @@
                     <button
                         wire:click="selectType('all')"
                         type="button"
-                        class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer {{ $type === 'all' ? 'bg-[#0a2d27] text-white shadow-2xs' : 'bg-slate-100/90 text-slate-700 hover:bg-slate-200' }}"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer {{ $type === 'all' ? 'bg-[#7c3aed] text-white shadow-2xs' : 'bg-slate-100/90 text-slate-700 hover:bg-slate-200' }}"
                     >
                         <i class="fa-solid fa-border-all text-[11px]"></i> All
                     </button>
@@ -152,7 +152,7 @@
                             for <span class="font-bold text-slate-900">{{ App\Models\HubPost::TYPES[$type] ?? ucfirst($type) }}</span>
                         @endif
                         @if ($category !== 'all')
-                            in <span class="font-bold text-[#0a2d27]">{{ $category }}</span>
+                            in <span class="font-bold text-[#7c3aed]">{{ $category }}</span>
                         @endif
                     </p>
                 </div>
@@ -238,7 +238,7 @@
                                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                                 >
                                             @else
-                                                <div class="w-full h-full bg-gradient-to-br from-[#0a2d27] via-emerald-900 to-slate-950 p-6 pt-12 flex flex-col justify-between relative overflow-hidden">
+                                                <div class="w-full h-full bg-gradient-to-br from-[#7c3aed] via-emerald-900 to-slate-950 p-6 pt-12 flex flex-col justify-between relative overflow-hidden">
                                                     <div class="absolute -right-4 -bottom-4 text-white/5 text-8xl font-black select-none pointer-events-none">
                                                         <i class="fa-solid fa-wand-magic-sparkles"></i>
                                                     </div>
@@ -309,7 +309,7 @@
                                         <span class="text-xs text-slate-400 font-medium">By {{ $post->author?->name ?: 'Researcher' }}</span>
                                         <a
                                             href="{{ route('hub.show', $post->slug) }}"
-                                            class="inline-flex items-center justify-center rounded-full bg-[#0a2d27] px-4 py-1.5 text-xs font-bold text-white hover:bg-teal-800 transition-colors"
+                                            class="inline-flex items-center justify-center rounded-full bg-[#7c3aed] px-4 py-1.5 text-xs font-bold text-white hover:bg-teal-800 transition-colors"
                                         >
                                             Read Tip <i class="fa-solid fa-arrow-right text-[10px] ml-1"></i>
                                         </a>
@@ -501,7 +501,7 @@
                         <button
                             wire:click="resetFilters"
                             type="button"
-                            class="mt-6 inline-flex items-center gap-2 rounded-full bg-[#0a2d27] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#11443c]"
+                            class="mt-6 inline-flex items-center gap-2 rounded-full bg-[#7c3aed] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#11443c]"
                         >
                             <i class="fa-solid fa-rotate-left"></i> Reset All Filters
                         </button>
@@ -520,7 +520,7 @@
             @keydown.escape.window="$wire.closeSubmitModal()"
         >
             <div class="bg-white w-full max-w-2xl rounded-[2.5rem] overflow-hidden relative max-h-[90vh] flex flex-col border border-slate-200">
-                <div class="p-6 sm:p-8 bg-[#0a2d27] text-white relative shrink-0">
+                <div class="p-6 sm:p-8 bg-[#7c3aed] text-white relative shrink-0">
                     <button
                         wire:click="closeSubmitModal"
                         type="button"
@@ -528,7 +528,7 @@
                     >
                         <i class="fa-solid fa-xmark"></i>
                     </button>
-                    <span class="bg-yellow-400 text-[#0a2d27] text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+                    <span class="bg-yellow-400 text-[#7c3aed] text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
                         Community Submission
                     </span>
                     <h2 class="text-2xl font-black text-white mt-2">Submit Resource or Opportunity</h2>
@@ -784,7 +784,7 @@
                         </button>
                         <button
                             type="submit"
-                            class="px-6 py-2.5 rounded-full bg-[#0a2d27] text-white text-xs font-bold hover:bg-[#11443c] transition flex items-center gap-1.5"
+                            class="px-6 py-2.5 rounded-full bg-[#7c3aed] text-white text-xs font-bold hover:bg-[#11443c] transition flex items-center gap-1.5"
                         >
                             <i class="fa-solid fa-paperplane text-[11px]"></i> Submit Resource
                         </button>
@@ -804,7 +804,7 @@
             <div class="bg-white w-full max-w-2xl rounded-3xl overflow-hidden relative border border-slate-200 transform transition-all duration-300">
                 
                 {{-- Header --}}
-                <div class="bg-[#0a2d27] px-6 py-6 sm:px-10 sm:py-8 text-white relative overflow-hidden">
+                <div class="bg-[#7c3aed] px-6 py-6 sm:px-10 sm:py-8 text-white relative overflow-hidden">
                     <div class="absolute -top-10 -right-10 w-40 h-40 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
                     <div class="relative z-10 flex items-start justify-between gap-4">
                         <div class="space-y-1.5">
@@ -835,7 +835,7 @@
                     <div class="rounded-2xl border border-teal-200/90 bg-gradient-to-br from-teal-50/70 via-emerald-50/40 to-slate-50 p-5 sm:p-6">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-teal-100/90">
                             <div class="flex items-center gap-3">
-                                <span class="w-9 h-9 rounded-xl bg-[#0a2d27] text-yellow-400 flex items-center justify-center text-sm shrink-0">
+                                <span class="w-9 h-9 rounded-xl bg-[#7c3aed] text-yellow-400 flex items-center justify-center text-sm shrink-0">
                                     <i class="fa-solid fa-id-card-clip"></i>
                                 </span>
                                 <div>
@@ -871,7 +871,7 @@
                                 <button
                                     type="button"
                                     wire:click="checkAndPullDetails"
-                                    class="px-5 py-2.5 rounded-xl bg-[#0a2d27] hover:bg-[#11443c] text-white text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer active:scale-98"
+                                    class="px-5 py-2.5 rounded-xl bg-[#7c3aed] hover:bg-[#11443c] text-white text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer active:scale-98"
                                 >
                                     <span wire:loading.remove wire:target="checkAndPullDetails" class="inline-flex items-center gap-1.5">
                                         <i class="fa-solid fa-magnifying-glass text-xs"></i> Check &amp; Pull Details
@@ -1081,7 +1081,7 @@
                         <div class="rounded-2xl border border-teal-200/90 bg-gradient-to-br from-teal-50/80 via-emerald-50/50 to-slate-50 p-5">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-teal-100/80">
                                 <div class="flex items-center gap-2.5">
-                                    <span class="w-8 h-8 rounded-lg bg-[#0a2d27] text-yellow-400 flex items-center justify-center text-xs shrink-0">
+                                    <span class="w-8 h-8 rounded-lg bg-[#7c3aed] text-yellow-400 flex items-center justify-center text-xs shrink-0">
                                         <i class="fa-solid fa-arrows-rotate"></i>
                                     </span>
                                     <h5 class="text-xs sm:text-sm font-bold text-slate-900">
@@ -1113,7 +1113,7 @@
                             </button>
                             <button
                                 type="submit"
-                                class="flex-1 sm:flex-none px-8 py-3 rounded-full bg-[#0a2d27] text-white text-xs font-bold hover:bg-[#11443c] transition-all duration-200 flex items-center justify-center gap-2"
+                                class="flex-1 sm:flex-none px-8 py-3 rounded-full bg-[#7c3aed] text-white text-xs font-bold hover:bg-[#11443c] transition-all duration-200 flex items-center justify-center gap-2"
                             >
                                 <span wire:loading.remove wire:target="registerContributor">Register</span>
                                 <span wire:loading wire:target="registerContributor" class="flex items-center gap-2">
@@ -1184,7 +1184,7 @@
 
                     <a
                         href="{{ route('hub.show', $activeVideo->slug) }}"
-                        class="inline-flex items-center gap-1 rounded-full bg-[#0a2d27] px-4 py-2 text-xs font-bold text-white shrink-0 hover:bg-[#11443c]"
+                        class="inline-flex items-center gap-1 rounded-full bg-[#7c3aed] px-4 py-2 text-xs font-bold text-white shrink-0 hover:bg-[#11443c]"
                     >
                         Full Details <i class="fa-solid fa-arrow-right text-[10px]"></i>
                     </a>

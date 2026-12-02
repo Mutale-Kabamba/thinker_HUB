@@ -161,7 +161,7 @@
         <div style="display:flex;justify-content:space-between;align-items:center;padding:0.65rem 1rem;border-bottom:1px solid #e5e7eb;gap:0.5rem;">
             <p style="margin:0;font-size:0.85rem;font-weight:600;color:#1f2937;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1;" x-text="viewerName"></p>
             <template x-if="viewerType === 'pdf' && viewerRawUrl.includes('/file/view/material/')">
-                <a :href="'/materials/' + viewerRawUrl.split('/').pop() + '/read'" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm transition" style="text-decoration:none;">
+                <a :href="'/materials/' + viewerRawUrl.split('/').pop() + '/read'" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-sm transition" style="text-decoration:none;">
                     <i class="fa-solid fa-book-open"></i>
                     <span>Reader (+XP)</span>
                 </a>
@@ -198,7 +198,7 @@
             <template x-if="viewerType === 'presentation'">
                 <div style="text-align:center;padding:2.5rem 1.5rem;align-self:center;">
                     <div style="display:flex;justify-content:center;margin-bottom:0.5rem;">
-                        <x-heroicon-o-presentation-chart-bar style="width:3rem;height:3rem;color:#0d9488;" />
+                        <x-heroicon-o-presentation-chart-bar style="width:3rem;height:3rem;color:#7c3aed;" />
                     </div>
                     <p style="font-size:1rem;font-weight:700;color:#1f2937;margin:0.6rem 0 0.2rem;">Presentation</p>
                     <p style="font-size:0.82rem;color:#6b7280;margin:0 0 1.1rem;word-break:break-word;" x-text="viewerName"></p>

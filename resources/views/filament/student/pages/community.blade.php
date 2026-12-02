@@ -60,7 +60,7 @@
                         class="w-full flex items-center justify-center gap-1 sm:gap-1.5 px-1 xs:px-2 sm:px-3 py-1.5 sm:py-2 rounded-full text-[11px] xs:text-xs sm:text-sm font-bold transition-all cursor-pointer {{ $isResults ? 'bg-[#008069] text-white shadow-xs border border-[#008069]' : 'bg-white dark:bg-[#111b21] text-gray-700 dark:text-gray-200 border border-gray-200/90 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/80 shadow-2xs' }}"
                         @if($isResults) style="background-color: #008069 !important; color: #ffffff !important; border-color: #008069 !important;" @endif
                     >
-                        <x-heroicon-s-chart-bar class="w-3.5 h-3.5 shrink-0 {{ $isResults ? 'text-white' : 'text-teal-600 dark:text-teal-400' }}" />
+                        <x-heroicon-s-chart-bar class="w-3.5 h-3.5 shrink-0 {{ $isResults ? 'text-white' : 'text-purple-600 dark:text-purple-400' }}" />
                         <span class="truncate">Score Board</span>
                     </button>
 
@@ -186,7 +186,7 @@
                                     $groupedReactions = $msg->getGroupedReactions(auth()->id());
                                     $author = $msg->user;
                                     $authorName = $author ? ($author->first_name ?: $author->name) : 'Participant';
-                                    $palette = $author?->chatColorPalette() ?? ['name_color' => '#0d9488'];
+                                    $palette = $author?->chatColorPalette() ?? ['name_color' => '#7c3aed'];
                                 @endphp
                                 <div class="flex {{ $isMe ? 'justify-end' : 'justify-start' }} w-full" wire:key="msg-{{ $msg->id }}">
                                     <div 
@@ -199,7 +199,7 @@
                                     >
                                         {{-- Compact Sender Name (Both Sent & Received) --}}
                                         <div class="flex items-center justify-between gap-2 mb-0.5">
-                                            <span class="text-[11px] font-bold leading-none {{ $isMe ? 'text-emerald-800 dark:text-emerald-300' : 'text-teal-600 dark:text-teal-400' }}" style="{{ ! $isMe && isset($palette['name_color']) ? 'color:' . $palette['name_color'] . ';' : '' }}">
+                                            <span class="text-[11px] font-bold leading-none {{ $isMe ? 'text-emerald-800 dark:text-emerald-300' : 'text-purple-600 dark:text-purple-400' }}" style="{{ ! $isMe && isset($palette['name_color']) ? 'color:' . $palette['name_color'] . ';' : '' }}">
                                                 {{ $isMe ? 'You' : $authorName }}
                                             </span>
                                         </div>

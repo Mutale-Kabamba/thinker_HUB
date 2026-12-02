@@ -1,15 +1,15 @@
 <x-guest-layout>
-    <div class="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+    <div class="w-full max-w-2xl rounded-[2rem] border-2 bg-white p-6 sm:p-8" style="border-color: #ddd6fe; box-shadow: 0 20px 45px -20px rgba(91, 33, 182, 0.16);">
         <div class="mb-6 flex items-start justify-between gap-3">
-            <a href="{{ route('home') }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:border-teal-300 hover:text-teal-600 dark:border-slate-700 dark:text-slate-400 dark:hover:border-teal-700 dark:hover:text-teal-400" aria-label="Back to home">
+            <a href="{{ route('home') }}" class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-purple-200 bg-purple-50/50 transition hover:bg-purple-100" style="color: #7c3aed;" aria-label="Back to home">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                     <path d="M9.293 2.293a1 1 0 011.414 0l7 7a1 1 0 01-1.414 1.414L16 10.414V17a1 1 0 01-1 1h-3a1 1 0 01-1-1v-3H9v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-6.586l-.293.293a1 1 0 01-1.414-1.414l7-7z" />
                 </svg>
             </a>
-            <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-teal-600">Account Setup</p>
-            <h1 class="mt-2 text-2xl font-bold text-slate-900 dark:text-slate-100">Create Your Account</h1>
-            <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Register to enroll in curated courses and start upskilling on your path.</p>
+            <div class="text-right">
+                <p class="text-xs font-extrabold uppercase tracking-[0.18em]" style="color: #f97316;">Account Setup</p>
+                <h1 class="et-serif mt-1.5 text-2xl sm:text-3xl font-extrabold text-slate-900">Create Your Account</h1>
+                <p class="mt-1.5 text-xs sm:text-sm text-slate-500">Register to enroll in curated courses and start upskilling on your path.</p>
             </div>
         </div>
 
@@ -253,7 +253,7 @@
                     {{ __('Already registered? Login') }}
                 </a>
 
-                <x-primary-button id="register-submit-btn" class="justify-center rounded-xl bg-teal-600 px-6 py-2.5 text-[0.75rem] hover:bg-teal-700 focus:ring-teal-500">
+                <x-primary-button id="register-submit-btn" class="justify-center px-7 py-3 text-xs">
                     {{ __('Create Account') }}
                 </x-primary-button>
             </div>

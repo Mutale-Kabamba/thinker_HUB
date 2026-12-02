@@ -174,24 +174,24 @@
             padding: 0.15em 0.4em;
             border-radius: 0.35rem;
             background-color: rgba(15, 23, 42, 0.07);
-            color: #0f766e;
+            color: #6d28d9;
             font-weight: 600;
         }
         .dark .ai-markdown-bubble code:not(pre code) {
             background-color: rgba(255, 255, 255, 0.12);
-            color: #5eead4;
+            color: #c4b5fd;
         }
         .ai-markdown-bubble pre {
             background-color: #0f172a; color: #f8fafc; border-radius: 0.5rem; padding: 0.75rem 0.9rem; overflow-x: auto; font-size: 0.82em; margin: 0.5rem 0;
         }
         .ai-markdown-bubble pre code { background: transparent !important; color: inherit !important; padding: 0 !important; }
-        .ai-markdown-bubble blockquote { border-left: 3px solid #0d9488; padding-left: 0.75rem; margin: 0.5rem 0; font-style: italic; opacity: 0.85; }
-        .ai-markdown-bubble a { color: #0d9488; text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
-        .dark .ai-markdown-bubble a { color: #2dd4bf; }
+        .ai-markdown-bubble blockquote { border-left: 3px solid #7c3aed; padding-left: 0.75rem; margin: 0.5rem 0; font-style: italic; opacity: 0.85; }
+        .ai-markdown-bubble a { color: #7c3aed; text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
+        .dark .ai-markdown-bubble a { color: #a78bfa; }
         .ai-markdown-bubble hr { border: 0; border-top: 1px solid rgba(148, 163, 184, 0.3); margin: 0.75rem 0; }
 
         .ai-user-bubble {
-            background-color: #0f766e !important;
+            background-color: #6d28d9 !important;
             color: #ffffff !important;
             border-radius: 1.25rem 1.25rem 0.25rem 1.25rem !important;
             padding: 0.75rem 1rem !important;
@@ -219,13 +219,13 @@
         <div class="ai-sessions-sidebar ai-panel-box hidden lg:flex lg:col-span-1 bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm">
             <div class="p-4 pb-3 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between flex-shrink-0">
                 <div class="flex items-center space-x-2">
-                    <x-heroicon-o-chat-bubble-left-right class="w-5 h-5 text-teal-600 dark:text-teal-400" />
+                    <x-heroicon-o-chat-bubble-left-right class="w-5 h-5 text-purple-600 dark:text-purple-400" />
                     <span class="font-semibold text-sm text-gray-900 dark:text-white">Sessions</span>
                 </div>
                 <button
                     type="button"
                     wire:click="startNewConversation"
-                    class="inline-flex items-center space-x-1 px-2.5 py-1 text-xs font-medium rounded-lg bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 hover:bg-teal-100 dark:hover:bg-teal-900 transition cursor-pointer"
+                    class="inline-flex items-center space-x-1 px-2.5 py-1 text-xs font-medium rounded-lg bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900 transition cursor-pointer"
                     title="Start New Study Session"
                 >
                     <x-heroicon-o-plus class="w-3.5 h-3.5" />
@@ -238,7 +238,7 @@
                 @forelse ($conversations as $conv)
                     <div
                         wire:key="conv-{{ $conv->id }}"
-                        class="group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition cursor-pointer {{ $conversationId === $conv->id ? 'bg-teal-500/10 text-teal-700 dark:text-teal-300 font-medium border border-teal-500/30' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800' }}"
+                        class="group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs transition cursor-pointer {{ $conversationId === $conv->id ? 'bg-purple-500/10 text-purple-700 dark:text-purple-300 font-medium border border-purple-500/30' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800' }}"
                     >
                         <button
                             type="button"
@@ -284,7 +284,7 @@
             <div class="w-full max-w-sm max-h-[80vh] bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-2xl flex flex-col overflow-hidden">
                 <div class="p-3.5 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between flex-shrink-0">
                     <div class="flex items-center space-x-2">
-                        <x-heroicon-o-chat-bubble-left-right class="w-5 h-5 text-teal-600 dark:text-teal-400" />
+                        <x-heroicon-o-chat-bubble-left-right class="w-5 h-5 text-purple-600 dark:text-purple-400" />
                         <span class="font-bold text-sm text-gray-900 dark:text-white">Past Study Sessions</span>
                     </div>
                     <div class="flex items-center space-x-1.5">
@@ -292,7 +292,7 @@
                             type="button"
                             wire:click="startNewConversation"
                             x-on:click="showMobileSessions = false"
-                            class="inline-flex items-center space-x-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-teal-50 dark:bg-teal-950 text-teal-700 dark:text-teal-300 hover:bg-teal-100 transition cursor-pointer"
+                            class="inline-flex items-center space-x-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 hover:bg-purple-100 transition cursor-pointer"
                         >
                             <x-heroicon-o-plus class="w-3.5 h-3.5" />
                             <span>New</span>
@@ -312,7 +312,7 @@
                     @forelse ($conversations as $conv)
                         <div
                             wire:key="m-conv-{{ $conv->id }}"
-                            class="flex items-center justify-between px-3 py-2 rounded-xl text-xs transition cursor-pointer {{ $conversationId === $conv->id ? 'bg-teal-500/10 text-teal-700 dark:text-teal-300 font-semibold border border-teal-500/30' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800' }}"
+                            class="flex items-center justify-between px-3 py-2 rounded-xl text-xs transition cursor-pointer {{ $conversationId === $conv->id ? 'bg-purple-500/10 text-purple-700 dark:text-purple-300 font-semibold border border-purple-500/30' : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800' }}"
                         >
                             <button
                                 type="button"
@@ -350,7 +350,7 @@
             <div class="px-3.5 py-2.5 sm:p-4 bg-gray-50/80 dark:bg-gray-800/60 border-b border-gray-200 dark:border-gray-800 flex flex-col gap-2 flex-shrink-0">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center space-x-2 min-w-0">
-                        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+                        <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
                             <x-heroicon-o-sparkles class="w-4 h-4" />
                         </div>
                         <div class="truncate">
@@ -367,7 +367,7 @@
                             class="lg:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 shadow-2xs hover:bg-gray-50 transition cursor-pointer"
                             title="View Study Sessions"
                         >
-                            <x-heroicon-o-chat-bubble-left-right class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                            <x-heroicon-o-chat-bubble-left-right class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                             <span>Sessions ({{ $conversations->count() }})</span>
                         </button>
 
@@ -378,7 +378,7 @@
                             title="Unpin to Floating Bot on Dashboard"
                             aria-label="Unpin"
                         >
-                            <x-heroicon-o-arrows-pointing-out class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                            <x-heroicon-o-arrows-pointing-out class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                         </button>
 
                         <button
@@ -387,7 +387,7 @@
                             class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs font-semibold transition cursor-pointer border border-gray-200 dark:border-gray-700 shadow-2xs shrink-0"
                             title="Unpin from full page and switch to floating chat bot on dashboard"
                         >
-                            <x-heroicon-o-arrows-pointing-out class="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                            <x-heroicon-o-arrows-pointing-out class="w-4 h-4 text-purple-600 dark:text-purple-400" />
                             <span>Unpin to Floating Bot</span>
                         </button>
                     </div>
@@ -397,14 +397,14 @@
                 @if ($materials->isNotEmpty())
                     <div class="flex items-center space-x-1.5 min-w-0 pt-0.5 border-t border-gray-100 dark:border-gray-800/60 lg:border-t-0 lg:pt-0">
                         <label for="material-select" class="text-[11px] sm:text-xs text-gray-500 dark:text-gray-400 flex items-center space-x-1 shrink-0 font-medium">
-                            <x-heroicon-o-paper-clip class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                            <x-heroicon-o-paper-clip class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                             <span class="hidden sm:inline">Grounding Context:</span>
                             <span class="sm:hidden">Context:</span>
                         </label>
                         <select
                             id="material-select"
                             wire:model="selectedMaterialId"
-                            class="text-[11px] sm:text-xs rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-teal-500 focus:border-teal-500 py-1 pl-2 pr-7 truncate flex-1 max-w-full sm:max-w-xs"
+                            class="text-[11px] sm:text-xs rounded-lg border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-white focus:ring-purple-500 focus:border-purple-500 py-1 pl-2 pr-7 truncate flex-1 max-w-full sm:max-w-xs"
                         >
                             <option value="">General Course Context</option>
                             @foreach ($materials as $mat)
@@ -436,7 +436,7 @@
             >
                 @if ($messages->isEmpty())
                     <div class="max-w-xl mx-auto py-3 sm:py-8 text-center px-1 sm:px-4">
-                        <div class="w-10 h-10 sm:w-14 sm:h-14 mx-auto rounded-2xl bg-teal-50 dark:bg-teal-950 text-teal-600 dark:text-teal-400 flex items-center justify-center mb-2 sm:mb-4 border border-teal-200 dark:border-teal-800">
+                        <div class="w-10 h-10 sm:w-14 sm:h-14 mx-auto rounded-2xl bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-2 sm:mb-4 border border-purple-200 dark:border-purple-800">
                             <x-heroicon-o-academic-cap class="w-5 h-5 sm:w-7 sm:h-7" />
                         </div>
                         <h3 class="text-sm sm:text-base font-bold text-gray-900 dark:text-white">How can I help you study today?</h3>
@@ -449,25 +449,25 @@
                             <button
                                 type="button"
                                 wire:click="sendMessage('Quiz me on my enrolled course topics')"
-                                class="inline-flex items-center space-x-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-teal-500 text-gray-700 dark:text-gray-300 transition shadow-2xs hover:shadow-xs cursor-pointer text-left sm:text-center w-full sm:w-auto"
+                                class="inline-flex items-center space-x-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-purple-500 text-gray-700 dark:text-gray-300 transition shadow-2xs hover:shadow-xs cursor-pointer text-left sm:text-center w-full sm:w-auto"
                             >
-                                <x-heroicon-o-question-mark-circle class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-600 dark:text-teal-400 shrink-0" />
+                                <x-heroicon-o-question-mark-circle class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-600 dark:text-purple-400 shrink-0" />
                                 <span>Quiz me on my enrolled course topics</span>
                             </button>
                             <button
                                 type="button"
                                 wire:click="sendMessage('Explain my mistakes from my last completed quiz')"
-                                class="inline-flex items-center space-x-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-teal-500 text-gray-700 dark:text-gray-300 transition shadow-2xs hover:shadow-xs cursor-pointer text-left sm:text-center w-full sm:w-auto"
+                                class="inline-flex items-center space-x-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-purple-500 text-gray-700 dark:text-gray-300 transition shadow-2xs hover:shadow-xs cursor-pointer text-left sm:text-center w-full sm:w-auto"
                             >
-                                <x-heroicon-o-document-magnifying-glass class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-600 dark:text-teal-400 shrink-0" />
+                                <x-heroicon-o-document-magnifying-glass class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-600 dark:text-purple-400 shrink-0" />
                                 <span>Explain my mistakes from my last completed quiz</span>
                             </button>
                             <button
                                 type="button"
                                 wire:click="sendMessage('What classes do I have coming up?')"
-                                class="inline-flex items-center space-x-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-teal-500 text-gray-700 dark:text-gray-300 transition shadow-2xs hover:shadow-xs cursor-pointer text-left sm:text-center w-full sm:w-auto"
+                                class="inline-flex items-center space-x-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:border-purple-500 text-gray-700 dark:text-gray-300 transition shadow-2xs hover:shadow-xs cursor-pointer text-left sm:text-center w-full sm:w-auto"
                             >
-                                <x-heroicon-o-calendar-days class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-600 dark:text-teal-400 shrink-0" />
+                                <x-heroicon-o-calendar-days class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-600 dark:text-purple-400 shrink-0" />
                                 <span>What classes do I have coming up?</span>
                             </button>
                         </div>
@@ -484,8 +484,8 @@
                         @elseif ($msg->role === 'assistant')
                             <div class="flex justify-start" wire:key="msg-{{ $msg->id }}">
                                 <div class="max-w-[85%] rounded-2xl rounded-tl-sm px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white shadow-sm">
-                                    <div class="flex items-center space-x-1.5 text-xs font-semibold text-teal-700 dark:text-teal-400 mb-2 pb-1.5 border-b border-gray-100 dark:border-gray-700/60">
-                                        <x-heroicon-s-sparkles class="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                                    <div class="flex items-center space-x-1.5 text-xs font-semibold text-purple-700 dark:text-purple-400 mb-2 pb-1.5 border-b border-gray-100 dark:border-gray-700/60">
+                                        <x-heroicon-s-sparkles class="w-4 h-4 text-purple-600 dark:text-purple-400" />
                                         <span>Study Buddy</span>
                                     </div>
                                     <div class="ai-markdown-bubble text-gray-800 dark:text-gray-200">
@@ -501,7 +501,7 @@
                 <!-- Loading State Indicator -->
                 <div wire:loading wire:target="sendMessage" class="flex justify-start">
                     <div class="rounded-2xl rounded-tl-none px-4 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 text-xs flex items-center space-x-2 shadow-sm">
-                        <x-heroicon-o-arrow-path class="w-4 h-4 animate-spin text-teal-600" />
+                        <x-heroicon-o-arrow-path class="w-4 h-4 animate-spin text-purple-600" />
                         <span>Consulting course notes, schedule, and quiz rubrics...</span>
                     </div>
                 </div>
@@ -515,12 +515,12 @@
                         wire:model="message"
                         wire:loading.attr="disabled"
                         placeholder="Ask Study Buddy a question, request a quiz, or review code..."
-                        class="flex-1 px-3.5 sm:px-4 py-2.5 text-sm rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 disabled:opacity-60"
+                        class="flex-1 px-3.5 sm:px-4 py-2.5 text-sm rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 disabled:opacity-60"
                     />
                     <button
                         type="submit"
                         wire:loading.attr="disabled"
-                        class="p-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-50 text-white transition flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-teal-500/50 shadow-sm shrink-0 cursor-pointer"
+                        class="p-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white transition flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-purple-500/50 shadow-sm shrink-0 cursor-pointer"
                         title="Send Message"
                         aria-label="Send Message"
                     >
