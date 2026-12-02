@@ -325,12 +325,13 @@ class ModernEdtechThemeSmokeTest extends TestCase
             'is_open_enrollment' => true,
         ]);
 
-        // Public & Auth metadata checks (Mi Browser color-scheme protection, #7c3aed PWA theme-color, 100dvh)
+        // Public & Auth metadata checks (Mi Browser color-scheme protection, #7c3aed PWA theme-color, 100dvh, desktop preloader bypass)
         $this->get('/')
             ->assertOk()
             ->assertSee('<meta name="theme-color" content="#7c3aed">', false)
             ->assertSee('<meta name="apple-mobile-web-app-status-bar-style" content="default">', false)
-            ->assertSee('<meta name="color-scheme" content="light">', false);
+            ->assertSee('<meta name="color-scheme" content="light">', false)
+            ->assertSee('@media (min-width: 1024px)', false);
 
         $this->get('/login')
             ->assertOk()

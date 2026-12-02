@@ -56,6 +56,15 @@
         display: none !important;
     }
 
+    @media (min-width: 1024px) {
+        .thinker-preloader-root {
+            display: none !important;
+            opacity: 0 !important;
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+    }
+
     .preloader-container {
         display: flex;
         flex-direction: column;
@@ -246,6 +255,15 @@
         if (preloader.parentNode) {
             preloader.parentNode.removeChild(preloader);
         }
+    }
+
+    const isDesktopViewport = window.matchMedia
+        ? window.matchMedia('(min-width: 1024px)').matches
+        : window.innerWidth >= 1024;
+
+    if (isDesktopViewport) {
+        immediateDismiss();
+        return;
     }
 
     try {
