@@ -487,7 +487,10 @@ class ModernEdtechThemeSmokeTest extends TestCase
             ->assertOk()
             ->assertSee('id="tour-student-continue"', false)
             ->assertSee('Self-Paced SCORM Track')
-            ->assertDontSee('Live Cohort Bootcamp', false)
             ->assertSee('Offline Library');
+
+        \Livewire\Livewire::test(\App\Livewire\Student\ContinueLearningWidget::class)
+            ->assertSee('Self-Paced SCORM Track')
+            ->assertDontSee('Live Cohort Bootcamp');
     }
 }
