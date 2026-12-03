@@ -5,14 +5,14 @@ return [
     |--------------------------------------------------------------------------
     | Temporary file uploads
     |--------------------------------------------------------------------------
-    | Partial config (merged over Livewire's package defaults): raise the
-    | temporary upload cap so video files up to 30 MB survive Livewire's
-    | validation. Kept deliberately below php.ini upload_max_filesize /
-    | post_max_size (both 40M on this machine).
+    | Raise Livewire's temporary upload validation cap so video lessons and
+    | SCORM/xAPI ZIP packages up to 64 MB succeed. Ensure php.ini (and
+    | public/.user.ini on PHP-FPM) sets upload_max_filesize >= 64M and
+    | post_max_size >= 72M.
     */
     'temporary_file_upload' => [
         'disk' => env('LIVEWIRE_TMP_DISK', 'local'),
-        'rules' => 'required|file|max:30720',
+        'rules' => 'required|file|max:65536',
     ],
     'navigate' => [
     'show_progress_bar' => true,

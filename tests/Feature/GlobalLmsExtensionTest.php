@@ -135,6 +135,7 @@ class GlobalLmsExtensionTest extends TestCase
 XML);
         $zip->addFromString('index.html', '<html><body>SCORM Content</body></html>');
         $zip->addFromString('./styles.css', 'body { margin: 0; }');
+        $zip->addFromString('media/clip.mp4', '0123456789ABCDEF');
         $zip->close();
 
         $service = app(ScormPackageService::class);
@@ -147,7 +148,7 @@ XML);
 
         $student = User::factory()->create(['role' => 'student', 'is_active' => true]);
 
-        // Verify same-origin SCORM content route serves HTML and normalized assets cleanly
+        // Verify same-origin SCORM content route serves HTML, normalized assets, and HTTP 206 byte ranges for video
         $this->actingAs($student)
             ->get(route('scorm.content', ['package' => $package->id, 'path' => './index.html']))
             ->assertOk()
@@ -156,6 +157,12 @@ XML);
             ->get(route('scorm.content', ['package' => $package->id, 'path' => 'styles.css']))
             ->assertOk()
             ->assertSee('body { margin: 0; }');
+        $this->actingAs($student)
+            ->withHeaders(['Range' => 'bytes=0-3'])
+            ->get(route('scorm.content', ['package' => $package->id, 'path' => 'media/clip.mp4']))
+            ->assertStatus(206)
+            ->assertHeader('Content-Range', 'bytes 0-3/16')
+            ->assertSee('0123');
 
         // Verify SCORM player Alpine x-data attribute is never truncated by unescaped double quotes
         $renderedPlayer = view('livewire.scorm-player', [
@@ -192,6 +199,20 @@ XML);
         $this->assertEquals(94.0, (float) $attempt->score_raw);
         $this->assertSame('slide_08', $attempt->lesson_location);
         $this->assertNotNull($attempt->completed_at);
+
+        // Reviewing an already-completed lesson must NOT downgrade status back to incomplete
+        $this->actingAs($student)
+            ->postJson(route('scorm.commit', $attempt), [
+                'cmi' => [
+                    'cmi.core.lesson_status' => 'incomplete',
+                    'cmi.core.lesson_location' => 'slide_01',
+                ],
+            ])
+            ->assertOk()
+            ->assertJson([
+                'lesson_status' => 'passed',
+                'completed' => true,
+            ]);
 
         // Test xAPI statement ingestion
         $this->actingAs($student)

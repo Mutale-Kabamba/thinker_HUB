@@ -152,8 +152,19 @@ class HybridCourseModeSeparationTest extends TestCase
         Livewire::test(CoursePlayer::class, ['course' => $course])
             ->assertSet('activeLesson.id', $lessons[0]->id)
             ->assertSee('Module 1: Word Essentials')
-            ->dispatch('scormCompleted')
+            ->dispatch('scormCompleted', lessonId: $lessons[0]->id)
+            ->assertSet('activeLesson.id', $lessons[1]->id)
+            // Selecting Lesson 1 again for review keeps it completed and advances dynamically on scormNextLesson
+            ->call('selectLesson', $lessons[0]->id)
+            ->assertSet('activeLesson.id', $lessons[0]->id)
+            ->dispatch('scormNextLesson', lessonId: $lessons[0]->id)
             ->assertSet('activeLesson.id', $lessons[1]->id);
+
+        $this->assertDatabaseHas('lesson_progress', [
+            'user_id' => $student->id,
+            'lesson_id' => $lessons[0]->id,
+            'is_completed' => true,
+        ]);
 
         // Deleting the package cleans up all 17 lessons and all 7 auto-created sections
         $package->delete();

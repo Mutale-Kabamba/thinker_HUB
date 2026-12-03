@@ -54,12 +54,14 @@ class ListScormPackages extends ListRecords
                         ->label('SCORM 1.2 / 2004 or xAPI ZIP Archive')
                         ->disk('local')
                         ->directory('scorm-uploads')
+                        ->maxSize(65536)
                         ->acceptedFileTypes([
                             'application/zip',
                             'application/x-zip',
                             'application/x-zip-compressed',
                             'multipart/x-zip',
                         ])
+                        ->helperText('Max 64 MB. Requires PHP upload_max_filesize >= 64M on the running server.')
                         ->required(),
                 ])
                 ->action(function (array $data): void {

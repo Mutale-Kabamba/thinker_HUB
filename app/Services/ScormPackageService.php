@@ -315,6 +315,29 @@ class ScormPackageService
             };
         }
 
+        $alreadyCompletedOnAttempt = $attempt->isCompletedOrPassed();
+        $alreadyCompletedOnLesson = $attempt->lesson_id && $attempt->user_id
+            ? \App\Models\LessonProgress::query()
+                ->where('user_id', $attempt->user_id)
+                ->where('lesson_id', $attempt->lesson_id)
+                ->where('is_completed', true)
+                ->exists()
+            : false;
+
+        if (isset($updates['lesson_status'])) {
+            $incomingStatus = $updates['lesson_status'];
+            $isTerminalIncoming = in_array($incomingStatus, ['completed', 'passed'], true);
+
+            // Prevent SCO review loads from downgrading an already-completed lesson back to incomplete/not attempted.
+            if (($alreadyCompletedOnAttempt || $alreadyCompletedOnLesson) && ! $isTerminalIncoming) {
+                $updates['lesson_status'] = $attempt->lesson_status && in_array($attempt->lesson_status, ['completed', 'passed'], true)
+                    ? $attempt->lesson_status
+                    : 'completed';
+            }
+        } elseif ($alreadyCompletedOnLesson && ! $alreadyCompletedOnAttempt) {
+            $updates['lesson_status'] = 'completed';
+        }
+
         if (isset($updates['lesson_status']) && in_array($updates['lesson_status'], ['completed', 'passed'], true) && $attempt->completed_at === null) {
             $updates['completed_at'] = now();
         }

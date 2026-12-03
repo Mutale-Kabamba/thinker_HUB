@@ -96,12 +96,42 @@ class ScormRuntimeController extends Controller
         };
 
         $contents = $disk->get($fullPath);
-
-        return response($contents, 200, [
+        $size = strlen($contents);
+        $baseHeaders = [
             'Content-Type' => $mime,
             'Cache-Control' => 'private, max-age=3600',
+            'Accept-Ranges' => 'bytes',
             'X-Frame-Options' => 'SAMEORIGIN',
-        ]);
+        ];
+
+        $rangeHeader = $request->header('Range');
+        if ($rangeHeader && $size > 0 && preg_match('/bytes=(\d*)-(\d*)/i', $rangeHeader, $m)) {
+            $start = $m[1] !== '' ? (int) $m[1] : 0;
+            $end = $m[2] !== '' ? min((int) $m[2], $size - 1) : ($size - 1);
+
+            if ($m[1] === '' && $m[2] !== '') {
+                $suffixLen = min((int) $m[2], $size);
+                $start = $size - $suffixLen;
+                $end = $size - 1;
+            }
+
+            if ($start > $end || $start >= $size) {
+                return response('', 416, array_merge($baseHeaders, [
+                    'Content-Range' => "bytes */{$size}",
+                ]));
+            }
+
+            $length = ($end - $start) + 1;
+
+            return response(substr($contents, $start, $length), 206, array_merge($baseHeaders, [
+                'Content-Length' => (string) $length,
+                'Content-Range' => "bytes {$start}-{$end}/{$size}",
+            ]));
+        }
+
+        return response($contents, 200, array_merge($baseHeaders, [
+            'Content-Length' => (string) $size,
+        ]));
     }
 
     /**

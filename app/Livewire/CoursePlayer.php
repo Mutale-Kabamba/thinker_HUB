@@ -200,14 +200,30 @@ class CoursePlayer extends Component
     }
 
     #[On('scormCompleted')]
-    public function handleScormCompleted(?ProgressionService $progressionService = null): void
+    public function handleScormCompleted(?int $lessonId = null, ?ProgressionService $progressionService = null): void
     {
         if ($this->activeLesson && $this->activeLesson->type === 'scorm') {
+            if ($lessonId !== null && (int) $this->activeLesson->id !== (int) $lessonId) {
+                return;
+            }
+
             $this->advance($progressionService ?? app(ProgressionService::class));
             return;
         }
 
         $this->refreshProgressData();
+    }
+
+    #[On('scormNextLesson')]
+    public function handleScormNextLesson(?int $lessonId = null, ?ProgressionService $progressionService = null): void
+    {
+        if (! $this->activeLesson || ($lessonId !== null && (int) $this->activeLesson->id !== (int) $lessonId)) {
+            return;
+        }
+
+        $this->course->load(['sections.lessons', 'lessons.scormPackage']);
+        $this->refreshProgressData();
+        $this->goToAdjacentLesson('next', $progressionService);
     }
 
     protected function advance(ProgressionService $progressionService)
@@ -218,14 +234,16 @@ class CoursePlayer extends Component
         }
 
         $next = $progressionService->completeAndAdvance($user, $this->activeLesson);
+        $this->course->load(['sections.lessons', 'lessons.scormPackage']);
         $this->refreshProgressData();
 
         if ($next) {
+            $next->load('scormPackage');
             $this->activeLesson = $next;
             $this->dispatch('lesson-changed', ['lessonId' => $next->id]);
             $this->dispatch('notify', [
                 'type' => 'success',
-                'message' => 'Lesson completed! Next lesson unlocked.',
+                'message' => 'Lesson completed! Next lesson autoloaded.',
             ]);
         } else {
             $this->dispatch('notify', [
