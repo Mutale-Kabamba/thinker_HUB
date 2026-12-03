@@ -85,6 +85,23 @@ return [
             ],
         ],
 
+        'cloudflare' => [
+            'driver' => 'openai-compatible',
+            'key' => env('CLOUDFLARE_AI_API_TOKEN'),
+            'url' => env('CLOUDFLARE_AI_URL') ?: (
+                filled(env('CLOUDFLARE_ACCOUNT_ID'))
+                    ? 'https://api.cloudflare.com/client/v4/accounts/'.trim((string) env('CLOUDFLARE_ACCOUNT_ID')).'/ai/v1'
+                    : null
+            ),
+            'models' => [
+                'text' => [
+                    'default' => env('CLOUDFLARE_AI_MODEL', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'),
+                    'cheapest' => env('CLOUDFLARE_AI_CHEAPEST_MODEL', '@cf/meta/llama-3.1-8b-instruct'),
+                    'smartest' => env('CLOUDFLARE_AI_MODEL', '@cf/meta/llama-3.3-70b-instruct-fp8-fast'),
+                ],
+            ],
+        ],
+
         'cohere' => [
             'driver' => 'cohere',
             'key' => env('COHERE_API_KEY'),

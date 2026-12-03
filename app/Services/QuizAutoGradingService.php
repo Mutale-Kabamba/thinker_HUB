@@ -32,7 +32,8 @@ class QuizAutoGradingService
         return ! empty($this->apiKey)
             || ! empty(config('services.gemini.api_key'))
             || ! empty(config('ai.providers.gemini.key'))
-            || ! empty(config('ai.providers.openai.key'));
+            || ! empty(config('ai.providers.openai.key'))
+            || (! empty(config('ai.providers.cloudflare.key')) && ! empty(config('ai.providers.cloudflare.url')));
     }
 
     /**

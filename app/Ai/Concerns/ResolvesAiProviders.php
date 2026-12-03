@@ -23,6 +23,14 @@ trait ResolvesAiProviders
     {
         $providers = [];
 
+        $cloudflareConfigured = ! empty(config('ai.providers.cloudflare.key'))
+            && ! empty(config('ai.providers.cloudflare.url'));
+        $preferCloudflare = strtolower((string) config('ai.default', 'gemini')) === 'cloudflare';
+
+        if ($cloudflareConfigured && $preferCloudflare) {
+            $providers[] = 'cloudflare';
+        }
+
         if (! empty(config('ai.providers.gemini.key')) || ! empty(config('services.gemini.api_key'))) {
             $seenModels = [];
 
@@ -43,6 +51,10 @@ trait ResolvesAiProviders
 
                 $providers[] = $providerName;
             }
+        }
+
+        if ($cloudflareConfigured && ! $preferCloudflare) {
+            $providers[] = 'cloudflare';
         }
 
         if (! empty(config('ai.providers.openai.key'))) {
