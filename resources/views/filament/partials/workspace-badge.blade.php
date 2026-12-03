@@ -92,17 +92,38 @@
 @endphp
 
 @if ($position === 'sidebar')
-    <div class="hub-sidebar-badge-wrapper my-1 px-1">
-        <div class="hub-sidebar-badge flex items-center justify-center gap-2 w-full py-1.5 px-3 rounded-lg text-xs font-semibold tracking-wide transition-all shadow-2xs"
-             style="background: {{ $roleInfo['bg'] }}; color: {{ $roleInfo['color'] }}; border: 1px solid {{ $roleInfo['border'] }};">
-            <span class="hub-badge-dot inline-block w-1.5 h-1.5 rounded-full animate-pulse"
-                  style="background: {{ $roleInfo['dot'] ?? $roleInfo['color'] }}; box-shadow: 0 0 6px {{ $roleInfo['dot'] ?? $roleInfo['color'] }};"></span>
-            <i class="fa-solid {{ $roleInfo['icon'] }} text-[11px]"></i>
-            <span class="truncate">{{ $roleInfo['label'] }}</span>
+    <div class="hub-sidebar-rail-head" x-data="{}">
+        <div
+            class="hub-sidebar-brand-row"
+            x-bind:class="{ 'is-collapsed': !$store.sidebar.isOpen }"
+        >
+            <div class="hub-sidebar-brand-mark" title="{{ $roleInfo['label'] }}">
+                <i class="fa-solid {{ $roleInfo['icon'] }}" style="font-size: 0.9rem;"></i>
+            </div>
+
+            <div class="hub-sidebar-brand-text" x-show="$store.sidebar.isOpen" x-transition.opacity.duration.150ms>
+                <span class="hub-sidebar-brand-title">{{ strtoupper($roleInfo['short']) }}</span>
+                <span class="hub-sidebar-brand-sub">{{ $roleInfo['label'] }}</span>
+            </div>
+
+            <button
+                type="button"
+                x-on:click="$store.sidebar.isOpen ? $store.sidebar.close() : $store.sidebar.open()"
+                class="hub-sidebar-rail-toggle hidden lg:inline-flex"
+                x-bind:aria-label="$store.sidebar.isOpen ? 'Collapse navigation rail' : 'Expand navigation rail'"
+                x-bind:title="$store.sidebar.isOpen ? 'Collapse rail' : 'Expand rail'"
+            >
+                <svg x-show="$store.sidebar.isOpen" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+                <svg x-show="!$store.sidebar.isOpen" x-cloak class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+            </button>
         </div>
-        <button 
+
+        <button
             type="button"
-            x-data="{}"
             x-on:click="$store.sidebar.isOpen = false; $store.sidebar.close(); document.querySelectorAll('.fi-sidebar, .fi-main-sidebar').forEach(el => el.classList.remove('fi-sidebar-open'))"
             class="hub-sidebar-mobile-close lg:hidden fixed top-3 right-3 z-9999 flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white border border-slate-200/80 dark:border-slate-700/80 shadow-xs cursor-pointer transition-all active:scale-95"
             aria-label="Close navigation"

@@ -47,6 +47,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->font('Plus Jakarta Sans', url: 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap')
             ->spa()
+            ->sidebarCollapsibleOnDesktop()
             ->databaseNotifications()
             ->databaseNotificationsPolling(null)
             ->errorNotifications(false)
@@ -107,8 +108,12 @@ class AdminPanelProvider extends PanelProvider
                 fn (): string => view('partials.pwa-register')->render(),
             )
             ->renderHook(
-                PanelsRenderHook::SIDEBAR_NAV_START,
+                PanelsRenderHook::SIDEBAR_START,
                 fn (): string => view('filament.partials.workspace-badge', ['position' => 'sidebar'])->render(),
+            )
+            ->renderHook(
+                PanelsRenderHook::SIDEBAR_FOOTER,
+                fn (): string => view('filament.partials.sidebar-user-card')->render(),
             )
             ->renderHook(
                 PanelsRenderHook::TOPBAR_END,

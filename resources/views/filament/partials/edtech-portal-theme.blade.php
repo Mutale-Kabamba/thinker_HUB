@@ -68,66 +68,586 @@
         border-bottom-color: #2a2447 !important;
     }
 
-    /* Crisp white sidebar with purple active indicator */
-    body.fi-body .fi-sidebar {
-        background: #ffffff !important;
-        border-right: 1px solid #ede9fe !important;
+    /* =========================================================================
+       MINIMAL FLOATING PILL SIDEBAR (LIGHT & DARK, EXPANDED & COLLAPSED RAIL)
+       ========================================================================= */
+    body.fi-body .fi-sidebar,
+    body.fi-body .fi-main-sidebar {
+        background: #fafafc !important;
+        border-right: 1px solid #e6e4ef !important;
+        transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                    min-width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                    transform 250ms cubic-bezier(0.4, 0, 0.2, 1) !important;
     }
 
-    .dark body.fi-body .fi-sidebar {
-        background: #141024 !important;
-        border-right-color: #2a2447 !important;
+    .dark body.fi-body .fi-sidebar,
+    .dark body.fi-body .fi-main-sidebar {
+        background: #131218 !important;
+        border-color: rgba(255, 255, 255, 0.08) !important;
     }
 
-    body.fi-body .fi-sidebar-group-label {
-        font-size: 0.68rem !important;
-        font-weight: 800 !important;
-        letter-spacing: 0.12em !important;
-        color: #94a3b8 !important;
+    @media (max-width: 1023px) {
+        body.fi-body .fi-sidebar,
+        body.fi-body .fi-main-sidebar {
+            border-radius: 0 !important;
+        }
     }
 
-    body.fi-body .fi-sidebar-item-btn {
-        border-radius: 0.9rem !important;
-        padding-block: 0.55rem !important;
+    @media (min-width: 1024px) {
+        body.fi-body .fi-sidebar,
+        body.fi-body .fi-main-sidebar {
+            position: sticky !important;
+            top: 4rem !important;
+            height: calc(100dvh - 4rem) !important;
+            max-height: calc(100dvh - 4rem) !important;
+            margin: 0 !important;
+            padding-bottom: 0 !important;
+            border-radius: 0 !important;
+            border-top: none !important;
+            border-bottom: none !important;
+            border-left: none !important;
+            border-right: 1px solid #e6e4ef !important;
+            box-shadow: none !important;
+            overflow: visible !important;
+        }
+
+        .dark body.fi-body .fi-sidebar,
+        .dark body.fi-body .fi-main-sidebar {
+            border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+            box-shadow: none !important;
+        }
+
+        body.fi-body .fi-sidebar.fi-sidebar-open,
+        body.fi-body .fi-main-sidebar.fi-sidebar-open {
+            width: 16rem !important;
+            min-width: 16rem !important;
+        }
+
+        body.fi-body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open),
+        body.fi-body.fi-body-has-sidebar-collapsible-on-desktop .fi-main-sidebar:not(.fi-sidebar-open) {
+            width: 4.35rem !important;
+            min-width: 4.35rem !important;
+        }
     }
 
-    body.fi-body .fi-sidebar-item-btn:hover {
-        background: #f9f8fe !important;
-        color: #6d28d9 !important;
+    /* Sidebar top brand/workspace row + collapse toggle (pinned above scrollable nav) */
+    body.fi-body .hub-sidebar-rail-head {
+        padding: 0.75rem 0.75rem 0.65rem;
+        margin: 0;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+        flex-shrink: 0;
     }
 
-    body.fi-body .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
-    body.fi-body .fi-sidebar-item-active > .fi-sidebar-item-btn {
-        background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%) !important;
-        color: #6d28d9 !important;
-        box-shadow: inset 3px 0 0 #7c3aed !important;
+    .dark body.fi-body .hub-sidebar-rail-head {
+        border-bottom-color: rgba(255, 255, 255, 0.08);
     }
 
-    body.fi-body .fi-sidebar-item.fi-active .fi-sidebar-item-label,
-    body.fi-body .fi-sidebar-item-active .fi-sidebar-item-label,
-    body.fi-body .fi-sidebar-item.fi-active .fi-sidebar-item-icon,
-    body.fi-body .fi-sidebar-item-active .fi-sidebar-item-icon {
-        color: #6d28d9 !important;
+    body.fi-body .hub-sidebar-brand-row {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        min-height: 2.35rem;
+    }
+
+    body.fi-body .hub-sidebar-brand-row.is-collapsed {
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.45rem;
+    }
+
+    body.fi-body .hub-sidebar-brand-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 2.1rem;
+        height: 2.1rem;
+        border-radius: 0.65rem;
+        flex-shrink: 0;
+        background: #18181b;
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(24, 24, 27, 0.16);
+    }
+
+    .dark body.fi-body .hub-sidebar-brand-mark {
+        background: #f4f4f5;
+        color: #18181b;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    body.fi-body .hub-sidebar-brand-text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    body.fi-body .hub-sidebar-brand-title {
+        font-size: 0.82rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        line-height: 1.15;
+        color: #18181b;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .dark body.fi-body .hub-sidebar-brand-title {
+        color: #fafafa;
+    }
+
+    body.fi-body .hub-sidebar-brand-sub {
+        font-size: 0.67rem;
+        font-weight: 500;
+        color: #71717a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .dark body.fi-body .hub-sidebar-brand-sub {
+        color: #a1a1aa;
+    }
+
+    body.fi-body .fi-sidebar .hub-sidebar-rail-toggle {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 1.75rem;
+        height: 1.75rem;
+        border-radius: 9999px;
+        border: 1px solid #e4e4e7;
+        background: #ffffff;
+        color: #52525b;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    body.fi-body .fi-sidebar .hub-sidebar-rail-toggle:hover {
+        background: #f4f4f5;
+        color: #18181b;
+        border-color: #d4d4d8;
+    }
+
+    .dark body.fi-body .fi-sidebar .hub-sidebar-rail-toggle {
+        border-color: rgba(255, 255, 255, 0.12);
+        background: #1f1e26;
+        color: #a1a1aa;
+    }
+
+    .dark body.fi-body .fi-sidebar .hub-sidebar-rail-toggle:hover {
+        background: #2b2935;
+        color: #ffffff;
+    }
+
+    /* Navigation scroll & group dividers */
+    body.fi-body .fi-sidebar .fi-sidebar-nav {
+        padding: 0.75rem 0.75rem !important;
+        gap: 0.4rem !important;
+        scrollbar-width: none !important;
+        scrollbar-gutter: auto !important;
+    }
+
+    body.fi-body .fi-sidebar .fi-sidebar-nav::-webkit-scrollbar {
+        width: 0px !important;
+        height: 0px !important;
+        display: none !important;
+    }
+
+    body.fi-body .fi-sidebar .fi-sidebar-nav-groups {
+        margin-inline: 0 !important;
+        gap: 0.65rem !important;
+    }
+
+    body.fi-body .fi-sidebar .fi-sidebar-group + .fi-sidebar-group {
+        padding-top: 0.65rem !important;
+        border-top: 1px solid rgba(148, 163, 184, 0.16) !important;
+    }
+
+    .dark body.fi-body .fi-sidebar .fi-sidebar-group + .fi-sidebar-group {
+        border-top-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    body.fi-body .fi-sidebar .fi-sidebar-group-btn {
+        padding: 0.2rem 0.65rem 0.3rem !important;
+        margin-top: 0 !important;
+    }
+
+    body.fi-body .fi-sidebar .fi-sidebar-group-label {
+        font-size: 0.65rem !important;
         font-weight: 700 !important;
+        letter-spacing: 0.1em !important;
+        text-transform: uppercase !important;
+        color: #9ca3af !important;
     }
 
-    .dark body.fi-body .fi-sidebar-item-btn:hover {
-        background: rgba(124, 58, 237, 0.12) !important;
-        color: #ddd6fe !important;
+    .dark body.fi-body .fi-sidebar .fi-sidebar-group-label {
+        color: #71717a !important;
     }
 
-    .dark body.fi-body .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
-    .dark body.fi-body .fi-sidebar-item-active > .fi-sidebar-item-btn {
-        background: linear-gradient(135deg, rgba(124, 58, 237, 0.25) 0%, rgba(109, 40, 217, 0.18) 100%) !important;
-        color: #ede9fe !important;
-        box-shadow: inset 3px 0 0 #a78bfa !important;
+    /* Pill Nav Items & Signature Outlined Active Pill */
+    body.fi-body .fi-sidebar .fi-sidebar-item-btn {
+        border-radius: 9999px !important;
+        padding: 0.5rem 0.8rem !important;
+        gap: 0.68rem !important;
+        border: 1px solid transparent !important;
+        background: transparent !important;
+        color: #3f3f46 !important;
+        box-shadow: none !important;
+        transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease !important;
     }
 
-    .dark body.fi-body .fi-sidebar-item.fi-active .fi-sidebar-item-label,
-    .dark body.fi-body .fi-sidebar-item-active .fi-sidebar-item-label,
-    .dark body.fi-body .fi-sidebar-item.fi-active .fi-sidebar-item-icon,
-    .dark body.fi-body .fi-sidebar-item-active .fi-sidebar-item-icon {
-        color: #ddd6fe !important;
+    body.fi-body .fi-sidebar .fi-sidebar-item-btn .fi-sidebar-item-icon,
+    body.fi-body .fi-sidebar .fi-sidebar-item-btn svg {
+        color: #52525b !important;
+        width: 1.15rem !important;
+        height: 1.15rem !important;
+    }
+
+    body.fi-body .fi-sidebar .fi-sidebar-item-btn .fi-sidebar-item-label {
+        color: inherit !important;
+        font-size: 0.825rem !important;
+        font-weight: 500 !important;
+    }
+
+    body.fi-body .fi-sidebar .fi-sidebar-item-btn:hover {
+        background: rgba(124, 58, 237, 0.055) !important;
+        color: #18181b !important;
+    }
+
+    body.fi-body .fi-sidebar .fi-sidebar-item-btn:hover svg {
+        color: #18181b !important;
+    }
+
+    body.fi-body .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+    body.fi-body .fi-sidebar .fi-sidebar-item-active > .fi-sidebar-item-btn,
+    body.fi-body .fi-sidebar .fi-sidebar-item-button.fi-active,
+    body.fi-body .fi-sidebar .fi-sidebar-item-button[aria-current="page"] {
+        background: #ffffff !important;
+        color: #18181b !important;
+        border: 1px solid #d4d4de !important;
+        box-shadow: 0 2px 8px -3px rgba(24, 24, 27, 0.1) !important;
+    }
+
+    body.fi-body .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-label,
+    body.fi-body .fi-sidebar .fi-sidebar-item-active > .fi-sidebar-item-btn .fi-sidebar-item-label {
+        color: #18181b !important;
+        font-weight: 600 !important;
+    }
+
+    body.fi-body .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-icon,
+    body.fi-body .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn svg,
+    body.fi-body .fi-sidebar .fi-sidebar-item-active > .fi-sidebar-item-btn svg {
+        color: #6d28d9 !important;
+    }
+
+    .dark body.fi-body .fi-sidebar .fi-sidebar-item-btn {
+        color: #d4d4d8 !important;
+    }
+
+    .dark body.fi-body .fi-sidebar .fi-sidebar-item-btn .fi-sidebar-item-icon,
+    .dark body.fi-body .fi-sidebar .fi-sidebar-item-btn svg {
+        color: #a1a1aa !important;
+    }
+
+    .dark body.fi-body .fi-sidebar .fi-sidebar-item-btn:hover {
+        background: rgba(255, 255, 255, 0.06) !important;
+        color: #ffffff !important;
+    }
+
+    .dark body.fi-body .fi-sidebar .fi-sidebar-item-btn:hover svg {
+        color: #ffffff !important;
+    }
+
+    .dark body.fi-body .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+    .dark body.fi-body .fi-sidebar .fi-sidebar-item-active > .fi-sidebar-item-btn,
+    .dark body.fi-body .fi-sidebar .fi-sidebar-item-button.fi-active,
+    .dark body.fi-body .fi-sidebar .fi-sidebar-item-button[aria-current="page"] {
+        background: #1d1b24 !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        box-shadow: 0 3px 10px -3px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    .dark body.fi-body .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-label,
+    .dark body.fi-body .fi-sidebar .fi-sidebar-item-active > .fi-sidebar-item-btn .fi-sidebar-item-label {
+        color: #ffffff !important;
+        font-weight: 600 !important;
+    }
+
+    .dark body.fi-body .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn .fi-sidebar-item-icon,
+    .dark body.fi-body .fi-sidebar .fi-sidebar-item.fi-active > .fi-sidebar-item-btn svg,
+    .dark body.fi-body .fi-sidebar .fi-sidebar-item-active > .fi-sidebar-item-btn svg {
+        color: #c4b5fd !important;
+    }
+
+    /* Collapsed Desktop Icon-Rail Geometry (matches circular pill icons in mockup) */
+    @media (min-width: 1024px) {
+        body.fi-body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-group-header,
+        body.fi-body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-group-btn,
+        body.fi-body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-group-button,
+        body.fi-body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-group-label,
+        body.fi-body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item-label,
+        body.fi-body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item-badge-ctn {
+            display: none !important;
+        }
+
+        body.fi-body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-group {
+            margin-bottom: 0 !important;
+        }
+
+        body.fi-body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-group + .fi-sidebar-group {
+            padding-top: 0.55rem !important;
+        }
+
+        body.fi-body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-group-items {
+            display: flex !important;
+            gap: 0.2rem !important;
+        }
+
+        body.fi-body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav {
+            padding: 0.75rem 0.45rem !important;
+            align-items: center !important;
+        }
+
+        body.fi-body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav-groups,
+        body.fi-body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-group,
+        body.fi-body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-group-items {
+            width: 100% !important;
+            align-items: center !important;
+        }
+
+        body.fi-body.fi-body-has-sidebar-collapsible-on-desktop .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item-btn {
+            width: 2.5rem !important;
+            height: 2.5rem !important;
+            padding: 0 !important;
+            margin-inline: auto !important;
+            justify-content: center !important;
+            border-radius: 9999px !important;
+        }
+    }
+
+    /* Circular Numeric Badges in Sidebar */
+    body.fi-body .fi-sidebar .fi-sidebar-item-badge-ctn .fi-badge {
+        min-width: 1.35rem !important;
+        height: 1.35rem !important;
+        padding: 0 0.36rem !important;
+        border-radius: 9999px !important;
+        font-size: 0.68rem !important;
+        font-weight: 700 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: #e4e4e7 !important;
+        color: #3f3f46 !important;
+        box-shadow: none !important;
+        border: none !important;
+    }
+
+    .dark body.fi-body .fi-sidebar .fi-sidebar-item-badge-ctn .fi-badge {
+        background: #27272f !important;
+        color: #e4e4e7 !important;
+    }
+
+    /* Bottom Pinned User Profile Pill Card */
+    body.fi-body .hub-sidebar-footer-wrap {
+        position: relative;
+        padding: 0.5rem 0.75rem 0.75rem;
+        margin-top: auto;
+    }
+
+    body.fi-body .hub-sidebar-user-card {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        width: 100%;
+        padding: 0.5rem 0.65rem;
+        border-radius: 1rem;
+        background: #ededf1;
+        border: 1px solid rgba(24, 24, 27, 0.05);
+        color: #18181b;
+        text-align: left;
+        cursor: pointer;
+        transition: background-color 160ms ease, border-color 160ms ease;
+    }
+
+    body.fi-body .hub-sidebar-user-card:hover {
+        background: #e5e5eb;
+    }
+
+    body.fi-body .hub-sidebar-user-card.is-collapsed {
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.35rem;
+        padding: 0.45rem 0.25rem;
+        background: transparent;
+        border-color: transparent;
+    }
+
+    body.fi-body .hub-sidebar-user-card.is-collapsed:hover {
+        background: rgba(124, 58, 237, 0.06);
+    }
+
+    .dark body.fi-body .hub-sidebar-user-card {
+        background: #201e27;
+        border-color: rgba(255, 255, 255, 0.07);
+        color: #fafafa;
+    }
+
+    .dark body.fi-body .hub-sidebar-user-card:hover {
+        background: #282532;
+    }
+
+    .dark body.fi-body .hub-sidebar-user-card.is-collapsed {
+        background: transparent;
+        border-color: transparent;
+    }
+
+    .dark body.fi-body .hub-sidebar-user-card.is-collapsed:hover {
+        background: rgba(255, 255, 255, 0.06);
+    }
+
+    body.fi-body .hub-sidebar-collapsed-dots {
+        color: #71717a;
+        line-height: 1;
+    }
+
+    .dark body.fi-body .hub-sidebar-collapsed-dots {
+        color: #a1a1aa;
+    }
+
+    body.fi-body .hub-sidebar-user-avatar {
+        width: 2.15rem;
+        height: 2.15rem;
+        border-radius: 9999px;
+        overflow: hidden;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+        color: #ffffff;
+        font-size: 0.72rem;
+        font-weight: 700;
+        border: 1.5px solid rgba(255, 255, 255, 0.9);
+    }
+
+    .dark body.fi-body .hub-sidebar-user-avatar {
+        border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    body.fi-body .hub-sidebar-user-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    body.fi-body .hub-sidebar-user-meta {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    body.fi-body .hub-sidebar-user-name {
+        font-size: 0.78rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: inherit;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    body.fi-body .hub-sidebar-user-role {
+        font-size: 0.67rem;
+        font-weight: 500;
+        color: #71717a;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .dark body.fi-body .hub-sidebar-user-role {
+        color: #a1a1aa;
+    }
+
+    body.fi-body .hub-sidebar-user-dots {
+        color: #71717a;
+        flex-shrink: 0;
+    }
+
+    .dark body.fi-body .hub-sidebar-user-dots {
+        color: #a1a1aa;
+    }
+
+    body.fi-body .hub-sidebar-user-popover {
+        position: absolute;
+        left: 0.75rem;
+        right: 0.75rem;
+        bottom: calc(100% + 0.25rem);
+        z-index: 60;
+        border-radius: 1rem;
+        padding: 0.35rem;
+        background: #ffffff;
+        border: 1px solid #e4e4ec;
+        box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.22);
+    }
+
+    body.fi-body .hub-sidebar-user-popover.is-collapsed-flyout {
+        left: calc(100% + 0.5rem);
+        right: auto;
+        bottom: 0.75rem;
+        width: 13.5rem;
+    }
+
+    .dark body.fi-body .hub-sidebar-user-popover {
+        background: #1b1922;
+        border-color: rgba(255, 255, 255, 0.12);
+        box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.7);
+    }
+
+    body.fi-body .hub-sidebar-popover-item {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.5rem 0.65rem;
+        border-radius: 0.65rem;
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: #27272a;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    body.fi-body .hub-sidebar-popover-item:hover {
+        background: #f4f4f7;
+        color: #18181b;
+    }
+
+    .dark body.fi-body .hub-sidebar-popover-item {
+        color: #e4e4e7;
+    }
+
+    .dark body.fi-body .hub-sidebar-popover-item:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+    }
+
+    body.fi-body .hub-sidebar-popover-item.is-danger {
+        color: #e11d48;
+    }
+
+    .dark body.fi-body .hub-sidebar-popover-item.is-danger {
+        color: #fb7185;
+    }
+
+    body.fi-body .hub-sidebar-popover-divider {
+        height: 1px;
+        margin: 0.25rem 0.35rem;
+        background: rgba(148, 163, 184, 0.2);
     }
 
     /* Editorial cards & containers */
@@ -502,11 +1022,12 @@
         }
     }
 
-    /* Landscape Tablets (1024px - 1279px): compact sidebar so main workspace breathes */
+    /* Landscape Tablets (1024px - 1279px): compact expanded sidebar so main workspace breathes */
     @media (min-width: 1024px) and (max-width: 1279px) {
-        body.fi-body .fi-sidebar,
-        body.fi-body .fi-main-sidebar {
+        body.fi-body .fi-sidebar.fi-sidebar-open,
+        body.fi-body .fi-main-sidebar.fi-sidebar-open {
             width: 15.25rem !important;
+            min-width: 15.25rem !important;
         }
 
         body.fi-body .fi-main {
