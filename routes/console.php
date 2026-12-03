@@ -298,3 +298,121 @@ Schedule::command('quizzes:publish')
     ->everyMinute()
     ->withoutOverlapping();
 
+Artisan::command('storage:migrate-to-r2 {--source=public : Source filesystem disk name} {--target=r2 : Target R2 filesystem disk name} {--dry-run : Preview files without copying} {--overwrite : Overwrite files that already exist on target}', function (): int {
+    $source = (string) $this->option('source');
+    $target = (string) $this->option('target');
+    $dryRun = (bool) $this->option('dry-run');
+    $overwrite = (bool) $this->option('overwrite');
+
+    $sourceDisk = \Illuminate\Support\Facades\Storage::disk($source);
+    $targetDisk = \Illuminate\Support\Facades\Storage::disk($target);
+
+    $sourceConfig = method_exists($sourceDisk, 'getConfig')
+        ? (array) $sourceDisk->getConfig()
+        : (array) config("filesystems.disks.{$source}", []);
+    $targetConfig = method_exists($targetDisk, 'getConfig')
+        ? (array) $targetDisk->getConfig()
+        : (array) config("filesystems.disks.{$target}", []);
+
+    if (($targetConfig['driver'] ?? null) === 's3') {
+        foreach (['key', 'secret', 'bucket', 'endpoint'] as $requiredKey) {
+            if (empty($targetConfig[$requiredKey])) {
+                $this->error("Target disk [{$target}] is missing '{$requiredKey}'. Check your AWS_* / CLOUDFLARE_R2_* env variables.");
+
+                return self::FAILURE;
+            }
+        }
+    }
+
+    if (($sourceConfig['driver'] ?? null) === 's3'
+        && ($targetConfig['driver'] ?? null) === 's3'
+        && ($sourceConfig['bucket'] ?? null) === ($targetConfig['bucket'] ?? null)
+        && rtrim((string) ($sourceConfig['endpoint'] ?? ''), '/') === rtrim((string) ($targetConfig['endpoint'] ?? ''), '/')) {
+        $this->error("Source [{$source}] and target [{$target}] point to the same bucket and endpoint. Run this while Laravel Cloud storage is still attached before detaching it.");
+
+        return self::FAILURE;
+    }
+
+    $files = collect($sourceDisk->allFiles())
+        ->reject(fn (string $path): bool => str_starts_with(basename($path), '.'))
+        ->values();
+
+    if ($files->isEmpty()) {
+        $this->info("No files found on source disk [{$source}]. Nothing to copy.");
+
+        return self::SUCCESS;
+    }
+
+    $this->info(sprintf(
+        '%s %d file(s) from [%s] (%s) -> [%s] (%s)...',
+        $dryRun ? 'Dry run:' : 'Copying',
+        $files->count(),
+        $source,
+        (string) ($sourceConfig['bucket'] ?? $sourceConfig['root'] ?? $source),
+        $target,
+        (string) ($targetConfig['bucket'] ?? $targetConfig['root'] ?? $target),
+    ));
+
+    $copied = 0;
+    $skipped = 0;
+    $failed = 0;
+
+    foreach ($files as $path) {
+        try {
+            if (! $overwrite && $targetDisk->exists($path)) {
+                $sameSize = false;
+                try {
+                    $sameSize = $sourceDisk->size($path) === $targetDisk->size($path);
+                } catch (\Throwable) {
+                    $sameSize = false;
+                }
+
+                if ($sameSize) {
+                    $skipped++;
+
+                    continue;
+                }
+            }
+
+            if ($dryRun) {
+                $this->line("  [DRY RUN] {$path}");
+                $copied++;
+
+                continue;
+            }
+
+            $stream = $sourceDisk->readStream($path);
+            if (! is_resource($stream)) {
+                $this->error("  [FAILED] Could not open read stream: {$path}");
+                $failed++;
+
+                continue;
+            }
+
+            try {
+                $written = $targetDisk->writeStream($path, $stream);
+            } finally {
+                if (is_resource($stream)) {
+                    fclose($stream);
+                }
+            }
+
+            if ($written) {
+                $this->line("  [COPIED] {$path}");
+                $copied++;
+            } else {
+                $this->error("  [FAILED] Write returned false: {$path}");
+                $failed++;
+            }
+        } catch (\Throwable $e) {
+            $this->error("  [FAILED] {$path}: {$e->getMessage()}");
+            $failed++;
+        }
+    }
+
+    $this->newLine();
+    $this->info("Done. Copied: {$copied}, Skipped: {$skipped}, Failed: {$failed}");
+
+    return $failed > 0 ? self::FAILURE : self::SUCCESS;
+})->purpose('Copy all files from the current source disk (e.g. Laravel Cloud public) to Cloudflare R2.');
+

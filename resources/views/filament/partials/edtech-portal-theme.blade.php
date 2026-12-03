@@ -535,7 +535,7 @@
         body.fi-body input[type="email"],
         body.fi-body input[type="search"],
         body.fi-body input[type="number"],
-        body.fi-body select,
+        body.fi-body select:not(.hub-toolbar-select),
         body.fi-body textarea {
             font-size: 16px !important;
         }
@@ -544,6 +544,76 @@
         body.fi-body .fi-btn,
         body.fi-body .fi-tabs-item {
             min-height: 44px;
+        }
+    }
+
+    /* Compact Minimal Mobile Search & Filter Toolbars (< 768px) */
+    @media (max-width: 767px) {
+        body.fi-body .hub-toolbar {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            gap: 0.45rem !important;
+            border-radius: 0 !important;
+        }
+
+        body.fi-body .hub-toolbar .hub-search-wrap {
+            flex: 1 1 0% !important;
+            min-width: 0 !important;
+        }
+
+        body.fi-body .hub-toolbar .hub-search-input {
+            background: #ffffff !important;
+            border-color: #e9e4fa !important;
+            box-shadow: 0 1px 2px rgba(91, 33, 182, 0.05) !important;
+            min-height: 38px !important;
+            height: 38px !important;
+            padding: 0.25rem 1.75rem 0.25rem 2rem !important;
+        }
+
+        .dark body.fi-body .hub-toolbar .hub-search-input {
+            background: #171329 !important;
+            border-color: #2a2447 !important;
+        }
+
+        body.fi-body .hub-toolbar .hub-toolbar-select {
+            background: #ffffff !important;
+            border-color: #e9e4fa !important;
+            box-shadow: 0 1px 2px rgba(91, 33, 182, 0.05) !important;
+            min-height: 38px !important;
+            height: 38px !important;
+            padding: 0.2rem 1.45rem 0.2rem 0.65rem !important;
+            font-size: 0.72rem !important;
+            line-height: 1.2 !important;
+            width: auto !important;
+            max-width: 6.5rem !important;
+        }
+
+        .dark body.fi-body .hub-toolbar .hub-toolbar-select {
+            background: #171329 !important;
+            border-color: #2a2447 !important;
+        }
+
+        body.fi-body .hub-toolbar .hub-filter-chip {
+            padding: 0.32rem 0.35rem !important;
+            min-height: 30px !important;
+            font-size: 0.6875rem !important;
+            border-radius: 0.55rem !important;
+            border: none !important;
+            background: transparent !important;
+            justify-content: center !important;
+        }
+
+        body.fi-body .hub-toolbar .hub-filter-chip.is-active {
+            background: #ffffff !important;
+            color: #7c3aed !important;
+            box-shadow: 0 1px 3px rgba(91, 33, 182, 0.14) !important;
+        }
+
+        .dark body.fi-body .hub-toolbar .hub-filter-chip.is-active {
+            background: #2a2447 !important;
+            color: #ffffff !important;
         }
     }
 

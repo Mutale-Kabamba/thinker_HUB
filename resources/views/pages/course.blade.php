@@ -719,13 +719,9 @@
             };
         @endphp
 
-        {{-- Framed Editorial Hero Banner Section --}}
-        <section class="pt-6 sm:pt-8 pb-4 bg-white">
-            <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-                <div class="relative rounded-[2rem] border-2 px-6 sm:px-10 lg:px-12 py-9 sm:py-12 overflow-hidden" style="border-color: #ddd6fe; background: radial-gradient(700px 260px at 90% 0%, rgba(124, 58, 237, 0.07), transparent 70%), #f9f8fe;">
-                    <svg class="pointer-events-none hidden sm:block absolute -top-5 -right-5 h-24 w-24" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                        <path d="M22 20C22 63.0782 56.9218 98 100 98" stroke="#DDD6FE" stroke-width="22" stroke-linecap="round"/>
-                    </svg>
+        {{-- Full-Bleed Editorial Course Hero Banner Section --}}
+        <section class="w-full py-10 sm:py-12 border-b border-purple-100" style="background: radial-gradient(700px 260px at 90% 0%, rgba(124, 58, 237, 0.08), transparent 70%), #f9f8fe;">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
                     <nav aria-label="Breadcrumb" class="text-xs font-medium text-slate-500 relative z-10">
                         <ol class="flex flex-wrap items-center gap-2">
@@ -872,13 +868,12 @@
                             <span>Back to Courses</span>
                         </a>
                     </div>
-                </div>
             </div>
         </section>
 
         {{-- Main Course Details --}}
         <section class="py-10 sm:py-14 lg:py-16">
-            <div class="mx-auto grid max-w-6xl items-start gap-8 px-4 sm:px-6 lg:grid-cols-3 lg:gap-10 lg:px-8">
+            <div class="mx-auto grid max-w-7xl items-start gap-8 px-4 sm:px-6 lg:grid-cols-3 lg:gap-10 lg:px-8">
 
                 {{-- Left Content Column --}}
                 <div class="min-w-0 lg:col-span-2 space-y-6">
@@ -1264,7 +1259,7 @@
 
         {{-- Ratings & Reviews Section --}}
         <section class="py-12 lg:py-16 border-t border-slate-200/60">
-            <div class="mx-auto max-w-6xl px-6 lg:px-8">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="mb-8">
                     <span class="text-teal-600 font-bold uppercase tracking-[0.2em] text-xs">Verified Student Feedback</span>
                     <h2 class="text-2xl font-black text-slate-900 mt-2 sm:text-3xl tracking-tight">Course Ratings &amp; Reviews</h2>
@@ -1279,7 +1274,7 @@
 
         @if ($relatedCourses->isNotEmpty())
             <section class="pb-16 lg:pb-20">
-                <div class="mx-auto max-w-6xl px-6 lg:px-8">
+                <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <h2 class="text-2xl font-black text-slate-900 sm:text-3xl tracking-tight">Related Courses</h2>
                     <p class="mt-1.5 text-sm text-slate-600">Explore other practical tracks that can complement this learning path.</p>
                     <div class="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">

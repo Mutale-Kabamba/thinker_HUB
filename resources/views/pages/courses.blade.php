@@ -36,28 +36,22 @@
     @include('partials.public-header')
 
     <main class="overflow-x-clip">
-        {{-- Framed Page Hero --}}
-        <section class="pt-6 sm:pt-10 pb-6 bg-white">
-            <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-                <div class="relative rounded-[2rem] sm:rounded-[2.5rem] border-2 px-6 sm:px-12 py-10 sm:py-14 text-center overflow-hidden" style="border-color: #ddd6fe; background: radial-gradient(650px 240px at 50% 0%, rgba(139, 92, 246, 0.06), transparent 70%), #ffffff;">
-                    <svg class="pointer-events-none hidden sm:block absolute -top-5 -right-5 h-24 w-24" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                        <path d="M22 20C22 63.0782 56.9218 98 100 98" stroke="#DDD6FE" stroke-width="22" stroke-linecap="round"/>
-                    </svg>
-                    <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #f97316;">Curated Catalog</p>
-                    <h1 class="et-serif mt-3 text-3xl font-extrabold text-slate-900 sm:text-5xl">
-                        Explore Our <span style="color: #7c3aed;">Popular Courses</span>
-                    </h1>
-                    <p class="mx-auto mt-3.5 max-w-2xl text-xs sm:text-sm text-slate-500 leading-relaxed">
-                        Find tutor-created courses and interactive SCORM tracks, choose what fits your goals, and enroll with confidence.
-                    </p>
-                </div>
+        {{-- Full-Bleed Page Hero --}}
+        <section class="w-full py-10 sm:py-14 border-b border-purple-100 text-center" style="background: radial-gradient(650px 260px at 50% 0%, rgba(139, 92, 246, 0.08), transparent 70%), #ffffff;">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #f97316;">Curated Catalog</p>
+                <h1 class="et-serif mt-3 text-3xl font-extrabold text-slate-900 sm:text-5xl">
+                    Explore Our <span style="color: #7c3aed;">Popular Courses</span>
+                </h1>
+                <p class="mx-auto mt-3.5 max-w-2xl text-xs sm:text-sm text-slate-500 leading-relaxed">
+                    Find tutor-created courses and interactive SCORM tracks, choose what fits your goals, and enroll with confidence.
+                </p>
             </div>
         </section>
 
-        {{-- Courses Grid --}}
-        <section id="courses-catalog" class="py-8 sm:py-12">
-            <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-                <div class="rounded-[2rem] sm:rounded-[2.5rem] px-5 sm:px-8 lg:px-10 py-10 sm:py-14" style="background-color: #f9f8fe;">
+        {{-- Full-Bleed Courses Grid --}}
+        <section id="courses-catalog" class="w-full py-10 sm:py-14" style="background-color: #f9f8fe;">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     @if (! empty($activePromoFilter))
                         <div class="mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl p-4 sm:px-6 border" style="background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%); color: #ffffff; border-color: rgba(255,255,255,0.2);">
                             <div class="flex flex-wrap items-center gap-3">
@@ -136,49 +130,51 @@
                             }
                         }"
                     >
-                        {{-- Interactive Catalog Search, Filter Pills & Sort Bar --}}
+                        {{-- Minimal Frameless Catalog Search, Segmented Filter & Sort Bar --}}
                         @if ($courses->isNotEmpty())
-                            <div class="mb-7 rounded-2xl bg-white p-3.5 sm:p-4 border border-purple-100 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                                <div class="relative flex-1 min-w-[200px]">
-                                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                                    <input
-                                        type="text"
-                                        x-model="search"
-                                        placeholder="Search courses by title, code, or skill..."
-                                        class="w-full rounded-full border border-purple-200 bg-[#f9f8fe] pl-9 pr-9 py-2 text-xs sm:text-sm font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none transition"
-                                    >
-                                    <button type="button" x-show="search.length > 0" x-cloak @click="search = ''" aria-label="Clear search" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer">
-                                        <i class="fa-solid fa-circle-xmark text-xs"></i>
-                                    </button>
-                                </div>
+                            <div class="mb-6 sm:rounded-2xl sm:bg-white sm:p-3.5 sm:border sm:border-purple-100 sm:shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-3">
+                                <div class="flex items-center gap-1.5 w-full lg:flex-1 min-w-0">
+                                    <div class="relative flex-1 min-w-0">
+                                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                        <input
+                                            type="text"
+                                            x-model="search"
+                                            placeholder="Search courses by title, code, or skill..."
+                                            class="w-full h-9 sm:h-10 rounded-full border border-purple-200/80 bg-white sm:bg-[#f9f8fe] pl-8 pr-7 py-1.5 text-xs sm:text-sm font-medium text-slate-800 placeholder-slate-400 shadow-2xs sm:shadow-none focus:bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none transition"
+                                        >
+                                        <button type="button" x-show="search.length > 0" x-cloak @click="search = ''" aria-label="Clear search" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer">
+                                            <i class="fa-solid fa-circle-xmark text-xs"></i>
+                                        </button>
+                                    </div>
 
-                                <div class="flex flex-wrap items-center gap-1.5">
-                                    <button type="button" @click="filter = 'all'" :class="filter === 'all' ? 'bg-[#7c3aed] text-white border-[#7c3aed]' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-purple-300'" class="px-3 py-1.5 rounded-full border text-xs font-bold transition cursor-pointer">
-                                        All (<span x-text="meta.length"></span>)
-                                    </button>
-                                    <button type="button" @click="filter = 'free'" :class="filter === 'free' ? 'bg-[#7c3aed] text-white border-[#7c3aed]' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-purple-300'" class="px-3 py-1.5 rounded-full border text-xs font-bold transition cursor-pointer">
-                                        Free (<span x-text="meta.filter(m => m.free).length"></span>)
-                                    </button>
-                                    <button type="button" @click="filter = 'paid'" :class="filter === 'paid' ? 'bg-[#7c3aed] text-white border-[#7c3aed]' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-purple-300'" class="px-3 py-1.5 rounded-full border text-xs font-bold transition cursor-pointer">
-                                        Paid (<span x-text="meta.filter(m => !m.free).length"></span>)
-                                    </button>
-                                    <button type="button" @click="filter = 'open'" :class="filter === 'open' ? 'bg-[#f97316] text-white border-[#f97316]' : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-orange-300'" class="px-3 py-1.5 rounded-full border text-xs font-bold transition cursor-pointer">
-                                        Open (<span x-text="meta.filter(m => m.open).length"></span>)
-                                    </button>
-                                </div>
-
-                                <div class="flex items-center gap-2 ml-auto">
-                                    <select x-model="sort" class="rounded-full border border-purple-200 bg-[#f9f8fe] px-3 py-1.5 text-xs font-bold text-slate-700 focus:border-purple-500 focus:outline-none">
-                                        <option value="featured">Sort: Featured</option>
+                                    <select x-model="sort" aria-label="Sort courses" class="shrink-0 h-9 sm:h-10 max-w-[6.75rem] sm:max-w-none rounded-full border border-purple-200/80 bg-white sm:bg-[#f9f8fe] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-bold text-slate-700 shadow-2xs sm:shadow-none focus:border-purple-500 focus:outline-none">
+                                        <option value="featured">Featured</option>
                                         <option value="fee_asc">Fee: Low to High</option>
                                         <option value="fee_desc">Fee: High to Low</option>
                                         <option value="rating">Top Rated</option>
                                     </select>
-                                    <span class="text-[11px] font-bold text-slate-500 whitespace-nowrap tabular-nums">
-                                        <span x-text="filteredCount"></span> / <span x-text="meta.length"></span>
+
+                                    <span class="hidden sm:inline shrink-0 text-[11px] font-bold text-slate-500 whitespace-nowrap tabular-nums px-0.5">
+                                        <span x-text="filteredCount"></span>/<span x-text="meta.length"></span>
                                     </span>
-                                    <button type="button" x-show="search !== '' || filter !== 'all' || sort !== 'featured'" x-cloak @click="resetCatalog()" class="px-2.5 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer" title="Reset filters">
-                                        Reset
+
+                                    <button type="button" x-show="search !== '' || filter !== 'all' || sort !== 'featured'" x-cloak @click="resetCatalog()" class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-full border border-slate-200 bg-white text-[11px] font-bold text-slate-600 hover:bg-slate-100 cursor-pointer" title="Reset filters">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+
+                                <div class="grid grid-cols-4 sm:flex items-center gap-0.5 sm:gap-1.5 bg-[#efecfb] sm:bg-transparent p-1 sm:p-0 rounded-xl sm:rounded-none">
+                                    <button type="button" @click="filter = 'all'" :class="filter === 'all' ? 'bg-white sm:bg-[#7c3aed] text-[#7c3aed] sm:text-white shadow-2xs sm:border-[#7c3aed]' : 'text-slate-600 sm:bg-slate-50 sm:text-slate-700 sm:border-slate-200 sm:hover:border-purple-300'" class="px-1.5 sm:px-3 py-1.5 sm:py-1.5 rounded-lg sm:rounded-full sm:border text-[11px] sm:text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1">
+                                        <span>All</span> <span class="opacity-65 font-semibold tabular-nums" x-text="meta.length"></span>
+                                    </button>
+                                    <button type="button" @click="filter = 'free'" :class="filter === 'free' ? 'bg-white sm:bg-[#7c3aed] text-[#7c3aed] sm:text-white shadow-2xs sm:border-[#7c3aed]' : 'text-slate-600 sm:bg-slate-50 sm:text-slate-700 sm:border-slate-200 sm:hover:border-purple-300'" class="px-1.5 sm:px-3 py-1.5 sm:py-1.5 rounded-lg sm:rounded-full sm:border text-[11px] sm:text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1">
+                                        <span>Free</span> <span class="opacity-65 font-semibold tabular-nums" x-text="meta.filter(m => m.free).length"></span>
+                                    </button>
+                                    <button type="button" @click="filter = 'paid'" :class="filter === 'paid' ? 'bg-white sm:bg-[#7c3aed] text-[#7c3aed] sm:text-white shadow-2xs sm:border-[#7c3aed]' : 'text-slate-600 sm:bg-slate-50 sm:text-slate-700 sm:border-slate-200 sm:hover:border-purple-300'" class="px-1.5 sm:px-3 py-1.5 sm:py-1.5 rounded-lg sm:rounded-full sm:border text-[11px] sm:text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1">
+                                        <span>Paid</span> <span class="opacity-65 font-semibold tabular-nums" x-text="meta.filter(m => !m.free).length"></span>
+                                    </button>
+                                    <button type="button" @click="filter = 'open'" :class="filter === 'open' ? 'bg-white sm:bg-[#f97316] text-[#f97316] sm:text-white shadow-2xs sm:border-[#f97316]' : 'text-slate-600 sm:bg-slate-50 sm:text-slate-700 sm:border-slate-200 sm:hover:border-orange-300'" class="px-1.5 sm:px-3 py-1.5 sm:py-1.5 rounded-lg sm:rounded-full sm:border text-[11px] sm:text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1">
+                                        <span>Open</span> <span class="opacity-65 font-semibold tabular-nums" x-text="meta.filter(m => m.open).length"></span>
                                     </button>
                                 </div>
                             </div>
@@ -214,13 +210,12 @@
                             @endif
                         </div>
                     </div>
-                </div>
             </div>
         </section>
 
         {{-- Student Reviews & User Ratings Section --}}
         <section class="py-12 lg:py-16 bg-white">
-            <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="mb-8 text-center">
                     <span class="font-bold uppercase tracking-[0.2em] text-xs" style="color: #f97316;">Learner Experiences</span>
                     <h2 class="et-serif text-3xl font-extrabold text-slate-900 mt-2 sm:text-4xl">Testimonials</h2>
@@ -233,20 +228,18 @@
 
         <livewire:reviews.submit-review-modal />
 
-        {{-- Bottom Dual CTA Card --}}
-        <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
-            <div class="rounded-[2rem] border-2 p-8 lg:p-12 text-center lg:text-left relative overflow-hidden" style="border-color: #ddd6fe; background-color: #f9f8fe;">
-                <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6">
-                    <div class="max-w-xl">
-                        <h2 class="et-serif text-2xl lg:text-3xl font-extrabold leading-tight text-slate-900">
-                            Learn new skills or launch the <span style="color: #7c3aed;">course you want to teach.</span>
-                        </h2>
-                        <p class="mt-2.5 text-xs sm:text-sm text-slate-500">Choose a curated course to upskill, or apply as an instructor to publish and manage your own course.</p>
-                    </div>
-                    <div class="flex flex-col sm:flex-row gap-3.5 w-full lg:w-auto shrink-0">
-                        <a href="{{ route('landing.instructors.apply') }}" class="et-btn-orange px-7 py-3.5 text-xs sm:text-sm font-bold text-center">Join as Instructor</a>
-                        <a href="{{ route('register') }}" class="et-btn-purple px-7 py-3.5 text-xs sm:text-sm font-bold text-center">Join as Student</a>
-                    </div>
+        {{-- Full-Bleed Bottom Dual CTA Band --}}
+        <section class="w-full py-12 lg:py-16 border-t border-purple-100" style="background-color: #f9f8fe;">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-6 text-center lg:text-left">
+                <div class="max-w-xl">
+                    <h2 class="et-serif text-2xl lg:text-3xl font-extrabold leading-tight text-slate-900">
+                        Learn new skills or launch the <span style="color: #7c3aed;">course you want to teach.</span>
+                    </h2>
+                    <p class="mt-2.5 text-xs sm:text-sm text-slate-500">Choose a curated course to upskill, or apply as an instructor to publish and manage your own course.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3.5 w-full lg:w-auto shrink-0">
+                    <a href="{{ route('landing.instructors.apply') }}" class="et-btn-orange px-7 py-3.5 text-xs sm:text-sm font-bold text-center">Join as Instructor</a>
+                    <a href="{{ route('register') }}" class="et-btn-purple px-7 py-3.5 text-xs sm:text-sm font-bold text-center">Join as Student</a>
                 </div>
             </div>
         </section>

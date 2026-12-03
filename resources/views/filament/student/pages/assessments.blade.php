@@ -47,45 +47,51 @@
             <p class="hub-copy" style="margin-top:0.2rem;">View details, download files, submit responses, and review grades.</p>
         </section>
 
-        {{-- Interactive Search & Status Filter Toolbar --}}
-        <div class="hub-toolbar">
-            <div class="hub-search-wrap">
-                <x-heroicon-o-magnifying-glass class="w-4 h-4 text-slate-400 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
-                <input type="text" x-model="search" placeholder="Search assessments or courses..." class="hub-search-input">
-                <button type="button" x-show="search.length > 0" x-cloak @click="search = ''" aria-label="Clear search" class="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-5 h-5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-purple-100 transition cursor-pointer">
-                    <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
-                </button>
-            </div>
+        {{-- Minimal Segmented Search & Status Filter Bar --}}
+        <div class="hub-toolbar !flex-col lg:!flex-row !items-stretch lg:!items-center">
+            <div class="flex items-center gap-1.5 w-full lg:flex-1 min-w-0">
+                <div class="hub-search-wrap !min-w-0 flex-1">
+                    <x-heroicon-o-magnifying-glass class="w-4 h-4 text-slate-400 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input type="text" x-model="search" placeholder="Search assessments..." class="hub-search-input">
+                    <button type="button" x-show="search.length > 0" x-cloak @click="search = ''" aria-label="Clear search" class="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-5 h-5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-purple-100 transition cursor-pointer">
+                        <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
+                    </button>
+                </div>
 
-            <div class="flex flex-wrap items-center gap-1.5">
-                <button type="button" @click="statusFilter = 'all'" :class="statusFilter === 'all' ? 'is-active' : ''" class="hub-filter-chip">
-                    All (<span x-text="meta.length"></span>)
-                </button>
-                <button type="button" @click="statusFilter = 'pending'" :class="statusFilter === 'pending' ? 'is-active' : ''" class="hub-filter-chip">
-                    Pending (<span x-text="meta.filter(m => m.status === 'pending').length"></span>)
-                </button>
-                <button type="button" @click="statusFilter = 'submitted'" :class="statusFilter === 'submitted' ? 'is-active' : ''" class="hub-filter-chip">
-                    Submitted (<span x-text="meta.filter(m => m.status === 'submitted').length"></span>)
-                </button>
-                <button type="button" @click="statusFilter = 'graded'" :class="statusFilter === 'graded' ? 'is-active' : ''" class="hub-filter-chip">
-                    Graded (<span x-text="meta.filter(m => m.status === 'graded').length"></span>)
-                </button>
-            </div>
-
-            <div class="flex items-center gap-2 ml-auto">
                 @if (count($assessCourses) > 1)
-                    <select x-model="courseFilter" class="rounded-full border border-[#ddd6fe] dark:border-[#2a2447] bg-[#f9f8fe] dark:bg-[#1f1938] px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 focus:border-[#7c3aed] focus:outline-none">
+                    <select x-model="courseFilter" aria-label="Filter by course" class="hub-toolbar-select shrink-0 rounded-full border border-[#ddd6fe] dark:border-[#2a2447] bg-[#f9f8fe] dark:bg-[#1f1938] px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 focus:border-[#7c3aed] focus:outline-none">
                         <option value="">All Courses</option>
                         @foreach ($assessCourses as $cName)
                             <option value="{{ $cName }}">{{ $cName }}</option>
                         @endforeach
                     </select>
                 @endif
-                <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
-                    <span x-text="filteredCount"></span> / <span x-text="meta.length"></span>
+
+                <span class="hidden sm:inline shrink-0 text-[11px] font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums px-1">
+                    <span x-text="filteredCount"></span>/<span x-text="meta.length"></span>
                 </span>
-                <button type="button" x-show="search !== '' || statusFilter !== 'all' || courseFilter !== ''" x-cloak @click="resetFilters()" class="hub-filter-chip" title="Reset filters">
+
+                <button type="button" x-show="search !== '' || statusFilter !== 'all' || courseFilter !== ''" x-cloak @click="resetFilters()" class="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-full border border-[#ddd6fe] bg-white text-slate-500 hover:text-slate-800 cursor-pointer" title="Reset filters">
                     <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
+                </button>
+            </div>
+
+            <div class="grid grid-cols-4 lg:flex items-center gap-0.5 lg:gap-1.5 bg-[#f2effb] dark:bg-[#1f1938] lg:bg-transparent p-1 lg:p-0 rounded-xl lg:rounded-none">
+                <button type="button" @click="statusFilter = 'all'" :class="statusFilter === 'all' ? 'is-active' : ''" class="hub-filter-chip">
+                    <span>All</span>
+                    <span class="opacity-65 font-semibold tabular-nums" x-text="meta.length"></span>
+                </button>
+                <button type="button" @click="statusFilter = 'pending'" :class="statusFilter === 'pending' ? 'is-active' : ''" class="hub-filter-chip">
+                    <span>Pending</span>
+                    <span class="opacity-65 font-semibold tabular-nums" x-text="meta.filter(m => m.status === 'pending').length"></span>
+                </button>
+                <button type="button" @click="statusFilter = 'submitted'" :class="statusFilter === 'submitted' ? 'is-active' : ''" class="hub-filter-chip">
+                    <span>Sent</span>
+                    <span class="opacity-65 font-semibold tabular-nums" x-text="meta.filter(m => m.status === 'submitted').length"></span>
+                </button>
+                <button type="button" @click="statusFilter = 'graded'" :class="statusFilter === 'graded' ? 'is-active' : ''" class="hub-filter-chip">
+                    <span>Graded</span>
+                    <span class="opacity-65 font-semibold tabular-nums" x-text="meta.filter(m => m.status === 'graded').length"></span>
                 </button>
             </div>
         </div>

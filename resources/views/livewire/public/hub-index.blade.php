@@ -2,80 +2,78 @@
     @include('partials.public-header')
 
     <main class="overflow-x-clip">
-        {{-- Framed Hero & Search Header --}}
-        <section class="pt-6 sm:pt-10 pb-6 bg-white">
-            <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-                <div class="relative rounded-[2rem] sm:rounded-[2.5rem] border-2 px-6 sm:px-12 py-10 sm:py-14 text-center overflow-hidden" style="border-color: #ddd6fe; background: radial-gradient(650px 240px at 50% 0%, rgba(139, 92, 246, 0.06), transparent 70%), #ffffff;">
-                    <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #f97316;">Knowledge &amp; Opportunities Hub</p>
-                    <h1 class="et-serif mt-3 text-3xl font-extrabold text-slate-900 sm:text-5xl leading-tight">
-                        Tips, Insights &amp; <span style="color: #7c3aed;">Opportunities</span>
-                    </h1>
-                    <p class="mx-auto mt-3.5 max-w-2xl text-slate-500 text-xs sm:text-sm leading-relaxed">
-                        Discover practical tech tips, career opportunities, short articles, and curated video tutorials from our mentors.
-                    </p>
+        {{-- Full-Bleed Hero & Search Header --}}
+        <section class="w-full py-10 sm:py-14 border-b border-purple-100 text-center" style="background: radial-gradient(650px 260px at 50% 0%, rgba(139, 92, 246, 0.08), transparent 70%), #ffffff;">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #f97316;">Knowledge &amp; Opportunities Hub</p>
+                <h1 class="et-serif mt-3 text-3xl font-extrabold text-slate-900 sm:text-5xl leading-tight">
+                    Tips, Insights &amp; <span style="color: #7c3aed;">Opportunities</span>
+                </h1>
+                <p class="mx-auto mt-3.5 max-w-2xl text-slate-500 text-xs sm:text-sm leading-relaxed">
+                    Discover practical tech tips, career opportunities, short articles, and curated video tutorials from our mentors.
+                </p>
 
-                    {{-- Real-time Minimal & Clean Search Input --}}
-                    <div class="mx-auto mt-7 max-w-xl relative">
-                        <div class="relative flex items-center">
-                            <input
-                                type="text"
-                                wire:model.live.debounce.300ms="search"
-                                placeholder="Search by keywords, title, or topic..."
-                                class="w-full rounded-full bg-purple-50/50 text-slate-900 placeholder-slate-400 px-6 py-3 border border-purple-200 focus:bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none text-sm font-medium transition-all duration-300"
-                            >
-                            @if ($search !== '')
-                                <button
-                                    wire:click="resetSearch"
-                                    type="button"
-                                    class="absolute right-4 text-slate-400 hover:text-slate-700 transition-colors p-1"
-                                    title="Clear search"
-                                >
-                                    <i class="fa-solid fa-circle-xmark text-base"></i>
-                                </button>
-                            @endif
-                        </div>
-                    </div>
-
-                    {{-- Submit / Register Contributor CTA Button --}}
-                    <div class="mt-6 flex flex-wrap justify-center gap-3">
-                        @auth
+                {{-- Real-time Minimal & Clean Search Input --}}
+                <div class="mx-auto mt-7 max-w-xl relative">
+                    <div class="relative flex items-center">
+                        <input
+                            type="text"
+                            wire:model.live.debounce.300ms="search"
+                            placeholder="Search by keywords, title, or topic..."
+                            class="w-full rounded-full bg-purple-50/50 text-slate-900 placeholder-slate-400 px-6 py-3 border border-purple-200 focus:bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none text-sm font-medium transition-all duration-300"
+                        >
+                        @if ($search !== '')
                             <button
-                                wire:click="openSubmitModal"
+                                wire:click="resetSearch"
                                 type="button"
-                                class="et-btn-orange inline-flex items-center gap-2 px-6 py-2.5 text-xs font-bold cursor-pointer"
+                                class="absolute right-4 text-slate-400 hover:text-slate-700 transition-colors p-1"
+                                title="Clear search"
                             >
-                                <i class="fa-solid fa-plus"></i> Submit Resource / Opportunity
+                                <i class="fa-solid fa-circle-xmark text-base"></i>
                             </button>
-                        @else
-                            <button
-                                wire:click="openRegisterModal"
-                                type="button"
-                                class="et-btn-orange inline-flex items-center gap-2 px-6 py-2.5 text-xs font-bold cursor-pointer"
-                            >
-                                <i class="fa-solid fa-user-plus"></i> Register to Submit (Blogger / Researcher / Employer)
-                            </button>
-                        @endauth
+                        @endif
                     </div>
-
-                    {{-- Notice Banner --}}
-                    @if ($submitNoticeMessage)
-                        <div class="mx-auto mt-6 max-w-xl p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-800 text-xs font-semibold flex items-center justify-between gap-3">
-                            <div class="flex items-center gap-2">
-                                <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
-                                <span>{{ $submitNoticeMessage }}</span>
-                            </div>
-                            <button wire:click="$set('submitNoticeMessage', null)" type="button" class="text-emerald-600 hover:text-emerald-900">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                        </div>
-                    @endif
                 </div>
+
+                {{-- Submit / Register Contributor CTA Button --}}
+                <div class="mt-6 flex flex-wrap justify-center gap-3">
+                    @auth
+                        <button
+                            wire:click="openSubmitModal"
+                            type="button"
+                            class="et-btn-orange inline-flex items-center gap-2 px-6 py-2.5 text-xs font-bold cursor-pointer"
+                        >
+                            <i class="fa-solid fa-plus"></i> Submit Resource / Opportunity
+                        </button>
+                    @else
+                        <button
+                            wire:click="openRegisterModal"
+                            type="button"
+                            class="et-btn-orange inline-flex items-center gap-2 px-6 py-2.5 text-xs font-bold cursor-pointer"
+                        >
+                            <i class="fa-solid fa-user-plus"></i> Register to Submit (Blogger / Researcher / Employer)
+                        </button>
+                    @endauth
+                </div>
+
+                {{-- Notice Banner --}}
+                @if ($submitNoticeMessage)
+                    <div class="mx-auto mt-6 max-w-xl p-4 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-800 text-xs font-semibold flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-circle-check text-emerald-600 text-base"></i>
+                            <span>{{ $submitNoticeMessage }}</span>
+                        </div>
+                        <button wire:click="$set('submitNoticeMessage', null)" type="button" class="text-emerald-600 hover:text-emerald-900">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                @endif
             </div>
         </section>
 
         {{-- Filters Section --}}
         <section class="border-b border-slate-200/80 bg-white/95 backdrop-blur-md sticky top-[57px] z-30">
-            <div class="mx-auto max-w-6xl px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
                 {{-- Type Filter Pills --}}
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 md:pb-0">
                     <button
@@ -142,7 +140,7 @@
 
         {{-- Posts Listing Grid --}}
         <section class="py-10 lg:py-14">
-            <div class="mx-auto max-w-6xl px-6 lg:px-8">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
                 {{-- Result Count Header --}}
                 <div class="mb-6 flex items-center justify-between">
