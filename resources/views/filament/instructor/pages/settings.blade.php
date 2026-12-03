@@ -73,15 +73,15 @@
                         <label for="instr_photo" class="block text-xs font-bold text-slate-700 dark:text-slate-200">
                             Profile Picture
                         </label>
-                        <div class="flex items-center gap-4">
+                        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
                             @if ($user->profile_photo_path)
                                 <img 
                                     src="{{ $user->getFilamentAvatarUrl() }}" 
                                     alt="Profile photo" 
-                                    class="w-14 h-14 rounded-full object-cover border-2 border-purple-500 shadow-sm"
+                                    class="w-14 h-14 rounded-full object-cover border-2 border-purple-500 shadow-sm shrink-0"
                                 />
                             @else
-                                <div class="w-14 h-14 rounded-full bg-gradient-to-br from-purple-600 to-emerald-600 text-white font-black text-lg flex items-center justify-center shadow-sm">
+                                <div class="w-14 h-14 rounded-full bg-gradient-to-br from-purple-600 to-emerald-600 text-white font-black text-lg flex items-center justify-center shadow-sm shrink-0">
                                     {{ Str::upper(substr($user->name, 0, 2)) }}
                                 </div>
                             @endif
@@ -90,7 +90,7 @@
                                 name="profile_photo" 
                                 type="file" 
                                 accept="image/*" 
-                                class="text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 transition"
+                                class="w-full min-w-0 max-w-full flex-1 text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 transition"
                             />
                         </div>
                         @error('profile_photo')

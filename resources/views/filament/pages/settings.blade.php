@@ -99,7 +99,7 @@
                             name="profile_photo" 
                             type="file" 
                             accept="image/*" 
-                            class="text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 dark:file:bg-purple-950/60 dark:file:text-purple-300 transition"
+                            class="w-full max-w-full min-w-0 text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 dark:file:bg-purple-950/60 dark:file:text-purple-300 transition"
                         />
                         @error('profile_photo')
                             <p class="text-xs font-semibold text-rose-600">{{ $message }}</p>

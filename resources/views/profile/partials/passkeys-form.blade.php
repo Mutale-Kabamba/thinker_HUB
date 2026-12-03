@@ -14,10 +14,10 @@
             type="button"
             @click="registerPasskey()"
             :disabled="loading"
-            class="inline-flex items-center gap-2 rounded-lg bg-teal-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 disabled:opacity-50 transition"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#7c3aed] px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#6d28d9] focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 disabled:opacity-50 transition cursor-pointer"
         >
-            <i class="fa-solid fa-plus" x-show="!loading"></i>
-            <i class="fa-solid fa-spinner fa-spin" x-show="loading"></i>
+            <x-heroicon-m-plus class="w-4 h-4" x-show="!loading" />
+            <x-heroicon-m-arrow-path class="w-4 h-4 animate-spin" x-show="loading" x-cloak />
             <span x-text="loading ? 'Registering...' : 'Enable Fingerprint / Passkey'"></span>
         </button>
     </header>
@@ -32,14 +32,14 @@
         @endphp
 
         @forelse ($userPasskeys as $pk)
-            <div id="profile-passkey-{{ $pk->id }}" class="flex items-center justify-between p-3.5 border border-slate-200 rounded-xl bg-slate-50/50 hover:bg-slate-50 transition">
-                <div class="flex items-center gap-3">
-                    <div class="h-9 w-9 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center">
-                        <i class="fa-solid fa-fingerprint text-base"></i>
+            <div id="profile-passkey-{{ $pk->id }}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 border border-purple-100 rounded-2xl bg-[#faf9ff] hover:border-purple-200 transition">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <div class="h-10 w-10 rounded-xl bg-purple-100 text-[#6d28d9] flex items-center justify-center shrink-0">
+                        <x-heroicon-o-finger-print class="w-5 h-5" />
                     </div>
-                    <div>
-                        <p class="text-sm font-semibold text-slate-800">{{ $pk->name }}</p>
-                        <p class="text-xs text-slate-500">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-bold text-slate-900 break-words">{{ $pk->name }}</p>
+                        <p class="text-xs text-slate-500 mt-0.5">
                             Registered {{ $pk->created_at?->format('M d, Y') }}
                             @if ($pk->last_used_at)
                                 &bull; Last active {{ $pk->last_used_at->diffForHumans() }}
@@ -48,16 +48,17 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                <div class="flex items-center justify-between sm:justify-end gap-3 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-purple-100 shrink-0">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
                         Active
                     </span>
                     <button
                         type="button"
                         @click="deletePasskey({{ $pk->id }})"
-                        class="text-xs text-rose-600 hover:text-rose-800 font-medium px-2 py-1 rounded hover:bg-rose-50 transition"
+                        class="inline-flex items-center gap-1 text-xs text-rose-600 hover:text-rose-800 font-semibold px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 transition cursor-pointer"
                     >
-                        Remove
+                        <x-heroicon-o-trash class="w-3.5 h-3.5" />
+                        <span>Remove</span>
                     </button>
                 </div>
             </div>

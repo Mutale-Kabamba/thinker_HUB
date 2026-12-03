@@ -1,36 +1,61 @@
 <style>
     .hub-pk-card {
         background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        padding: 1.5rem;
-        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+        border: 1px solid #ede9fe;
+        border-radius: 1.25rem;
+        padding: 1rem;
+        box-shadow: 0 10px 28px -18px rgba(91, 33, 182, 0.14);
         display: flex;
         flex-direction: column;
-        gap: 1.25rem;
+        gap: 1.1rem;
         box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+    }
+    @media (min-width: 640px) {
+        .hub-pk-card {
+            padding: 1.5rem;
+            gap: 1.25rem;
+        }
     }
     .dark .hub-pk-card {
-        background: #111b21;
-        border-color: #1f2c34;
-        box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.35);
+        background: #171329;
+        border-color: #2a2447;
+        box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.5);
     }
     .hub-pk-header {
         display: flex;
         flex-direction: column;
-        gap: 1rem;
-        padding-bottom: 1.15rem;
-        border-bottom: 1px solid #f1f5f9;
+        gap: 0.9rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #f1effa;
     }
     @media (min-width: 640px) {
         .hub-pk-header {
             flex-direction: row;
             align-items: center;
             justify-content: space-between;
+            padding-bottom: 1.15rem;
         }
     }
     .dark .hub-pk-header {
-        border-bottom-color: #1f2c34;
+        border-bottom-color: #2a2447;
+    }
+    .hub-pk-cta-wrap {
+        width: 100%;
+        flex-shrink: 0;
+    }
+    .hub-pk-cta-wrap .hub-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    @media (min-width: 640px) {
+        .hub-pk-cta-wrap {
+            width: auto;
+        }
+        .hub-pk-cta-wrap .hub-btn {
+            width: auto;
+        }
     }
     .hub-pk-badge {
         display: inline-flex;
@@ -79,23 +104,37 @@
     }
     .hub-pk-body {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-        gap: 1.25rem;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.15rem;
         align-items: stretch;
+        width: 100%;
+        min-width: 0;
+    }
+    @media (min-width: 960px) {
+        .hub-pk-body {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.25rem;
+        }
     }
     .hub-pk-info-box {
         border-radius: 14px;
-        padding: 1.25rem;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
+        padding: 1rem;
+        background: #faf9ff;
+        border: 1px solid #ede9fe;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
         gap: 1rem;
+        min-width: 0;
+    }
+    @media (min-width: 640px) {
+        .hub-pk-info-box {
+            padding: 1.25rem;
+        }
     }
     .dark .hub-pk-info-box {
-        background: #0d171d;
-        border-color: #1f2c34;
+        background: #131024;
+        border-color: #2a2447;
     }
     .hub-pk-info-head {
         display: flex;
@@ -233,27 +272,141 @@
         color: #c4b5fd;
         border-color: rgba(139, 92, 246, 0.3);
     }
-    .hub-pk-device-row {
-        padding: 0.85rem 1rem;
-        border-radius: 12px;
-        border: 1px solid #e2e8f0;
-        background: #f8fafc;
+    .hub-pk-devices-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 0.75rem;
         flex-wrap: wrap;
+        gap: 0.4rem 0.75rem;
+        padding: 0 0.15rem;
+    }
+    .hub-pk-devices-count {
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #64748b;
+        white-space: nowrap;
+    }
+    .dark .hub-pk-devices-count {
+        color: #94a3b8;
+    }
+    .hub-pk-devices-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #6d28d9;
+        background: #f5f3ff;
+        border: 1px solid #ddd6fe;
+        border-radius: 9999px;
+        padding: 0.18rem 0.6rem;
+        white-space: nowrap;
+    }
+    .dark .hub-pk-devices-status {
+        color: #c4b5fd;
+        background: rgba(124, 58, 237, 0.16);
+        border-color: rgba(139, 92, 246, 0.3);
+    }
+    .hub-pk-device-row {
+        padding: 0.9rem 1rem;
+        border-radius: 14px;
+        border: 1px solid #e9e4fa;
+        background: #faf9ff;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.75rem;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
         transition: border-color 0.15s ease, background-color 0.15s ease;
     }
+    @media (min-width: 560px) {
+        .hub-pk-device-row {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.85rem;
+        }
+    }
     .dark .hub-pk-device-row {
-        border-color: #1f2c34;
-        background: #0d171d;
+        border-color: #2a2447;
+        background: #131024;
     }
     .hub-pk-device-row:hover {
-        border-color: #ddd6fe;
+        border-color: #c4b5fd;
     }
     .dark .hub-pk-device-row:hover {
-        border-color: #115e59;
+        border-color: #6d28d9;
+    }
+    .hub-pk-device-main {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+    .hub-pk-device-icon {
+        width: 2.4rem;
+        height: 2.4rem;
+        border-radius: 10px;
+        background: #f5f3ff;
+        color: #7c3aed;
+        border: 1px solid #ddd6fe;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .dark .hub-pk-device-icon {
+        background: rgba(124, 58, 237, 0.18);
+        color: #c4b5fd;
+        border-color: rgba(139, 92, 246, 0.3);
+    }
+    .hub-pk-device-info {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+    .hub-pk-device-name {
+        font-weight: 800;
+        font-size: 0.85rem;
+        margin: 0;
+        color: #0f172a;
+        overflow-wrap: anywhere;
+        line-height: 1.25;
+    }
+    .dark .hub-pk-device-name {
+        color: #f8fafc;
+    }
+    .hub-pk-device-meta {
+        font-size: 0.72rem;
+        color: #64748b;
+        margin: 0.2rem 0 0 0;
+        line-height: 1.35;
+    }
+    .dark .hub-pk-device-meta {
+        color: #94a3b8;
+    }
+    .hub-pk-device-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        padding-top: 0.65rem;
+        border-top: 1px solid #ede9fe;
+        flex-shrink: 0;
+    }
+    @media (min-width: 560px) {
+        .hub-pk-device-actions {
+            justify-content: flex-end;
+            padding-top: 0;
+            border-top: none;
+        }
+    }
+    .dark .hub-pk-device-actions {
+        border-top-color: #2a2447;
     }
 </style>
 
@@ -275,13 +428,13 @@
         </div>
 
         {{-- Top Primary Action Button --}}
-        <div style="flex-shrink:0;">
+        <div class="hub-pk-cta-wrap">
             <button
                 type="button"
                 @click="registerPasskey()"
                 :disabled="loading"
                 class="hub-btn hub-btn-primary"
-                style="padding:0.55rem 1.15rem;font-size:0.78rem;"
+                style="padding:0.58rem 1.15rem;font-size:0.78rem;"
             >
                 <x-heroicon-m-arrow-path class="animate-spin" style="width:1rem;height:1rem;" x-show="loading" x-cloak />
                 <x-heroicon-m-plus style="width:1rem;height:1rem;" x-show="!loading" />
@@ -363,34 +516,34 @@
         </div>
 
         {{-- Right Column: Active Passkeys List or Polished Empty State --}}
-        <div style="display:flex;flex-direction:column;justify-content:center;">
+        <div style="display:flex;flex-direction:column;justify-content:center;min-width:0;width:100%;">
             @php
                 $userPasskeys = auth()->user()->passkeys()->latest()->get();
             @endphp
 
             @if ($userPasskeys->isNotEmpty())
-                <div style="display:flex;flex-direction:column;gap:0.75rem;">
-                    <div style="display:flex;align-items:center;justify-content:space-between;padding:0 0.25rem;">
-                        <span style="font-size:0.7rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#64748b;">
+                <div style="display:flex;flex-direction:column;gap:0.75rem;min-width:0;">
+                    <div class="hub-pk-devices-head">
+                        <span class="hub-pk-devices-count">
                             Registered Devices ({{ $userPasskeys->count() }})
                         </span>
-                        <span style="font-size:0.72rem;font-weight:700;color:#7c3aed;">
+                        <span class="hub-pk-devices-status">
                             Active &bull; WebAuthn Ready
                         </span>
                     </div>
 
-                    <div style="display:flex;flex-direction:column;gap:0.6rem;">
+                    <div style="display:flex;flex-direction:column;gap:0.65rem;min-width:0;">
                         @foreach ($userPasskeys as $pk)
                             <div id="passkey-row-{{ $pk->id }}" class="hub-pk-device-row">
-                                <div style="display:flex;align-items:center;gap:0.75rem;min-width:0;flex:1;">
-                                    <div style="width:2.35rem;height:2.35rem;border-radius:10px;background:#f5f3ff;color:#7c3aed;border:1px solid #ddd6fe;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                <div class="hub-pk-device-main">
+                                    <div class="hub-pk-device-icon">
                                         <x-heroicon-o-finger-print style="width:1.2rem;height:1.2rem;" />
                                     </div>
-                                    <div style="min-width:0;">
-                                        <p style="font-weight:800;font-size:0.82rem;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                                    <div class="hub-pk-device-info">
+                                        <p class="hub-pk-device-name">
                                             {{ $pk->name }}
                                         </p>
-                                        <p style="font-size:0.7rem;color:#64748b;margin:0.15rem 0 0 0;">
+                                        <p class="hub-pk-device-meta">
                                             Added {{ $pk->created_at?->format('M d, Y') }}
                                             @if ($pk->last_used_at)
                                                 &bull; Last used {{ $pk->last_used_at->diffForHumans() }}
@@ -399,13 +552,13 @@
                                     </div>
                                 </div>
 
-                                <div style="display:flex;align-items:center;gap:0.5rem;">
+                                <div class="hub-pk-device-actions">
                                     <span class="hub-chip hub-chip-green">Active</span>
                                     <button
                                         type="button"
                                         @click="deletePasskey({{ $pk->id }})"
                                         class="hub-btn hub-btn-danger"
-                                        style="padding:0.3rem 0.65rem;font-size:0.72rem;"
+                                        style="padding:0.35rem 0.75rem;font-size:0.72rem;"
                                         title="Remove this passkey device"
                                     >
                                         <x-heroicon-o-trash style="width:0.85rem;height:0.85rem;" />
