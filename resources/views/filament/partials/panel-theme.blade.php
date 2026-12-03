@@ -3634,7 +3634,6 @@
     .fi-sidebar-group-label {
         padding: 0.45rem 0.75rem 0.2rem 0.75rem !important;
         margin-top: 0.4rem !important;
-        display: flex !important;
         align-items: center !important;
         justify-content: space-between !important;
     }
