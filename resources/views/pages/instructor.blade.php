@@ -61,15 +61,14 @@
     @endphp
 
     <main class="overflow-x-clip">
-        <section class="pt-6 sm:pt-10 pb-4 bg-white">
-            <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-                <div class="rounded-[2rem] border-2 px-6 sm:px-10 py-10 sm:py-12 relative overflow-hidden" style="border-color: #ddd6fe; background-color: #f9f8fe;">
-                    <a href="{{ route('landing.instructors') }}" class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] hover:underline transition" style="color: #7c3aed;">
-                        <i class="fa-solid fa-arrow-left"></i>
-                        Back to Knowledge Network
-                    </a>
+        <section class="w-full py-10 sm:py-12 border-b border-purple-100" style="background-color: #f9f8fe;">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <a href="{{ route('landing.instructors') }}" class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] hover:underline transition" style="color: #7c3aed;">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to Knowledge Network
+                </a>
 
-                    <div class="mt-6 grid gap-8 lg:grid-cols-[200px_1fr] lg:items-center">
+                <div class="mt-6 grid gap-8 lg:grid-cols-[200px_1fr] lg:items-center">
                         <div class="mx-auto lg:mx-0">
                             @if ($profileImage)
                                 <img src="{{ $profileImage }}" alt="{{ $instructor->name }}" class="h-44 w-44 rounded-3xl object-cover border-4 border-white shadow-md">
@@ -138,12 +137,11 @@
                         </div>
                     </div>
                 </div>
-                </div>
             </div>
         </section>
 
         <section class="py-12 lg:py-16">
-            <div class="mx-auto max-w-4xl px-6 py-2 lg:px-8">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="space-y-6 text-sm leading-relaxed text-slate-700">
                     <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #f97316;">About {{ $roleTitle }}</p>
                     <h2 class="et-serif text-2xl font-extrabold text-slate-900 sm:text-3xl">Biography &amp; Background</h2>

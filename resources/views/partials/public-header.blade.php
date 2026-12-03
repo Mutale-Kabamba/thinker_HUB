@@ -108,7 +108,7 @@
         }
     </style>
 
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-2.5 lg:gap-4 px-4 sm:px-6 lg:px-8 py-3.5">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-2.5 lg:gap-4 px-4 sm:px-6 lg:px-8 py-3.5">
         {{-- Brand Logo --}}
         <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2 lg:gap-2.5 text-slate-900 transition-opacity hover:opacity-90">
             <span class="inline-flex h-8 w-8 lg:h-9 lg:w-9 items-center justify-center rounded-full shadow-sm" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); color: #ffffff;">

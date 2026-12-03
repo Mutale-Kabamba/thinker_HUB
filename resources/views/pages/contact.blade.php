@@ -18,25 +18,20 @@
     @include('partials.public-header')
 
     <main class="overflow-x-clip">
-        <section class="pt-6 sm:pt-10 pb-6 bg-white">
-            <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-                <div class="relative rounded-[2rem] sm:rounded-[2.5rem] border-2 px-6 sm:px-12 py-10 sm:py-14 text-center overflow-hidden" style="border-color: #ddd6fe; background: radial-gradient(650px 240px at 50% 0%, rgba(139, 92, 246, 0.06), transparent 70%), #ffffff;">
-                    <svg class="pointer-events-none hidden sm:block absolute -top-5 -right-5 h-24 w-24" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-                        <path d="M22 20C22 63.0782 56.9218 98 100 98" stroke="#DDD6FE" stroke-width="22" stroke-linecap="round"/>
-                    </svg>
-                    <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #f97316;">Get In Touch</p>
-                    <h1 class="et-serif mt-3 text-3xl font-extrabold text-slate-900 sm:text-5xl">
-                        Contact <span style="color: #7c3aed;">think.er HUB</span>
-                    </h1>
-                    <p class="mx-auto mt-3.5 max-w-2xl text-xs sm:text-sm text-slate-500 leading-relaxed">
-                        Questions about enrollment, tracks, or platform access? Send us a message and we will reply quickly.
-                    </p>
-                </div>
+        <section class="w-full py-10 sm:py-14 border-b border-purple-100 text-center" style="background: radial-gradient(650px 260px at 50% 0%, rgba(139, 92, 246, 0.08), transparent 70%), #ffffff;">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #f97316;">Get In Touch</p>
+                <h1 class="et-serif mt-3 text-3xl font-extrabold text-slate-900 sm:text-5xl">
+                    Contact <span style="color: #7c3aed;">think.er HUB</span>
+                </h1>
+                <p class="mx-auto mt-3.5 max-w-2xl text-xs sm:text-sm text-slate-500 leading-relaxed">
+                    Questions about enrollment, tracks, or platform access? Send us a message and we will reply quickly.
+                </p>
             </div>
         </section>
 
-        <section class="py-8 sm:py-12">
-            <div class="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <section class="py-10 sm:py-14">
+            <div class="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
                 <div class="rounded-3xl border border-purple-100 bg-white p-6 sm:p-8" style="box-shadow: 0 12px 32px -14px rgba(30, 27, 75, 0.08);">
                     <h2 class="et-serif text-xl sm:text-2xl font-extrabold text-slate-900">Send a Message</h2>
                     <p class="mt-1.5 text-xs sm:text-sm text-slate-500">Our team usually responds within one business day.</p>
@@ -167,19 +162,17 @@
             </div>
         </section>
 
-        <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
-            <div class="rounded-[2rem] border-2 p-8 lg:p-12 text-center lg:text-left relative overflow-hidden" style="border-color: #ddd6fe; background-color: #f9f8fe;">
-                <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6">
-                    <div class="max-w-xl">
-                        <h2 class="et-serif text-2xl lg:text-3xl font-extrabold leading-tight text-slate-900">
-                            Upskill with curated courses or <span style="color: #7c3aed;">teach your expertise.</span>
-                        </h2>
-                        <p class="mt-2.5 text-xs sm:text-sm text-slate-500">Enroll in a course that fits your goals, or join as an instructor and manage your learners.</p>
-                    </div>
-                    <div class="flex flex-col sm:flex-row gap-3.5 w-full lg:w-auto shrink-0">
-                        <a href="{{ route('landing.instructors.apply') }}" class="et-btn-orange px-7 py-3.5 text-xs sm:text-sm font-bold text-center">Join as Instructor</a>
-                        <a href="{{ route('register') }}" class="et-btn-purple px-7 py-3.5 text-xs sm:text-sm font-bold text-center">Join as Student</a>
-                    </div>
+        <section class="w-full py-12 lg:py-16 border-t border-purple-100" style="background-color: #f9f8fe;">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-6 text-center lg:text-left">
+                <div class="max-w-xl">
+                    <h2 class="et-serif text-2xl lg:text-3xl font-extrabold leading-tight text-slate-900">
+                        Upskill with curated courses or <span style="color: #7c3aed;">teach your expertise.</span>
+                    </h2>
+                    <p class="mt-2.5 text-xs sm:text-sm text-slate-500">Enroll in a course that fits your goals, or join as an instructor and manage your learners.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3.5 w-full lg:w-auto shrink-0">
+                    <a href="{{ route('landing.instructors.apply') }}" class="et-btn-orange px-7 py-3.5 text-xs sm:text-sm font-bold text-center">Join as Instructor</a>
+                    <a href="{{ route('register') }}" class="et-btn-purple px-7 py-3.5 text-xs sm:text-sm font-bold text-center">Join as Student</a>
                 </div>
             </div>
         </section>

@@ -28,43 +28,47 @@
             <p class="hub-copy" style="margin-top:0.2rem;">Browse materials visible to your role, course, and level. View, download, or open resources.</p>
         </section>
 
-        {{-- ======================== INTERACTIVE SEARCH & FILTERS ======================== --}}
-        <div class="hub-toolbar">
-            <div class="hub-search-wrap">
-                <x-heroicon-o-magnifying-glass class="w-4 h-4 text-slate-400 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
-                <input type="text" x-model="search" placeholder="Instant filter by title, course, or category..." class="hub-search-input">
-                <button type="button" x-show="search.length > 0" x-cloak @click="search = ''" aria-label="Clear search" class="absolute right-2.5 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-5 h-5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-purple-100 transition cursor-pointer">
+        {{-- ======================== MINIMAL COMPACT SEARCH & FILTERS ======================== --}}
+        <div class="hub-toolbar !flex-col lg:!flex-row !items-stretch lg:!items-center">
+            <div class="flex items-center gap-1.5 w-full lg:flex-1 min-w-0">
+                <div class="hub-search-wrap !min-w-0 flex-1">
+                    <x-heroicon-o-magnifying-glass class="w-4 h-4 text-slate-400 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2" />
+                    <input type="text" x-model="search" placeholder="Search materials..." class="hub-search-input">
+                    <button type="button" x-show="search.length > 0" x-cloak @click="search = ''" aria-label="Clear search" class="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-5 h-5 rounded-full text-slate-400 hover:text-slate-700 hover:bg-purple-100 transition cursor-pointer">
+                        <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
+                    </button>
+                </div>
+
+                <button type="button" @click="savedOnly = !savedOnly" :class="savedOnly ? 'is-active' : ''" class="hub-filter-chip shrink-0">
+                    <x-heroicon-o-star class="w-3.5 h-3.5" />
+                    <span>Saved</span>
+                </button>
+
+                <button type="button" x-show="search !== '' || savedOnly" x-cloak @click="search = ''; savedOnly = false" class="hub-filter-chip shrink-0 !px-2" title="Clear quick filters">
                     <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
                 </button>
             </div>
 
-            <div class="hub-filter-row flex flex-wrap items-center gap-2">
-                <select wire:model.live="filterCategory" class="rounded-full border border-[#ddd6fe] dark:border-[#2a2447] bg-[#f9f8fe] dark:bg-[#1f1938] px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 focus:border-[#7c3aed] focus:outline-none">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <select wire:model.live="filterCategory" aria-label="Category" class="hub-toolbar-select shrink-0 rounded-full border border-[#ddd6fe] dark:border-[#2a2447] bg-[#f9f8fe] dark:bg-[#1f1938] px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 focus:border-[#7c3aed] focus:outline-none">
                     <option value="">All Categories</option>
                     @foreach (\App\Models\LearningMaterial::categoryOptions() as $catKey => $catLabel)
                         <option value="{{ $catKey }}">{{ $catLabel }}</option>
                     @endforeach
                 </select>
-                <select wire:model.live="filterType" class="rounded-full border border-[#ddd6fe] dark:border-[#2a2447] bg-[#f9f8fe] dark:bg-[#1f1938] px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 focus:border-[#7c3aed] focus:outline-none">
+                <select wire:model.live="filterType" aria-label="Type" class="hub-toolbar-select shrink-0 rounded-full border border-[#ddd6fe] dark:border-[#2a2447] bg-[#f9f8fe] dark:bg-[#1f1938] px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 focus:border-[#7c3aed] focus:outline-none">
                     <option value="">All Types</option>
                     <option value="Document">Document</option>
                     <option value="Image">Image</option>
                     <option value="Video">Video</option>
                     <option value="Link">Link</option>
                 </select>
-                <select wire:model.live="filterCourse" class="rounded-full border border-[#ddd6fe] dark:border-[#2a2447] bg-[#f9f8fe] dark:bg-[#1f1938] px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 focus:border-[#7c3aed] focus:outline-none">
+                <select wire:model.live="filterCourse" aria-label="Course" class="hub-toolbar-select shrink-0 rounded-full border border-[#ddd6fe] dark:border-[#2a2447] bg-[#f9f8fe] dark:bg-[#1f1938] px-3 py-1.5 text-xs font-bold text-slate-700 dark:text-slate-200 focus:border-[#7c3aed] focus:outline-none">
                     <option value="">All Courses</option>
                     @foreach ($availableCourses as $course)
                         <option value="{{ $course['id'] }}">{{ $course['title'] }}</option>
                     @endforeach
                 </select>
-                <button type="button" @click="savedOnly = !savedOnly" :class="savedOnly ? 'is-active' : ''" class="hub-filter-chip">
-                    <x-heroicon-o-star class="w-3.5 h-3.5" />
-                    <span>Saved</span>
-                </button>
-                <button type="button" x-show="search !== '' || savedOnly" x-cloak @click="search = ''; savedOnly = false" class="hub-filter-chip" title="Clear quick filters">
-                    <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
-                </button>
             </div>
         </div>
 

@@ -18,15 +18,13 @@
     @include('partials.public-header')
 
     <main class="overflow-x-clip">
-        <section class="pt-6 sm:pt-10 pb-4 bg-white">
-            <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-                <div class="relative rounded-[2rem] border-2 px-6 sm:px-12 py-10 sm:py-12 text-center overflow-hidden" style="border-color: #ddd6fe; background-color: #f9f8fe;">
-                    <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #f97316;">Teach on think.er HUB</p>
-                    <h1 class="et-serif mt-3 text-3xl font-extrabold text-slate-900 sm:text-4xl">
-                        Join as an <span style="color: #7c3aed;">Instructor</span>
-                    </h1>
-                    <p class="mx-auto mt-3 max-w-2xl text-slate-500 text-xs sm:text-sm">Share your expertise, launch your course, and manage learners who enroll to upskill.</p>
-                </div>
+        <section class="w-full py-10 sm:py-14 border-b border-purple-100 text-center" style="background-color: #f9f8fe;">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #f97316;">Teach on think.er HUB</p>
+                <h1 class="et-serif mt-3 text-3xl font-extrabold text-slate-900 sm:text-4xl">
+                    Join as an <span style="color: #7c3aed;">Instructor</span>
+                </h1>
+                <p class="mx-auto mt-3 max-w-2xl text-slate-500 text-xs sm:text-sm">Share your expertise, launch your course, and manage learners who enroll to upskill.</p>
             </div>
         </section>
 
