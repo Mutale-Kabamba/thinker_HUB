@@ -91,6 +91,18 @@
         body.fi-body .fi-main-sidebar {
             border-radius: 0 !important;
         }
+
+        body.fi-body .fi-sidebar-header-ctn,
+        body.fi-body .fi-sidebar-header,
+        body.fi-body .fi-sidebar .fi-logo,
+        body.fi-body .fi-sidebar a.fi-logo {
+            display: none !important;
+            height: 0 !important;
+            min-height: 0 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: none !important;
+        }
     }
 
     @media (min-width: 1024px) {
