@@ -127,11 +127,11 @@
                         </p>
                         <p class="flex items-center justify-center md:justify-start gap-2.5">
                             <i class="fa-solid fa-envelope text-xs text-orange-300"></i>
-                            <a href="mailto:thinkerhub@oristudiozm.com" class="hover:text-white hover:underline">thinkerhub@oristudiozm.com</a>
+                            <a href="mailto:thinker.learn@gmail.com" class="hover:text-white hover:underline">thinker.learn@gmail.com</a>
                         </p>
                         <p class="flex items-start justify-center md:justify-start gap-2.5">
                             <i class="fa-solid fa-location-dot text-xs text-orange-300 mt-1 shrink-0"></i>
-                            <span>10A Off Natwange Street, Airport, Livingstone, Zambia</span>
+                            <span>Room FB12 First Floor, Queens Park, Livingstone - Zambia</span>
                         </p>
                     </div>
                 </div>

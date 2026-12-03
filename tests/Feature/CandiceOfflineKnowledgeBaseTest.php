@@ -109,4 +109,86 @@ class CandiceOfflineKnowledgeBaseTest extends TestCase
         $this->assertStringContainsString('Junior Frontend Internship', CandiceKnowledgeBase::answer('What internships exist?'));
         $this->assertStringContainsString('Candice', CandiceKnowledgeBase::answer('Hello'));
     }
+
+    public function test_candice_formats_json_fees_and_trims_titles_cleanly(): void
+    {
+        Course::create([
+            'title' => ' Microsoft Office Suite Mastery ',
+            'code' => 'MSO-101',
+            'fees' => json_encode([
+                'one_on_one' => [],
+                'group' => [
+                    ['level' => 'Beginner', 'amount' => 'K450', 'duration' => '5 Weeks'],
+                ],
+                'self_paced' => [],
+            ]),
+            'is_active' => true,
+        ]);
+
+        Course::create([
+            'title' => 'Digital Skills Program',
+            'code' => 'DSP-PIF',
+            'fees' => json_encode([
+                'one_on_one' => [],
+                'group' => [
+                    ['level' => 'Beginner', 'amount' => 'FREE (Play it Forward Sponsored)', 'duration' => '6 Months'],
+                ],
+                'self_paced' => [],
+            ]),
+            'is_active' => true,
+        ]);
+
+        ResourceVideo::create([
+            'title' => ' Everything You Need to Know About Microsoft Word',
+            'youtube_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            'category' => 'Recorded Lessons',
+            'is_recorded_lesson' => false,
+            'is_published' => true,
+        ]);
+
+        $courseReply = CandiceKnowledgeBase::answer('Tell me about Microsoft Office Suite');
+        $this->assertStringNotContainsString('{"one_on_one"', $courseReply);
+        $this->assertStringContainsString('K450', $courseReply);
+
+        $freeCourseReply = CandiceKnowledgeBase::answer('Tell me about Digital Skills Program');
+        $this->assertStringNotContainsString('{"one_on_one"', $freeCourseReply);
+        $this->assertStringContainsString('FREE (Play it Forward Sponsored)', $freeCourseReply);
+
+        $videoReply = CandiceKnowledgeBase::answer('Any videos on Microsoft Word?');
+        $this->assertStringContainsString('**Everything You Need to Know About Microsoft Word**', $videoReply);
+        $this->assertStringNotContainsString('** Everything', $videoReply);
+    }
+
+    public function test_candice_responds_naturally_to_human_conversation_and_uses_verified_contact(): void
+    {
+        $thanksReply = CandiceKnowledgeBase::answer('Okay thanks');
+        $this->assertStringContainsString('welcome', strtolower($thanksReply));
+        $this->assertStringNotContainsString('quickest ways I can help', $thanksReply);
+
+        $howAreYouReply = CandiceKnowledgeBase::answer('How are you?');
+        $this->assertStringContainsString('great', strtolower($howAreYouReply));
+        $this->assertStringNotContainsString('quickest ways I can help', $howAreYouReply);
+
+        $ackReply = CandiceKnowledgeBase::answer('Got it');
+        $this->assertStringContainsString('Sounds good', $ackReply);
+
+        $byeReply = CandiceKnowledgeBase::answer('Bye!');
+        $this->assertStringContainsString('Goodbye', $byeReply);
+
+        $contactReply = CandiceKnowledgeBase::answer('Where is your campus and how can I contact you?');
+        $this->assertStringContainsString('thinker.learn@gmail.com', $contactReply);
+        $this->assertStringContainsString('+260 772 640 546', $contactReply);
+        $this->assertStringContainsString('Room FB12 First Floor, Queens Park, Livingstone - Zambia', $contactReply);
+        $this->assertStringNotContainsString('support@thinkerhub.net', $contactReply);
+
+        // Verify updated public pages reflect the new email and campus
+        foreach (['/', '/contact', '/privacy', '/terms', '/cookies'] as $url) {
+            $this->get($url)
+                ->assertOk()
+                ->assertSee('thinker.learn@gmail.com')
+                ->assertSee('Room FB12 First Floor, Queens Park, Livingstone - Zambia')
+                ->assertDontSee('thinkerhub@oristudiozm.com')
+                ->assertDontSee('Natwange');
+        }
+    }
 }

@@ -23,7 +23,7 @@ TRANSACTION DETAILS:
 HOW TO ACCESS YOUR COURSE:
 Visit {{ route('dashboard') }} and sign in to access all coursework, sessions, and materials.
 
-If you have any questions, reach us at {{ config('mail.contact_to', 'thinkerhub@oristudiozm.com') }}.
+If you have any questions, reach us at {{ config('mail.contact_to', 'thinker.learn@gmail.com') }}.
 
-think.er HUB • 10A Off Natwange Street, Airport, Livingstone, Zambia
+think.er HUB • Room FB12 First Floor, Queens Park, Livingstone - Zambia
 http://thinkerhub.online

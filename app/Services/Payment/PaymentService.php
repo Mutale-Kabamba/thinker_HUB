@@ -577,7 +577,7 @@ class PaymentService
 
             // 9. Send Admin Notification about kid enrollment
             try {
-                $adminEmail = config('mail.admin_alert_to', 'thinkerhub@oristudiozm.com');
+                $adminEmail = config('mail.admin_alert_to', 'thinker.learn@gmail.com');
                 if ($course) {
                     Mail::to($adminEmail)->send(new NewStudentRegistrationAlertMail($kid, $course, false));
                 }
@@ -726,7 +726,7 @@ class PaymentService
 
         // 4. Send admin notification
         try {
-            $adminEmail = config('mail.admin_alert_to', 'thinkerhub@oristudiozm.com');
+            $adminEmail = config('mail.admin_alert_to', 'thinker.learn@gmail.com');
             if ($student && $course) {
                 Mail::to($adminEmail)->send(new NewStudentRegistrationAlertMail($student, $course, false));
             }

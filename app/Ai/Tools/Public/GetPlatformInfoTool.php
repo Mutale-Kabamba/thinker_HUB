@@ -39,8 +39,9 @@ class GetPlatformInfoTool implements Tool
                 'name' => 'think.er HUB',
                 'tagline' => 'Empowering Modern Tech Leaders & Innovators',
                 'mission' => 'Bridging the global tech skills gap through immersive, project-driven learning, cohort collaboration, AI-guided mentorship, and verified career credentials.',
-                'campus_location' => 'Lusaka, Zambia (Global Online & Hybrid Access)',
-                'contact_email' => 'support@thinkerhub.net',
+                'campus_location' => 'Room FB12 First Floor, Queens Park, Livingstone - Zambia (Global Online & Hybrid Access)',
+                'contact_email' => 'thinker.learn@gmail.com',
+                'contact_phone' => '+260 772 640 546',
             ],
             'core_portals' => [
                 'Student Portal (/learn)' => [
@@ -77,7 +78,7 @@ class GetPlatformInfoTool implements Tool
             ],
             'delivery_modes' => [
                 'Live Virtual' => 'Interactive online video classroom sessions with live screen-sharing, live Q&A, and instructor feedback.',
-                'Live Physical' => 'In-person lab workshops, collaborative cohort sessions, and hardware hackathons at the Lusaka campus.',
+                'Live Physical' => 'In-person lab workshops, collaborative cohort sessions, and hardware hackathons at our campus (Room FB12 First Floor, Queens Park, Livingstone - Zambia).',
                 'Video Guides' => 'High-yield on-demand video walk-throughs and code-along recordings accessible 24/7 in the Student Portal.',
                 'Reading Materials' => 'Curated lecture slides, downloadable PDF study notes, and concise syntax cheatsheets.',
             ],
@@ -101,7 +102,7 @@ class GetPlatformInfoTool implements Tool
                     '4. Complete tuition payment or apply an approved promo code.',
                     '5. Log in to the Student Portal (/learn) to access your timetable, materials, and meet your cohort.',
                 ],
-                'Becoming an Instructor' => 'Experienced tech professionals can apply at /instructors/apply or contact admissions at support@thinkerhub.net.',
+                'Becoming an Instructor' => 'Experienced tech professionals can apply at /instructors/apply or contact admissions at thinker.learn@gmail.com or +260 772 640 546.',
             ],
         ];
 
