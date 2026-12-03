@@ -61,7 +61,7 @@ class PublicChatWidget extends Component
                 try {
                     $history = array_slice($this->messages, -10);
                     $agent = new PublicCourseAdvisor(history: array_slice($history, 0, -1));
-                    $response = $agent->prompt($input, timeout: 10);
+                    $response = $agent->prompt($input, timeout: 15);
 
                     $replyText = trim((string) $response);
                     if ($replyText === '') {

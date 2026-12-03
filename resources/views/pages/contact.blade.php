@@ -113,11 +113,11 @@
                             </p>
                             <p class="flex items-center gap-2.5">
                                 <span class="inline-flex h-8 w-8 items-center justify-center rounded-full text-white text-xs" style="background-color: #7c3aed;"><i class="fa-solid fa-envelope"></i></span>
-                                <span><strong class="text-slate-800">Email:</strong> <a href="mailto:thinkerhub@oristudiozm.com" class="font-bold underline-offset-2 hover:underline" style="color: #7c3aed;">thinkerhub@oristudiozm.com</a></span>
+                                <span><strong class="text-slate-800">Email:</strong> <a href="mailto:thinker.learn@gmail.com" class="font-bold underline-offset-2 hover:underline" style="color: #7c3aed;">thinker.learn@gmail.com</a></span>
                             </p>
                             <p class="flex items-start gap-2.5">
                                 <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white text-xs mt-0.5" style="background-color: #10b981;"><i class="fa-solid fa-location-dot"></i></span>
-                                <span><strong class="text-slate-800">Address:</strong> 10A Off Natwange Street, Airport, Livingstone, Zambia</span>
+                                <span><strong class="text-slate-800">Address:</strong> Room FB12 First Floor, Queens Park, Livingstone - Zambia</span>
                             </p>
                         </div>
                         <div class="mt-5 flex items-center justify-start gap-3">
@@ -131,7 +131,7 @@
                         <div class="overflow-hidden rounded-2xl border border-purple-100 bg-white shadow-xs">
                             <iframe
                                 title="think.er HUB Livingstone Location Map"
-                                src="https://maps.google.com/maps?q=10A%20Off%20Natwange%20Street%2C%20Livingstone%2C%20Zambia&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                                src="https://maps.google.com/maps?q=Room%20FB12%20First%20Floor%2C%20Queens%20Park%2C%20Livingstone%2C%20Zambia&t=&z=16&ie=UTF8&iwloc=&output=embed"
                                 width="100%"
                                 height="220"
                                 style="border:0;"

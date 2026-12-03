@@ -126,8 +126,8 @@
                 <a href="https://thinkerhub.online/contact" target="_blank" style="color: #006A67; text-decoration: none; font-weight: 600;">Support</a>
               </p>
               <p style="margin: 0 0 14px 0; font-size: 12px; line-height: 18px; color: #64748B;">
-                <strong style="color: #334155;">think.er HUB</strong> &middot; Lusaka &amp; Livingstone, Zambia &middot; Global Online &amp; Hybrid<br>
-                <a href="mailto:{{ config('mail.contact_to', 'thinkerhub@oristudiozm.com') }}" style="color: #64748B; text-decoration: none;">{{ config('mail.contact_to', 'thinkerhub@oristudiozm.com') }}</a>
+                <strong style="color: #334155;">think.er HUB</strong> &middot; Room FB12 First Floor, Queens Park, Livingstone - Zambia &middot; Global Online &amp; Hybrid<br>
+                <a href="mailto:{{ config('mail.contact_to', 'thinker.learn@gmail.com') }}" style="color: #64748B; text-decoration: none;">{{ config('mail.contact_to', 'thinker.learn@gmail.com') }}</a>
               </p>
               @if (! empty($footerNote))
                 <p style="margin: 0; font-size: 11px; line-height: 17px; color: #94A3B8;">

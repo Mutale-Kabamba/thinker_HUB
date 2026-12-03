@@ -278,13 +278,12 @@
                     </svg>
                     <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-1 ring-white"></span>
                 </div>
-                <div>
+                <div class="min-w-0">
                     <div class="flex items-center space-x-1.5">
                         <h3 class="text-sm font-bold tracking-tight text-white leading-none">Candice</h3>
-                        <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-purple-500/30 text-purple-200 rounded-md border border-purple-400/30">AI Bot</span>
+                        <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-purple-500/30 text-purple-200 rounded-md border border-purple-400/30">AI Advisor</span>
                     </div>
-                    <p class="text-[11px] text-purple-100/80 mt-1 leading-none">Course Advisor • think.er HUB</p>
-                    <p class="text-[11px] text-purple-100/80 mt-1 leading-none">AI Advisor & Brand Ambassador • think.er HUB</p>
+                    <p class="text-[11px] text-purple-100/80 mt-1 leading-none truncate">Brand Ambassador &amp; Admissions &bull; think.er HUB</p>
                 </div>
             </div>
             <div class="flex items-center space-x-1">
@@ -398,12 +397,12 @@
                         </div>
                     @else
                         <div class="flex justify-start">
-                            <div class="max-w-[88%] rounded-2xl rounded-tl-sm px-4 py-3 bg-white border border-slate-200/90 text-slate-800 shadow-sm">
+                            <div class="max-w-[92%] sm:max-w-[85%] rounded-2xl rounded-tl-sm px-3.5 sm:px-4 py-3 bg-white border border-slate-200/90 text-slate-800 shadow-sm min-w-0">
                                 <div class="text-xs font-semibold text-purple-700 mb-2 pb-1.5 border-b border-slate-100 flex items-center space-x-1.5">
                                     <x-heroicon-s-sparkles class="w-3.5 h-3.5 text-purple-600" />
                                     <span>Candice</span>
                                 </div>
-                                <div class="ai-markdown-bubble text-slate-800">
+                                <div class="ai-markdown-bubble text-slate-800" style="overflow-wrap: anywhere;">
                                     {!! \Illuminate\Support\Str::markdown($msg['content'], ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}
                                 </div>
                                 @if (! empty($msg['created_at']))

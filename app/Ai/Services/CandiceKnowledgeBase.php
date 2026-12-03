@@ -14,6 +14,12 @@ class CandiceKnowledgeBase
 {
     public const CACHE_KEY = 'candice.knowledge_base.snapshot';
 
+    public const CONTACT_EMAIL = 'thinker.learn@gmail.com';
+
+    public const CONTACT_PHONE = '+260 772 640 546';
+
+    public const CAMPUS_ADDRESS = 'Room FB12 First Floor, Queens Park, Livingstone - Zambia';
+
     private const STOP_WORDS = [
         'a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'can', 'could', 'do', 'does',
         'for', 'from', 'get', 'have', 'hello', 'hey', 'hi', 'how', 'i', 'in', 'info',
@@ -21,6 +27,9 @@ class CandiceKnowledgeBase
         'please', 'show', 'tell', 'that', 'the', 'there', 'this', 'to', 'us', 'want',
         'what', 'when', 'where', 'which', 'who', 'why', 'with', 'would', 'you', 'your',
         'about', 'any', 'currently', 'available', 'exist', 'work', 'thinker', 'hub',
+        'ok', 'okay', 'thanks', 'thank', 'thx', 'yes', 'yeah', 'yep', 'no', 'nope',
+        'bye', 'goodbye', 'cool', 'nice', 'great', 'fine', 'good', 'well', 'sure',
+        'awesome', 'helpful', 'alright', 'got', 'noted', 'most', 'best', 'valuable',
     ];
 
     /**
@@ -127,10 +136,21 @@ class CandiceKnowledgeBase
      */
     public static function answer(string $question): string
     {
-        $normalized = strtolower(trim($question));
+        $normalized = strtolower(trim(preg_replace('/\s+/', ' ', $question) ?? $question));
+        $plain = trim((string) preg_replace('/[^\p{L}\p{N}\s\'\-]/u', ' ', $normalized));
+        $plain = trim((string) preg_replace('/\s+/', ' ', $plain));
 
-        if ($normalized === '' || self::matchesAny($normalized, ['^hi\b', '^hello\b', '^hey\b', '^good morning', '^good afternoon', '^good evening', 'who are you', 'what is your name', 'about candice'])) {
+        if ($plain === '') {
             return self::greetingResponse();
+        }
+
+        if ($reply = self::matchConversationalIntent($plain)) {
+            return $reply;
+        }
+
+        // Check contact intent early when explicitly asked about email, phone, campus, or location
+        if (self::matchesAny($normalized, ['contact', 'email', 'location', 'where are you', 'address', 'livingstone', 'queens park', 'lusaka', 'zambia', 'customer support', 'support team', 'contact support', 'support email', 'help desk', 'phone', 'whatsapp', 'call'])) {
+            return self::contactResponse();
         }
 
         // First check if the visitor asked about a specific uploaded course, article, opportunity, or video by title/topic
@@ -175,15 +195,52 @@ class CandiceKnowledgeBase
             return self::becomeInstructorResponse();
         }
 
-        if (self::matchesAny($normalized, ['contact', 'email', 'location', 'where are you', 'address', 'lusaka', 'zambia', 'support', 'help desk', 'phone'])) {
-            return self::contactResponse();
-        }
-
         if (self::matchesAny($normalized, ['course', 'courses', 'track', 'tracks', 'program', 'programs', 'bootcamp', 'intake', 'intakes', 'kids', 'teens', 'coding'])) {
             return self::coursesResponse($normalized);
         }
 
         return self::generalOverviewResponse();
+    }
+
+    /**
+     * Respond naturally to greetings, gratitude, small talk, acknowledgments, and farewells.
+     */
+    private static function matchConversationalIntent(string $plain): ?string
+    {
+        if (self::matchesAny($plain, ['^who are you', '^what is your name', '^about candice'])) {
+            return self::greetingResponse();
+        }
+
+        if (self::matchesAny($plain, ['^how are you', '^how r u', '^hows it going', '^how is it going', '^how are things', '^whats up', '^what s up', '^you good'])) {
+            return "I'm doing great, thank you for asking! How can I help you today — would you like to explore courses, upcoming intakes, or admissions at **think.er HUB**?";
+        }
+
+        if (self::matchesAny($plain, ['^(bye|goodbye|see you|see ya|cya|take care|have a (good|great|nice) (day|evening|weekend))'])) {
+            return "Goodbye! Feel free to message me anytime if you have questions about **think.er HUB**. Wishing you a wonderful day ahead!";
+        }
+
+        // Pure acknowledgments / gratitude without an embedded new topic question
+        $hasThanks = self::matchesAny($plain, ['\b(thanks|thank you|thankyou|thx|ty|appreciate|grateful|cheers)\b']);
+        if ($hasThanks && str_word_count($plain) <= 7) {
+            return "You're very welcome! If anything else comes to mind about our courses, tuition, or enrolling, just ask anytime. Have a great day!";
+        }
+
+        if (in_array($plain, ['ok', 'okay', 'k', 'alright', 'got it', 'understood', 'noted', 'cool', 'nice', 'great', 'awesome', 'perfect', 'sure', 'sounds good', 'makes sense', 'fine', 'good'], true)) {
+            return "Sounds good! Let me know if you'd like help comparing tracks, checking tuition options, or starting your registration.";
+        }
+
+        if (self::matchesAny($plain, ['^(hi|hello|hey|yo|hiya|good morning|good afternoon|good evening)\b']) && str_word_count($plain) <= 5) {
+            return self::greetingResponse();
+        }
+
+        return null;
+    }
+
+    private static function cleanText(?string $value): string
+    {
+        $trimmed = trim(preg_replace('/\s+/', ' ', (string) $value) ?? '');
+
+        return $trimmed;
     }
 
     /**
@@ -220,13 +277,13 @@ class CandiceKnowledgeBase
 
                 $courses[] = [
                     'id' => $course->id,
-                    'title' => (string) $course->title,
-                    'code' => (string) ($course->code ?? ''),
-                    'fees' => $course->fees ? (string) $course->fees : 'Flexible / See details',
-                    'timeline' => (string) ($course->timeline ?? 'Self-paced / Cohort'),
+                    'title' => self::cleanText($course->title),
+                    'code' => self::cleanText($course->code),
+                    'fees' => $course->formatFeesSummary(),
+                    'timeline' => self::cleanText($course->timeline) ?: 'Self-paced / Cohort',
                     'for_kids' => (bool) $course->is_for_kids,
-                    'description' => trim(strip_tags((string) ($course->description ?: $course->overview ?: ''))),
-                    'next_intake' => $intakeLabel,
+                    'description' => self::cleanText(strip_tags((string) ($course->description ?: $course->overview ?: ''))),
+                    'next_intake' => $intakeLabel ? self::cleanText($intakeLabel) : null,
                 ];
             }
         } catch (Throwable) {
@@ -242,10 +299,10 @@ class CandiceKnowledgeBase
 
             foreach ($oppRecords as $item) {
                 $opportunities[] = [
-                    'title' => (string) $item->title,
-                    'type' => (string) ($item->type ?: 'Opportunity'),
-                    'provider' => (string) ($item->provider ?: 'think.er HUB Partner'),
-                    'description' => trim(strip_tags((string) ($item->description ?? ''))),
+                    'title' => self::cleanText($item->title),
+                    'type' => self::cleanText($item->type) ?: 'Opportunity',
+                    'provider' => self::cleanText($item->provider) ?: 'think.er HUB Partner',
+                    'description' => self::cleanText(strip_tags((string) ($item->description ?? ''))),
                     'url' => (string) ($item->link_url ?: '/learn/opportunities'),
                     'expires_at' => $item->expires_at ? $item->expires_at->format('M d, Y') : null,
                 ];
@@ -267,17 +324,17 @@ class CandiceKnowledgeBase
 
                 if ($post->type === 'opportunity') {
                     $opportunities[] = [
-                        'title' => (string) $post->title,
+                        'title' => self::cleanText($post->title),
                         'type' => 'Opportunity',
-                        'provider' => (string) ($post->extra['provider'] ?? 'think.er HUB'),
+                        'provider' => self::cleanText((string) ($post->extra['provider'] ?? 'think.er HUB')) ?: 'think.er HUB',
                         'description' => $excerpt,
                         'url' => (string) ($post->opportunity_link ?: $url),
                         'expires_at' => $post->opportunity_deadline ? $post->opportunity_deadline->format('M d, Y') : null,
                     ];
                 } else {
                     $articles[] = [
-                        'title' => (string) $post->title,
-                        'category' => (string) ($post->category ?: 'Technology'),
+                        'title' => self::cleanText($post->title),
+                        'category' => self::cleanText($post->category) ?: 'Technology',
                         'type' => (string) ($post->type ?: 'article'),
                         'excerpt' => mb_substr($excerpt, 0, 180),
                         'url' => $url,
@@ -298,10 +355,10 @@ class CandiceKnowledgeBase
 
             foreach ($videoRecords as $video) {
                 $videos[] = [
-                    'title' => (string) $video->title,
-                    'category' => (string) ($video->category ?: 'General'),
-                    'description' => trim(strip_tags((string) ($video->description ?? ''))),
-                    'target_level' => (string) ($video->target_level ?? ''),
+                    'title' => self::cleanText($video->title),
+                    'category' => self::cleanText($video->category) ?: 'General',
+                    'description' => self::cleanText(strip_tags((string) ($video->description ?? ''))),
+                    'target_level' => self::cleanText($video->target_level),
                 ];
             }
         } catch (Throwable) {
@@ -342,24 +399,28 @@ class CandiceKnowledgeBase
 
         if ($matchedCourses !== []) {
             $lines = array_map(function (array $c): string {
+                $title = self::cleanText($c['title'] ?? 'Course');
+                $code = self::cleanText($c['code'] ?? '');
+                $codePart = $code !== '' ? " (`{$code}`)" : '';
                 $intake = $c['next_intake'] ? " · Next intake: **{$c['next_intake']}**" : ' · Open enrollment';
                 $desc = $c['description'] !== '' ? ' — ' . mb_substr($c['description'], 0, 120) . (mb_strlen($c['description']) > 120 ? '...' : '') : '';
-                return "- **{$c['title']}** (`{$c['code']}`) · Fee: {$c['fees']}{$intake}{$desc}";
+                return "- **{$title}**{$codePart} · Fee: {$c['fees']}{$intake}{$desc}";
             }, array_slice($matchedCourses, 0, 4));
             $sections[] = "### Matching Courses\n" . implode("\n", $lines);
         }
 
         if ($matchedOpps !== []) {
             $lines = array_map(function (array $o): string {
+                $title = self::cleanText($o['title'] ?? 'Opportunity');
                 $exp = $o['expires_at'] ? " (Closes: {$o['expires_at']})" : '';
-                return "- **{$o['title']}** — {$o['provider']} (`{$o['type']}`){$exp}";
+                return "- **{$title}** — {$o['provider']} (`{$o['type']}`){$exp}";
             }, array_slice($matchedOpps, 0, 4));
             $sections[] = "### Matching Opportunities\n" . implode("\n", $lines);
         }
 
         if ($matchedArticles !== []) {
             $lines = array_map(
-                fn (array $a): string => "- [{$a['title']}]({$a['url']}) (`{$a['category']}`)",
+                fn (array $a): string => '- ['.self::cleanText($a['title'] ?? 'Guide')."]({$a['url']}) (`".self::cleanText($a['category'] ?? 'Guide').'`)',
                 array_slice($matchedArticles, 0, 4)
             );
             $sections[] = "### Matching Articles & Guides\n" . implode("\n", $lines);
@@ -367,7 +428,7 @@ class CandiceKnowledgeBase
 
         if ($matchedVideos !== []) {
             $lines = array_map(
-                fn (array $v): string => "- **{$v['title']}** (`{$v['category']}`)",
+                fn (array $v): string => '- **'.self::cleanText($v['title'] ?? 'Video').'** (`'.self::cleanText($v['category'] ?? 'Video').'`)',
                 array_slice($matchedVideos, 0, 3)
             );
             $sections[] = "### Matching Learning Videos\n" . implode("\n", $lines);
@@ -508,7 +569,10 @@ MD;
 
     private static function tuitionAndPaymentsResponse(): string
     {
-        return <<<'MD'
+        $email = self::CONTACT_EMAIL;
+        $campus = self::CAMPUS_ADDRESS;
+
+        return <<<MD
 ### Tuition & Payment Options
 
 - **Transparent Fees**: Clear upfront course fees listed on each program page with no hidden subscription charges.
@@ -516,10 +580,10 @@ MD;
 - **Supported Payment Methods**:
   - **Mobile Money**: MTN, Airtel, and Zamtel
   - **Cards**: Visa & Mastercard
-  - **Bank Transfers** and **Cash/POS** at our Lusaka campus
+  - **Bank Transfers** and **Cash/POS** at our campus ({$campus})
 - **Promo Codes & Scholarships**: Enter any active promo code at checkout for instant discounts.
 
-View exact course fees in the [Course Catalog](/courses) or email **support@thinkerhub.net** for installment assistance.
+View exact course fees in the [Course Catalog](/courses) or email **{$email}** for installment assistance.
 MD;
     }
 
@@ -539,11 +603,13 @@ MD;
 
     private static function deliveryModesResponse(): string
     {
-        return <<<'MD'
+        $campus = self::CAMPUS_ADDRESS;
+
+        return <<<MD
 ### Learning Delivery Modes
 
 - **Live Virtual**: Interactive online classes with live screen-sharing, Q&A, and instructor feedback.
-- **Live Physical**: Hands-on lab workshops and cohort sessions at our **Lusaka, Zambia** campus.
+- **Live Physical**: Hands-on lab workshops and cohort sessions at **{$campus}**.
 - **On-Demand Video Guides**: High-yield recorded walkthroughs and code-along lessons available 24/7 in the Student Portal.
 - **Reading Materials**: Curated lecture slides, downloadable PDF study notes, and concise cheatsheets.
 
@@ -649,22 +715,29 @@ MD;
 
     private static function becomeInstructorResponse(): string
     {
-        return <<<'MD'
+        $email = self::CONTACT_EMAIL;
+
+        return <<<MD
 ### Teach at think.er HUB
 
 Experienced software engineers, designers, data scientists, and tech educators can apply to join our faculty:
 - Submit your application online at [Apply as an Instructor](/instructors/apply).
-- Questions? Reach out to our academic team at **support@thinkerhub.net**.
+- Questions? Reach out to our academic team at **{$email}**.
 MD;
     }
 
     private static function contactResponse(): string
     {
-        return <<<'MD'
+        $email = self::CONTACT_EMAIL;
+        $phone = self::CONTACT_PHONE;
+        $campus = self::CAMPUS_ADDRESS;
+
+        return <<<MD
 ### Contact think.er HUB
 
-- **Campus**: Lusaka, Zambia *(with global online & hybrid access)*
-- **Email**: **support@thinkerhub.net**
+- **Campus**: {$campus} *(with global online & hybrid access)*
+- **Phone / WhatsApp**: **{$phone}**
+- **Email**: **{$email}**
 - **Contact Form**: Visit our [Contact Page](/contact)
 
 Our admissions and support team will be glad to help!
@@ -673,13 +746,15 @@ MD;
 
     private static function generalOverviewResponse(): string
     {
-        return <<<'MD'
+        $email = self::CONTACT_EMAIL;
+
+        return <<<MD
 I'm **Candice** from **think.er HUB**! Here are the quickest ways I can help you right now:
 
 - **Courses & Fees**: Browse active tracks and upcoming intakes in the [Course Catalog](/courses).
 - **Admissions**: [Register for a free account](/register) — no prior coding experience required for beginner tracks.
 - **Community & Opportunities**: Read tutorials and check internships on the [Thinker Hub](/hub).
-- **Direct Support**: Reach our team anytime at **support@thinkerhub.net** or via our [Contact Page](/contact).
+- **Direct Support**: Reach our team anytime at **{$email}** or via our [Contact Page](/contact).
 
 Feel free to ask me about **courses**, **tuition & payments**, **delivery modes**, **portals**, or **internships**!
 MD;

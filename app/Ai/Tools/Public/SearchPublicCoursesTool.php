@@ -86,10 +86,10 @@ class SearchPublicCoursesTool implements Tool
 
             $results[] = [
                 'id' => $course->id,
-                'title' => $course->title,
-                'code' => $course->code,
-                'fees' => $course->fees ? (string) $course->fees : 'Free / Included',
-                'timeline' => $course->timeline ?? 'Self-paced',
+                'title' => trim((string) $course->title),
+                'code' => trim((string) $course->code),
+                'fees' => $course->formatFeesSummary(),
+                'timeline' => $course->timeline ? trim((string) $course->timeline) : 'Self-paced',
                 'offering_mode' => $course->offering_mode ?? 'once_off',
                 'open_enrollment' => (bool) $course->is_open_enrollment,
                 'for_kids' => (bool) $course->is_for_kids,

@@ -778,6 +778,86 @@ class Course extends Model
     }
 
     /**
+     * Format the course fees into a concise human-readable summary string.
+     */
+    public function formatFeesSummary(): string
+    {
+        $rawFees = $this->fees;
+        $parsed = is_string($rawFees) ? json_decode($rawFees, true) : $rawFees;
+
+        if ($this->isFreeCourse()) {
+            if (is_array($parsed)) {
+                $parts = [];
+                $groups = array_is_list($parsed)
+                    ? ['' => $parsed]
+                    : $parsed;
+
+                foreach ($groups as $category => $entries) {
+                    if (! is_array($entries)) {
+                        continue;
+                    }
+                    foreach ($entries as $entry) {
+                        if (! is_array($entry)) {
+                            continue;
+                        }
+                        $amountLabel = trim((string) ($entry['amount'] ?? $entry['fee'] ?? ''));
+                        $duration = trim((string) ($entry['duration'] ?? ''));
+                        $level = trim((string) ($entry['level'] ?? ''));
+                        $label = $amountLabel !== '' ? $amountLabel : 'Free';
+                        $meta = array_values(array_filter([$level, $duration]));
+                        if ($meta !== []) {
+                            $label .= ' · '.implode(' · ', $meta);
+                        }
+                        $parts[] = $label;
+                    }
+                }
+
+                if ($parts !== []) {
+                    return implode(' | ', array_slice(array_values(array_unique($parts)), 0, 3));
+                }
+            }
+
+            if (is_string($rawFees) && trim($rawFees) !== '' && ! str_starts_with(trim($rawFees), '{') && ! str_starts_with(trim($rawFees), '[')) {
+                return trim($rawFees);
+            }
+
+            return 'Free';
+        }
+
+        $options = $this->getFeeOptions();
+        if ($options !== []) {
+            $summaries = [];
+            foreach (array_slice($options, 0, 3) as $opt) {
+                $amount = (float) ($opt['amount'] ?? 0);
+                $price = fmod($amount, 1.0) === 0.0
+                    ? 'K'.number_format($amount, 0)
+                    : 'K'.number_format($amount, 2);
+                $meta = array_values(array_filter([
+                    $opt['mode_label'] ?? null,
+                    $opt['level'] ?? null,
+                    $opt['duration'] ?? null,
+                ]));
+                $summaries[] = $meta !== [] ? "{$price} (".implode(' · ', $meta).')' : $price;
+            }
+
+            return implode(' | ', array_values(array_unique($summaries)));
+        }
+
+        $numeric = $this->getNumericFee();
+        if ($numeric > 0) {
+            return fmod($numeric, 1.0) === 0.0
+                ? 'K'.number_format($numeric, 0)
+                : 'K'.number_format($numeric, 2);
+        }
+
+        if (is_string($rawFees) && trim($rawFees) !== '' && ! str_starts_with(trim($rawFees), '{') && ! str_starts_with(trim($rawFees), '[')) {
+            return trim($rawFees);
+        }
+
+        return 'Flexible / See course details';
+    }
+
+    /**
      * Check if course has multiple level and/or mode options.
      */
     public function hasMultipleFeeOptions(): bool

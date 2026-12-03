@@ -23,9 +23,9 @@ Visit {{ $actionUrl }} and sign in using your Google Account.
 Visit {{ $actionUrl }} to sign in with your registered email and password.
 @endif
 
-If you have any questions or need assistance, reply to this email or reach us at thinkerhub@oristudiozm.com.
+If you have any questions or need assistance, reply to this email or reach us at thinker.learn@gmail.com.
 
 Best regards,
 The think.er HUB Team
-Livingstone, Zambia
+Room FB12 First Floor, Queens Park, Livingstone - Zambia
 http://thinkerhub.online
