@@ -152,6 +152,7 @@ class CertificateService
         $skillsEarned = $rawSkills !== ''
             ? Str::limit(preg_replace('/\s+/', ' ', $rawSkills) ?: $rawSkills, 130)
             : 'practical digital competencies and applied project delivery';
+        $skillsEarned = rtrim($skillsEarned, '. ');
 
         $issuedDate = ($certificate->issued_at ?? now())->format('F j, Y');
         $platformName = config('app.name', 'think.er HUB');
@@ -171,10 +172,19 @@ class CertificateService
         $templatePath = public_path('images/cert/2.png');
         $logoPath = public_path('images/logos/green.png');
         $parisiennePath = public_path('images/cert/Parisienne-Regular.ttf');
+        $parisiennePublicRel = 'images/cert/Parisienne-Regular.ttf';
         if (! is_file($parisiennePath)) {
             $parisiennePath = public_path('fonts/filament/filament/inter/Parisienne-Regular.ttf');
+            $parisiennePublicRel = 'fonts/filament/filament/inter/Parisienne-Regular.ttf';
         }
         $ryePath = public_path('images/cert/Rye-Regular.ttf');
+        $ryePublicRel = 'images/cert/Rye-Regular.ttf';
+        if (! is_file($ryePath)) {
+            $ryePath = public_path('fonts/filament/filament/inter/Rye-Regular.ttf');
+            $ryePublicRel = 'fonts/filament/filament/inter/Rye-Regular.ttf';
+        }
+
+        $assetVersionSuffix = static fn (string $path): string => is_file($path) ? ('?v=' . (int) (@filemtime($path) ?: 1)) : '';
 
         return [
             'platform' => $platformName,
@@ -197,16 +207,14 @@ class CertificateService
                 : ($adminSigner?->signatureDataUri() ?: $adminSigner?->signatureUrl()),
             'template_data_uri' => $embedAssets
                 ? $this->resolvedPdfTemplateDataUri($templatePath)
-                : (is_file($templatePath) ? asset('images/cert/2.png') : null),
+                : (is_file($templatePath) ? asset('images/cert/2.png') . $assetVersionSuffix($templatePath) : null),
             'logo_data_uri' => $embedAssets && is_file($logoPath)
                 ? 'data:image/png;base64,' . base64_encode((string) file_get_contents($logoPath))
-                : (is_file($logoPath) ? asset('images/logos/green.png') : null),
+                : (is_file($logoPath) ? asset('images/logos/green.png') . $assetVersionSuffix($logoPath) : null),
             'parisienne_font_path' => is_file($parisiennePath) ? $parisiennePath : null,
-            'parisienne_font_url' => is_file(public_path('images/cert/Parisienne-Regular.ttf'))
-                ? asset('images/cert/Parisienne-Regular.ttf')
-                : asset('fonts/filament/filament/inter/Parisienne-Regular.ttf'),
+            'parisienne_font_url' => asset($parisiennePublicRel) . $assetVersionSuffix($parisiennePath),
             'rye_font_path' => is_file($ryePath) ? $ryePath : null,
-            'rye_font_url' => is_file($ryePath) ? asset('images/cert/Rye-Regular.ttf') : null,
+            'rye_font_url' => is_file($ryePath) ? asset($ryePublicRel) . $assetVersionSuffix($ryePath) : null,
         ];
     }
 

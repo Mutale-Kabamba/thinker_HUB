@@ -24,9 +24,21 @@
 
     $instructorLen = mb_strlen((string) ($cert['instructor_name'] ?? ''));
     $instructorFontPt = $instructorLen >= 26 ? 9.5 : 11;
+    $instructorSigPt = match (true) {
+        $instructorLen >= 28 => 14,
+        $instructorLen >= 22 => 16.5,
+        $instructorLen >= 16 => 19.5,
+        default => 23,
+    };
 
     $adminLen = mb_strlen((string) ($cert['admin_name'] ?? ''));
     $adminFontPt = $adminLen >= 26 ? 9.5 : 11;
+    $adminSigPt = match (true) {
+        $adminLen >= 28 => 14,
+        $adminLen >= 22 => 16.5,
+        $adminLen >= 16 => 19.5,
+        default => 23,
+    };
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -116,13 +128,13 @@
         .stage-wrap {
             width: 100%;
             max-width: 1122px;
-            overflow-x: auto;
-            display: flex;
-            justify-content: center;
+            position: relative;
+            margin: 0 auto;
         }
 
         .cert-sheet {
             box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+            transform-origin: top left;
         }
         @endif
 
@@ -241,25 +253,27 @@
         .sig-left-img-slot {
             position: absolute;
             top: 147mm;
-            left: 33mm;
-            width: 61mm;
+            left: 22.5mm;
+            width: 82mm;
             height: 19mm;
             text-align: center;
+            overflow: hidden;
             z-index: 2;
         }
 
         .sig-right-img-slot {
             position: absolute;
             top: 147mm;
-            left: 194mm;
-            width: 61mm;
+            left: 183.5mm;
+            width: 82mm;
             height: 19mm;
             text-align: center;
+            overflow: hidden;
             z-index: 2;
         }
 
         .sig-png {
-            max-width: 56mm;
+            max-width: 58mm;
             max-height: 18mm;
             width: auto;
             height: auto;
@@ -268,10 +282,9 @@
 
         .sig-fallback {
             display: inline-block;
-            padding-top: 3mm;
+            padding-top: 3.5mm;
             font-family: 'Parisienne', Georgia, serif;
-            font-size: 23pt;
-            line-height: 1;
+            line-height: 1.05;
             color: #5c6d69;
             white-space: nowrap;
         }
@@ -369,10 +382,12 @@
             }
             .stage-wrap {
                 max-width: none;
+                height: auto !important;
                 overflow: visible;
             }
             .cert-sheet {
                 box-shadow: none;
+                transform: none !important;
             }
         }
         @endif
@@ -431,7 +446,7 @@
             @if (! empty($cert['admin_signature_uri']))
                 <img src="{{ $cert['admin_signature_uri'] }}" alt="{{ $cert['admin_name'] }} Signature" class="sig-png">
             @else
-                <span class="sig-fallback">{{ $cert['admin_name'] }}</span>
+                <span class="sig-fallback" style="font-size: {{ $adminSigPt }}pt;">{{ $cert['admin_name'] }}</span>
             @endif
         </div>
 
@@ -444,7 +459,7 @@
             @if (! empty($cert['instructor_signature_uri']))
                 <img src="{{ $cert['instructor_signature_uri'] }}" alt="{{ $cert['instructor_name'] }} Signature" class="sig-png">
             @else
-                <span class="sig-fallback">{{ $cert['instructor_name'] }}</span>
+                <span class="sig-fallback" style="font-size: {{ $instructorSigPt }}pt;">{{ $cert['instructor_name'] }}</span>
             @endif
         </div>
 
@@ -465,6 +480,26 @@
     @if (! $isPdfMode)
             </div>
         </div>
+        <script>
+            (function () {
+                const wrap = document.querySelector('.stage-wrap');
+                const sheet = document.querySelector('.cert-sheet');
+                if (!wrap || !sheet) return;
+                const fitSheet = () => {
+                    sheet.style.transform = 'none';
+                    const sheetW = sheet.offsetWidth;
+                    const sheetH = sheet.offsetHeight;
+                    const availW = wrap.clientWidth;
+                    if (!sheetW || !availW) return;
+                    const scale = Math.min(1, availW / sheetW);
+                    sheet.style.transform = 'scale(' + scale + ')';
+                    wrap.style.height = Math.round(sheetH * scale) + 'px';
+                };
+                window.addEventListener('resize', fitSheet);
+                window.addEventListener('DOMContentLoaded', fitSheet);
+                fitSheet();
+            })();
+        </script>
     @endif
 </body>
 </html>
