@@ -17,26 +17,27 @@
         .hub-st-hero {
             position: relative;
             overflow: hidden;
-            border-radius: 16px;
-            padding: 1.35rem 1.5rem;
+            border-radius: 1.25rem;
+            padding: 1rem;
             background: #ffffff;
-            border: 1px solid #e2e8f0;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+            border: 1px solid #ede9fe;
+            box-shadow: 0 10px 28px -18px rgba(91, 33, 182, 0.14);
             display: flex;
             flex-direction: column;
-            gap: 1rem;
+            gap: 0.9rem;
         }
         @media (min-width: 640px) {
             .hub-st-hero {
+                padding: 1.4rem 1.5rem;
                 flex-direction: row;
                 align-items: center;
                 justify-content: space-between;
             }
         }
         .dark .hub-st-hero {
-            background: #111b21;
-            border-color: #1f2c34;
-            box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.35);
+            background: #171329;
+            border-color: #2a2447;
+            box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.5);
         }
         .hub-st-hero-bar {
             position: absolute;
@@ -48,30 +49,37 @@
         }
         .hub-st-grid-2 {
             display: grid;
-            grid-template-columns: repeat(1, minmax(0, 1fr));
-            gap: 1.25rem;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1rem;
             align-items: stretch;
         }
         @media (min-width: 960px) {
             .hub-st-grid-2 {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1.25rem;
             }
         }
         .hub-st-card {
             background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 16px;
-            padding: 1.5rem;
-            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+            border: 1px solid #ede9fe;
+            border-radius: 1.25rem;
+            padding: 1rem;
+            box-shadow: 0 10px 28px -18px rgba(91, 33, 182, 0.14);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             box-sizing: border-box;
+            min-width: 0;
+        }
+        @media (min-width: 640px) {
+            .hub-st-card {
+                padding: 1.5rem;
+            }
         }
         .dark .hub-st-card {
-            background: #111b21;
-            border-color: #1f2c34;
-            box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.35);
+            background: #171329;
+            border-color: #2a2447;
+            box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.5);
         }
         .hub-st-card-danger {
             border-color: #fecdd3;
@@ -184,15 +192,17 @@
         .hub-st-upload-box {
             display: flex;
             align-items: center;
-            gap: 0.85rem;
-            padding: 0.65rem 0.85rem;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            padding: 0.65rem 0.8rem;
             border-radius: 12px;
-            border: 1px dashed #cbd5e1;
-            background: #f8fafc;
+            border: 1px dashed #ddd6fe;
+            background: #faf9ff;
+            min-width: 0;
         }
         .dark .hub-st-upload-box {
-            border-color: #263844;
-            background: #0d171d;
+            border-color: #2a2447;
+            background: #131024;
         }
         .hub-st-avatar {
             width: 3rem;
@@ -213,6 +223,9 @@
             font-size: 0.76rem;
             color: #475569;
             width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            overflow: hidden;
         }
         .dark .hub-st-file-input {
             color: #94a3b8;
@@ -465,11 +478,11 @@
                                  @click="fetch('/notifications/{{ $note->id }}/clear', { method: 'POST', headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' } }); cleared = true;"
                                  style="border:1px solid var(--hub-border);border-radius:10px;padding:0.7rem 0.85rem;cursor:pointer;transition:all 0.15s;"
                                  class="hover:opacity-80" title="Click to clear notification">
-                                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                                    <div style="font-size:0.82rem;font-weight:600;">
+                                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.35rem 0.75rem;">
+                                    <div style="font-size:0.82rem;font-weight:600;min-width:0;flex:1 1 12rem;">
                                         {{ $note->data['message'] ?? ($note->data['title'] ?? 'Notification') }}
                                     </div>
-                                    <span style="font-size:0.7rem;opacity:0.6;white-space:nowrap;">{{ $note->created_at?->diffForHumans() }}</span>
+                                    <span style="font-size:0.7rem;opacity:0.65;white-space:nowrap;">{{ $note->created_at?->diffForHumans() }}</span>
                                 </div>
                             </div>
                         @empty

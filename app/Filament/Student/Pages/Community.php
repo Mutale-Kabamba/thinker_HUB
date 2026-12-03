@@ -438,7 +438,7 @@ class Community extends Page
             ->where('id', '!=', $user->id)
             ->whereNotIn('id', $excludedKidIds)
             ->orderBy('name')
-            ->get(['id', 'name']);
+            ->get(['id', 'name', 'profile_photo_path']);
 
         $studentIds = $students->pluck('id')->all();
 
@@ -476,6 +476,7 @@ class Community extends Page
                 return [
                     'id' => $s->id,
                     'name' => $s->name,
+                    'avatar_url' => $s->getFilamentAvatarUrl(),
                     'shared_count' => $sharedByStudent[$s->id]['count'] ?? 0,
                     'shared_courses' => $sharedByStudent[$s->id]['courses'] ?? [],
                     'course_intake_labels' => $s->getCourseIntakeLabels(),
@@ -490,7 +491,19 @@ class Community extends Page
         $term = mb_strtolower(trim($this->directorySearch));
 
         if ($term !== '') {
-            $rows = $rows->filter(fn (array $row): bool => str_contains(mb_strtolower($row['name']), $term))->values();
+            $rows = $rows->filter(function (array $row) use ($term): bool {
+                if (str_contains(mb_strtolower($row['name']), $term)) {
+                    return true;
+                }
+
+                foreach ($row['course_intake_labels'] as $cil) {
+                    if (str_contains(mb_strtolower((string) ($cil['label'] ?? '')), $term)) {
+                        return true;
+                    }
+                }
+
+                return false;
+            })->values();
         }
 
         $total = $rows->count();
