@@ -97,7 +97,7 @@ class CertificateService
                     'course_id' => $course->id,
                 ],
                 [
-                    'verification_code' => $this->generateVerificationCode(),
+                    'verification_code' => $this->generateVerificationCode($course, $user),
                     'issued_at' => now(),
                 ],
             );
@@ -113,10 +113,125 @@ class CertificateService
         }
     }
 
-    private function generateVerificationCode(): string
+    /**
+     * Assemble normalized render, QR, signature, module, and skill data for certificate display, PDF, and verification.
+     *
+     * @return array<string, mixed>
+     */
+    public function buildPresentationData(Certificate $certificate, bool $embedAssets = false): array
     {
+        $certificate->loadMissing(['user', 'course.instructors', 'course.sections', 'course.lessons']);
+
+        $course = $certificate->course;
+        $student = $certificate->user;
+
+        $courseTitle = trim((string) ($course?->title ?: 'Course'));
+        $courseCode = trim((string) ($course?->code ?: ''));
+
+        $keyModules = [];
+        if ($course) {
+            $sectionTitles = $course->sections
+                ->pluck('title')
+                ->map(fn ($t) => trim((string) $t))
+                ->filter()
+                ->values();
+
+            if ($sectionTitles->isEmpty()) {
+                $sectionTitles = $course->lessons
+                    ->sortBy('order_column')
+                    ->pluck('title')
+                    ->map(fn ($t) => trim((string) $t))
+                    ->filter()
+                    ->values();
+            }
+
+            $keyModules = $sectionTitles->take(3)->all();
+        }
+
+        $rawSkills = trim(strip_tags((string) ($course?->key_outcome ?: $course?->overview ?: $course?->description ?: '')));
+        $skillsEarned = $rawSkills !== ''
+            ? Str::limit(preg_replace('/\s+/', ' ', $rawSkills) ?: $rawSkills, 130)
+            : 'practical digital competencies and applied project delivery';
+
+        $issuedDate = ($certificate->issued_at ?? now())->format('F j, Y');
+        $platformName = config('app.name', 'think.er HUB');
+
+        // Signer 1: Course Instructor (with fallback if multiple or unassigned)
+        $instructor = $course?->instructors->first();
+        $instructorName = trim((string) ($instructor?->name ?: ($course?->course_by ?: 'Course Instructor')));
+
+        // Signer 2: Admin signer matching pre-printed Mutale Kabamba / thinker HUB Admin slot
+        $adminSigner = User::query()
+            ->where('role', 'admin')
+            ->where('name', 'like', '%Mutale Kabamba%')
+            ->first()
+            ?? User::query()->where('role', 'admin')->whereNotNull('signature_path')->first()
+            ?? User::query()->where('role', 'admin')->first();
+
+        $templatePath = public_path('images/cert/2.png');
+        $logoPath = public_path('images/logos/green.png');
+        $fontPath = public_path('images/cert/Parisienne-Regular.ttf');
+        if (! is_file($fontPath)) {
+            $fontPath = public_path('fonts/filament/filament/inter/Parisienne-Regular.ttf');
+        }
+
+        return [
+            'platform' => $platformName,
+            'student_name' => trim((string) ($student?->name ?: 'Student')),
+            'course_title' => $courseTitle,
+            'course_code' => $courseCode,
+            'key_modules' => $keyModules,
+            'skills_earned' => $skillsEarned,
+            'issued_date' => $issuedDate,
+            'verification_code' => $certificate->verification_code,
+            'verification_url' => $certificate->verificationUrl(),
+            'qr_data_uri' => $certificate->qrCodeDataUri(),
+            'instructor_name' => $instructorName,
+            'instructor_signature_uri' => $embedAssets
+                ? $instructor?->signatureDataUri()
+                : ($instructor?->signatureDataUri() ?: $instructor?->signatureUrl()),
+            'admin_name' => trim((string) ($adminSigner?->name ?: 'Mutale Kabamba')),
+            'admin_signature_uri' => $embedAssets
+                ? $adminSigner?->signatureDataUri()
+                : ($adminSigner?->signatureDataUri() ?: $adminSigner?->signatureUrl()),
+            'template_data_uri' => $embedAssets && is_file($templatePath)
+                ? 'data:image/png;base64,' . base64_encode((string) file_get_contents($templatePath))
+                : (is_file($templatePath) ? asset('images/cert/2.png') : null),
+            'logo_data_uri' => $embedAssets && is_file($logoPath)
+                ? 'data:image/png;base64,' . base64_encode((string) file_get_contents($logoPath))
+                : (is_file($logoPath) ? asset('images/logos/green.png') : null),
+            'parisienne_font_path' => is_file($fontPath) ? $fontPath : null,
+            'parisienne_font_url' => is_file(public_path('images/cert/Parisienne-Regular.ttf'))
+                ? asset('images/cert/Parisienne-Regular.ttf')
+                : asset('fonts/filament/filament/inter/Parisienne-Regular.ttf'),
+        ];
+    }
+
+    /**
+     * Auto certificate code matching [Course Code + 3 random digits + Student Initials].
+     */
+    private function generateVerificationCode(Course $course, User $user): string
+    {
+        $codePrefix = strtoupper((string) preg_replace('/[^A-Za-z0-9]/', '', (string) $course->code));
+        if ($codePrefix === '') {
+            $codePrefix = 'THB';
+        }
+        $codePrefix = substr($codePrefix, 0, 10);
+
+        $initials = collect(preg_split('/\s+/', trim((string) $user->name)) ?: [])
+            ->filter()
+            ->map(static fn (string $part): string => strtoupper(preg_replace('/[^A-Za-z]/', '', substr($part, 0, 1)) ?: ''))
+            ->filter()
+            ->take(3)
+            ->implode('');
+
+        if ($initials === '') {
+            $initials = 'ST';
+        }
+
         do {
-            $code = Str::upper(Str::random(10));
+            $digits = str_pad((string) random_int(0, 999), 3, '0', STR_PAD_LEFT);
+            $code = "{$codePrefix}-{$digits}{$initials}";
         } while (Certificate::query()->where('verification_code', $code)->exists());
 
         return $code;

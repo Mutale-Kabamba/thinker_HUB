@@ -6,12 +6,15 @@ use App\Filament\Instructor\Pages\StudentResults;
 use App\Filament\Student\Pages\Courses as StudentCoursesPage;
 use App\Models\Certificate;
 use App\Models\Course;
+use App\Models\CourseSection;
 use App\Models\Enrollment;
 use App\Models\User;
 use App\Notifications\CertificateIssuedNotification;
 use App\Services\CertificateService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -275,5 +278,104 @@ class CourseCompletionCertificateTest extends TestCase
             'user_id' => $student->id,
             'source' => 'course_completed',
         ]);
+    }
+
+    public function test_certificate_renders_template_qr_signatures_pdf_and_option_a_verification(): void
+    {
+        Storage::fake('public');
+
+        $admin = User::factory()->create([
+            'name' => 'Mutale Kabamba',
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+
+        $instructor = User::factory()->create([
+            'name' => 'Chanda Mwansa',
+            'role' => 'instructor',
+            'is_active' => true,
+        ]);
+
+        $student = User::factory()->create([
+            'name' => 'Bwalya Phiri',
+            'role' => 'student',
+            'is_active' => true,
+        ]);
+
+        // Admin and Instructor upload PNG signatures via profile update endpoint
+        $this->actingAs($admin)
+            ->patch(route('profile.update'), [
+                'signature' => UploadedFile::fake()->image('admin-sig.png', 200, 80),
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($instructor)
+            ->patch(route('profile.update'), [
+                'signature' => UploadedFile::fake()->image('instr-sig.png', 200, 80),
+            ])
+            ->assertRedirect();
+
+        $admin->refresh();
+        $instructor->refresh();
+        $this->assertNotNull($admin->signature_path);
+        $this->assertNotNull($instructor->signature_path);
+
+        $course = Course::create([
+            'title' => 'Cloud Architecture',
+            'code' => 'CLD-301',
+            'description' => 'Cloud fundamentals',
+            'key_outcome' => 'deploy resilient cloud infrastructure and CI/CD pipelines',
+            'is_active' => true,
+        ]);
+        $course->instructors()->attach($instructor);
+
+        CourseSection::create(['course_id' => $course->id, 'title' => 'Cloud Foundations', 'order_column' => 1]);
+        CourseSection::create(['course_id' => $course->id, 'title' => 'Containers & Scaling', 'order_column' => 2]);
+
+        Enrollment::create([
+            'user_id' => $student->id,
+            'course_id' => $course->id,
+            'completed_at' => now(),
+            'completed_by_user_id' => $instructor->id,
+        ]);
+
+        $certificate = app(CertificateService::class)->issue($student, $course);
+        $this->assertNotNull($certificate);
+        $this->assertMatchesRegularExpression('/^CLD301-\d{3}BP$/', $certificate->verification_code);
+
+        // Preview / Print HTML view
+        $this->actingAs($student);
+        $preview = $this->get(route('certificates.download', $certificate));
+        $preview->assertOk()
+            ->assertSee('Bwalya Phiri')
+            ->assertSee('Cloud Architecture')
+            ->assertSee('CLD-301')
+            ->assertSee('Cloud Foundations')
+            ->assertSee('Containers &amp; Scaling', false)
+            ->assertSee('Chanda Mwansa')
+            ->assertSee($certificate->verification_code)
+            ->assertSee('Download PDF')
+            ->assertSee('Print Certificate')
+            ->assertSee('data:image/png;base64,', false);
+
+        // Ensure student name is not duplicated inside body copy
+        $html = $preview->getContent();
+        $this->assertSame(1, preg_match('/<div class="cert-body-slot">(.*?)<\/div>/s', $html, $bodyMatch));
+        $this->assertStringNotContainsString('Bwalya Phiri', $bodyMatch[1]);
+
+        // Direct A4 landscape PDF stream (?format=pdf)
+        $pdfResponse = $this->get(route('certificates.download', ['certificate' => $certificate, 'format' => 'pdf']));
+        $pdfResponse->assertOk();
+        $this->assertStringContainsString('application/pdf', (string) $pdfResponse->headers->get('Content-Type'));
+        $this->assertStringStartsWith('%PDF-', $pdfResponse->getContent());
+
+        // Option A Public Verification Page shows Platform, Course, Student & Instructor
+        $verify = $this->get(route('certificates.verify', $certificate->verification_code));
+        $verify->assertOk()
+            ->assertSee(config('app.name', 'think.er HUB'))
+            ->assertSee('Cloud Architecture')
+            ->assertSee('Bwalya Phiri')
+            ->assertSee('Chanda Mwansa')
+            ->assertSee($certificate->verification_code);
     }
 }

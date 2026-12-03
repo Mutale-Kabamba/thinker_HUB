@@ -1,184 +1,364 @@
+@php
+    $isPdfMode = $isPdf ?? false;
+    $fontPathNormalized = ! empty($cert['parisienne_font_path'])
+        ? 'file:///' . ltrim(str_replace('\\', '/', $cert['parisienne_font_path']), '/')
+        : null;
+    $fontSrc = $isPdfMode && $fontPathNormalized
+        ? $fontPathNormalized
+        : ($cert['parisienne_font_url'] ?? asset('images/cert/Parisienne-Regular.ttf'));
+
+    $nameLen = mb_strlen((string) ($cert['student_name'] ?? ''));
+    $studentFontPt = match (true) {
+        $nameLen >= 34 => 24,
+        $nameLen >= 26 => 30,
+        $nameLen >= 20 => 35,
+        default => 41,
+    };
+
+    $instructorLen = mb_strlen((string) ($cert['instructor_name'] ?? ''));
+    $instructorFontPt = $instructorLen >= 26 ? 9.5 : 11;
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Certificate — {{ $certificate->course->title ?? 'Course' }}</title>
+    <title>Certificate — {{ $cert['course_title'] }}</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+        @font-face {
+            font-family: 'Parisienne';
+            font-style: normal;
+            font-weight: 400;
+            src: url('{{ $fontSrc }}') format('truetype');
+        }
+
+        @page {
+            size: A4 landscape;
+            margin: 0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
         body {
-            font-family: Georgia, 'Times New Roman', serif;
-            background: #e2e8f0;
+            font-family: 'DejaVu Sans', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: #5f706c;
+            background: {{ $isPdfMode ? '#ffffff' : '#e2e8f0' }};
+        }
+
+        @if (! $isPdfMode)
+        .screen-shell {
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 2rem 1rem;
-            color: #1e293b;
+            padding: 1.5rem 1rem 2.5rem;
+            gap: 1.25rem;
         }
 
         .toolbar {
-            margin-bottom: 1.25rem;
             display: flex;
-            gap: 0.6rem;
-        }
-
-        .toolbar button, .toolbar a {
-            font-family: ui-sans-serif, system-ui, sans-serif;
-            font-size: 0.85rem;
-            font-weight: 600;
-            padding: 0.5rem 1.1rem;
-            border-radius: 8px;
-            border: 1px solid #0f766e;
-            background: #0f766e;
-            color: #fff;
-            cursor: pointer;
-            text-decoration: none;
-        }
-
-        .toolbar a { background: #fff; color: #0f766e; }
-
-        .certificate {
-            width: 1122px; /* A4 landscape at 96dpi */
-            max-width: 100%;
-            aspect-ratio: 297 / 210;
-            background: #fffdf8;
-            border: 2px solid #b45309;
-            outline: 10px solid #fffdf8;
-            box-shadow: 0 0 0 12px #b45309, 0 24px 60px rgba(0,0,0,.25);
-            padding: 3.5rem 4rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            position: relative;
-        }
-
-        .certificate::before {
-            content: '';
-            position: absolute;
-            inset: 14px;
-            border: 1px solid #d6b47b;
-            pointer-events: none;
-        }
-
-        .brand {
-            font-family: ui-sans-serif, system-ui, sans-serif;
-            font-size: 0.8rem;
-            letter-spacing: 0.35em;
-            text-transform: uppercase;
-            color: #b45309;
-            font-weight: 700;
-        }
-
-        h1 {
-            font-size: 2.6rem;
-            font-weight: 400;
-            letter-spacing: 0.08em;
-            margin-top: 0.75rem;
-            color: #7c2d12;
-        }
-
-        .subtitle { font-size: 0.95rem; color: #64748b; margin-top: 0.4rem; font-style: italic; }
-
-        .recipient {
-            font-size: 2.1rem;
-            margin-top: 1.5rem;
-            color: #0f172a;
-            border-bottom: 1px solid #d6b47b;
-            padding: 0 2rem 0.4rem;
-        }
-
-        .course-label { margin-top: 1.4rem; font-size: 0.95rem; color: #64748b; font-style: italic; }
-
-        .course-title {
-            font-size: 1.7rem;
-            color: #0f766e;
-            margin-top: 0.35rem;
-            font-weight: 700;
-        }
-
-        .meta {
-            margin-top: auto;
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            font-family: ui-sans-serif, system-ui, sans-serif;
-            font-size: 0.78rem;
-            color: #475569;
-            padding-top: 2rem;
-        }
-
-        .meta .block { text-align: center; }
-        .meta .line { width: 180px; border-top: 1px solid #94a3b8; margin-bottom: 0.35rem; }
-
-        .seal {
-            width: 84px;
-            height: 84px;
-            border-radius: 999px;
-            border: 3px double #b45309;
-            display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: center;
-            font-size: 1.9rem;
-            color: #b45309;
-            background: radial-gradient(circle, #fffbeb 0%, #fef3c7 100%);
+            gap: 0.65rem;
         }
 
-        .verify {
-            margin-top: 0.6rem;
+        .toolbar a,
+        .toolbar button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
             font-family: ui-sans-serif, system-ui, sans-serif;
-            font-size: 0.72rem;
-            color: #94a3b8;
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 0.55rem 1.2rem;
+            border-radius: 9999px;
+            border: 1px solid #6d28d9;
+            background: #7c3aed;
+            color: #ffffff;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.15s ease;
         }
 
-        .verify strong { color: #64748b; letter-spacing: 0.12em; }
+        .toolbar button.btn-print {
+            background: #0f766e;
+            border-color: #0f766e;
+        }
 
+        .toolbar a.btn-back {
+            background: #ffffff;
+            color: #475569;
+            border-color: #cbd5e1;
+        }
+
+        .stage-wrap {
+            width: 100%;
+            max-width: 1122px;
+            overflow-x: auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        .cert-sheet {
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+        }
+        @endif
+
+        .cert-sheet {
+            position: relative;
+            width: 297mm;
+            height: 210mm;
+            overflow: hidden;
+            background: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .cert-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 297mm;
+            height: 210mm;
+            z-index: 0;
+        }
+
+        .cert-logo-slot {
+            position: absolute;
+            top: 27mm;
+            left: 0;
+            width: 297mm;
+            text-align: center;
+            z-index: 2;
+        }
+
+        .cert-logo-slot img {
+            height: 10.5mm;
+            width: auto;
+        }
+
+        .cert-student-slot {
+            position: absolute;
+            top: {{ $studentFontPt <= 24 ? '100.5mm' : ($studentFontPt <= 30 ? '98.5mm' : '96.5mm') }};
+            left: 28mm;
+            width: 241mm;
+            text-align: center;
+            font-family: 'Parisienne', Georgia, serif;
+            font-size: {{ $studentFontPt }}pt;
+            line-height: 1.05;
+            color: #5d6e6a;
+            white-space: nowrap;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .cert-body-slot {
+            position: absolute;
+            top: 121.5mm;
+            left: 44mm;
+            width: 209mm;
+            text-align: center;
+            font-size: 9.6pt;
+            line-height: 1.5;
+            color: #657571;
+            z-index: 2;
+        }
+
+        .cert-body-slot strong {
+            color: #465753;
+            font-weight: 700;
+        }
+
+        .sig-left-img-slot {
+            position: absolute;
+            top: 147mm;
+            left: 33mm;
+            width: 61mm;
+            height: 19mm;
+            text-align: center;
+            z-index: 2;
+        }
+
+        .sig-right-img-slot {
+            position: absolute;
+            top: 147mm;
+            left: 194mm;
+            width: 61mm;
+            height: 19mm;
+            text-align: center;
+            z-index: 2;
+        }
+
+        .sig-png {
+            max-width: 56mm;
+            max-height: 18mm;
+            width: auto;
+            height: auto;
+            vertical-align: bottom;
+        }
+
+        .sig-fallback {
+            display: inline-block;
+            padding-top: 3mm;
+            font-family: 'Parisienne', Georgia, serif;
+            font-size: 23pt;
+            line-height: 1;
+            color: #5c6d69;
+            white-space: nowrap;
+        }
+
+        .instructor-name-slot {
+            position: absolute;
+            top: 170.5mm;
+            left: 182mm;
+            width: 85mm;
+            text-align: center;
+            font-size: {{ $instructorFontPt }}pt;
+            font-weight: 700;
+            color: #6a7a77;
+            white-space: nowrap;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .qr-slot {
+            position: absolute;
+            top: 150.5mm;
+            left: 108.5mm;
+            width: 80mm;
+            text-align: center;
+            z-index: 2;
+        }
+
+        .qr-box {
+            display: inline-block;
+            background: #ffffff;
+            padding: 1.2mm;
+            border: 0.3mm solid #e2e8f0;
+        }
+
+        .qr-box img {
+            display: block;
+            width: 26mm;
+            height: 26mm;
+        }
+
+        .cert-code-text {
+            margin-top: 1.8mm;
+            font-size: 8.2pt;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: #5f706c;
+        }
+
+        .cert-code-sub {
+            margin-top: 0.5mm;
+            font-size: 6.8pt;
+            letter-spacing: 0.04em;
+            color: #83928f;
+        }
+
+        @if (! $isPdfMode)
         @media print {
-            body { background: #fff; padding: 0; }
-            .toolbar { display: none; }
-            .certificate { box-shadow: none; width: 100%; height: 100vh; }
-            @page { size: A4 landscape; margin: 0; }
+            body {
+                background: #ffffff;
+            }
+            .screen-shell {
+                padding: 0;
+                gap: 0;
+                min-height: auto;
+            }
+            .toolbar {
+                display: none !important;
+            }
+            .stage-wrap {
+                max-width: none;
+                overflow: visible;
+            }
+            .cert-sheet {
+                box-shadow: none;
+            }
         }
+        @endif
     </style>
 </head>
 <body>
-    <div class="toolbar">
-        <button type="button" onclick="window.print()">Download / Print PDF</button>
-        <a href="{{ url('/learn/certificates') }}">Back to My Certificates</a>
-    </div>
-
-    <div class="certificate">
-        <p class="brand">{{ config('app.name', 'Thinker HUB') }}</p>
-        <h1>Certificate of Completion</h1>
-        <p class="subtitle">This is to certify that</p>
-
-        <p class="recipient">{{ $certificate->user->name ?? 'Student' }}</p>
-
-        <p class="course-label">has successfully completed the course</p>
-        <p class="course-title">{{ $certificate->course->title ?? 'Course' }}</p>
-
-        <div class="meta">
-            <div class="block">
-                <div class="line"></div>
-                {{ $certificate->course->instructors->first()?->name ?? 'Course Instructor' }}<br>
-                <span style="color:#94a3b8;">Instructor</span>
+    @if (! $isPdfMode)
+        <div class="screen-shell">
+            <div class="toolbar">
+                <a href="{{ route('certificates.download', ['certificate' => $certificate, 'format' => 'pdf']) }}">
+                    Download PDF
+                </a>
+                <button type="button" class="btn-print" onclick="window.print()">
+                    Print Certificate
+                </button>
+                <a href="{{ url('/learn/certificates') }}" class="btn-back">
+                    Back to My Certificates
+                </a>
             </div>
-            <div class="seal">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-            </div>
-            <div class="block">
-                <div class="line"></div>
-                {{ $certificate->issued_at->format('F j, Y') }}<br>
-                <span style="color:#94a3b8;">Date of Issue</span>
-            </div>
+            <div class="stage-wrap">
+    @endif
+
+    <div class="cert-sheet">
+        @if (! empty($cert['template_data_uri']))
+            <img src="{{ $cert['template_data_uri'] }}" alt="" class="cert-bg">
+        @endif
+
+        <div class="cert-logo-slot">
+            @if (! empty($cert['logo_data_uri']))
+                <img src="{{ $cert['logo_data_uri'] }}" alt="{{ $cert['platform'] }}">
+            @else
+                <span style="font-size: 13pt; font-weight: 800; letter-spacing: 0.14em; color: #0b3b34;">{{ $cert['platform'] }}</span>
+            @endif
         </div>
 
-        <p class="verify">
-            Verify authenticity at {{ $certificate->verificationUrl() }}<br>
-            Verification code: <strong>{{ $certificate->verification_code }}</strong>
-        </p>
+        <div class="cert-student-slot">{{ $cert['student_name'] }}</div>
+
+        <div class="cert-body-slot">
+            <p>
+                has successfully completed the
+                <strong>{{ $cert['course_title'] }}</strong>{{ $cert['course_code'] !== '' ? ' (' . $cert['course_code'] . ')' : '' }}
+                program{{ ! empty($cert['key_modules']) ? ', covering key modules including ' : '' }}@if (! empty($cert['key_modules']))<strong>{{ implode(', ', $cert['key_modules']) }}</strong>@endif,
+                and demonstrating practical competencies in <strong>{{ $cert['skills_earned'] }}</strong>.
+                Issued on <strong>{{ $cert['issued_date'] }}</strong> under the accredited academic standards of
+                <strong>{{ $cert['platform'] }}</strong>.
+            </p>
+        </div>
+
+        <div class="sig-left-img-slot">
+            @if (! empty($cert['admin_signature_uri']))
+                <img src="{{ $cert['admin_signature_uri'] }}" alt="{{ $cert['admin_name'] }} Signature" class="sig-png">
+            @else
+                <span class="sig-fallback">{{ $cert['admin_name'] }}</span>
+            @endif
+        </div>
+
+        <div class="sig-right-img-slot">
+            @if (! empty($cert['instructor_signature_uri']))
+                <img src="{{ $cert['instructor_signature_uri'] }}" alt="{{ $cert['instructor_name'] }} Signature" class="sig-png">
+            @else
+                <span class="sig-fallback">{{ $cert['instructor_name'] }}</span>
+            @endif
+        </div>
+
+        <div class="instructor-name-slot">{{ $cert['instructor_name'] }}</div>
+
+        <div class="qr-slot">
+            <div class="qr-box">
+                <img src="{{ $cert['qr_data_uri'] }}" alt="Verify Certificate QR">
+            </div>
+            <div class="cert-code-text">{{ $cert['verification_code'] }}</div>
+            <div class="cert-code-sub">Scan QR to verify credential</div>
+        </div>
     </div>
+
+    @if (! $isPdfMode)
+            </div>
+        </div>
+    @endif
 </body>
 </html>

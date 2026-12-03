@@ -46,7 +46,23 @@ class ProfileController extends Controller
             $targetUser->profile_photo_path = $request->file('profile_photo')->store('profile-photos', 'public');
         }
 
+        if ($request->boolean('remove_signature') && ! $request->hasFile('signature')) {
+            if ($targetUser->signature_path) {
+                Storage::disk('public')->delete($targetUser->signature_path);
+            }
+            $targetUser->signature_path = null;
+        }
+
+        if ($request->hasFile('signature') && ($targetUser->isInstructor() || $targetUser->isAdmin())) {
+            if ($targetUser->signature_path) {
+                Storage::disk('public')->delete($targetUser->signature_path);
+            }
+
+            $targetUser->signature_path = $request->file('signature')->store('signatures', 'public');
+        }
+
         $validatedData = $request->validated();
+        unset($validatedData['profile_photo'], $validatedData['signature'], $validatedData['remove_signature']);
         if (empty($validatedData['whatsapp']) && ! empty($request->input('whatsapp_number'))) {
             $validatedData['whatsapp'] = $request->input('whatsapp_number');
         }

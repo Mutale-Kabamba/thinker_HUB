@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Users\Schemas;
 
 use App\Models\Course;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -60,6 +61,15 @@ class UserForm
                     ->label('Instructor Bio')
                     ->rows(4)
                     ->columnSpanFull()
+                    ->visible(fn (callable $get): bool => in_array($get('role'), ['instructor', 'admin'], true)),
+                FileUpload::make('signature_path')
+                    ->label('Certificate Signature (PNG)')
+                    ->disk('public')
+                    ->directory('signatures')
+                    ->acceptedFileTypes(['image/png'])
+                    ->image()
+                    ->maxSize(2048)
+                    ->helperText('Upload a transparent PNG signature to display on generated course certificates.')
                     ->visible(fn (callable $get): bool => in_array($get('role'), ['instructor', 'admin'], true)),
                 Select::make('instructorCourses')
                     ->label('Assigned Instructor Courses')

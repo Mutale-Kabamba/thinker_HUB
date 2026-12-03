@@ -51,11 +51,18 @@
                             </p>
                         </div>
 
-                        <a href="{{ $certificate['download_url'] }}" target="_blank" rel="noopener" 
-                           class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold text-white bg-[#7C3AED] hover:bg-[#6D28D9] shadow-xs transition-colors flex-shrink-0">
-                            <x-heroicon-o-arrow-down-tray class="w-4 h-4" />
-                            <span>Download PDF</span>
-                        </a>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <a href="{{ $certificate['preview_url'] }}" target="_blank" rel="noopener"
+                               class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs font-bold text-[#6D28D9] bg-purple-50 hover:bg-purple-100 border border-purple-200 transition-colors">
+                                <x-heroicon-o-printer class="w-4 h-4" />
+                                <span>Preview / Print</span>
+                            </a>
+                            <a href="{{ $certificate['download_url'] }}"
+                               class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold text-white bg-[#7C3AED] hover:bg-[#6D28D9] shadow-xs transition-colors">
+                                <x-heroicon-o-arrow-down-tray class="w-4 h-4" />
+                                <span>Download PDF</span>
+                            </a>
+                        </div>
                     </div>
                 @endforeach
             </div>
