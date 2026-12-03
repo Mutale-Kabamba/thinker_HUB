@@ -1,22 +1,32 @@
 @php
     $isPdfMode = $isPdf ?? false;
-    $fontPathNormalized = ! empty($cert['parisienne_font_path'])
+    $parisiennePath = ! empty($cert['parisienne_font_path'])
         ? 'file:///' . ltrim(str_replace('\\', '/', $cert['parisienne_font_path']), '/')
         : null;
-    $fontSrc = $isPdfMode && $fontPathNormalized
-        ? $fontPathNormalized
+    $parisienneSrc = $isPdfMode && $parisiennePath
+        ? $parisiennePath
         : ($cert['parisienne_font_url'] ?? asset('images/cert/Parisienne-Regular.ttf'));
+
+    $ryePath = ! empty($cert['rye_font_path'])
+        ? 'file:///' . ltrim(str_replace('\\', '/', $cert['rye_font_path']), '/')
+        : null;
+    $ryeSrc = $isPdfMode && $ryePath
+        ? $ryePath
+        : ($cert['rye_font_url'] ?? asset('images/cert/Rye-Regular.ttf'));
 
     $nameLen = mb_strlen((string) ($cert['student_name'] ?? ''));
     $studentFontPt = match (true) {
         $nameLen >= 34 => 24,
         $nameLen >= 26 => 30,
         $nameLen >= 20 => 35,
-        default => 41,
+        default => 40,
     };
 
     $instructorLen = mb_strlen((string) ($cert['instructor_name'] ?? ''));
     $instructorFontPt = $instructorLen >= 26 ? 9.5 : 11;
+
+    $adminLen = mb_strlen((string) ($cert['admin_name'] ?? ''));
+    $adminFontPt = $adminLen >= 26 ? 9.5 : 11;
 @endphp
 <!DOCTYPE html>
 <html lang="en">
@@ -29,7 +39,14 @@
             font-family: 'Parisienne';
             font-style: normal;
             font-weight: 400;
-            src: url('{{ $fontSrc }}') format('truetype');
+            src: url('{{ $parisienneSrc }}') format('truetype');
+        }
+
+        @font-face {
+            font-family: 'Rye';
+            font-style: normal;
+            font-weight: 400;
+            src: url('{{ $ryeSrc }}') format('truetype');
         }
 
         @page {
@@ -129,7 +146,7 @@
 
         .cert-logo-slot {
             position: absolute;
-            top: 27mm;
+            top: 22mm;
             left: 0;
             width: 297mm;
             text-align: center;
@@ -137,13 +154,55 @@
         }
 
         .cert-logo-slot img {
-            height: 10.5mm;
+            height: 17mm;
             width: auto;
+        }
+
+        .cert-heading-slot {
+            position: absolute;
+            top: 44mm;
+            left: 0;
+            width: 297mm;
+            text-align: center;
+            font-family: 'Rye', Georgia, serif;
+            font-size: 40pt;
+            line-height: 1.05;
+            letter-spacing: 0.05em;
+            color: #6d7f7b;
+            z-index: 2;
+        }
+
+        .cert-subheading-slot {
+            position: absolute;
+            top: 63.5mm;
+            left: 0;
+            width: 297mm;
+            text-align: center;
+            font-family: 'Rye', Georgia, serif;
+            font-size: 17.5pt;
+            line-height: 1.1;
+            letter-spacing: 0.06em;
+            color: #6d7f7b;
+            z-index: 2;
+        }
+
+        .cert-intro-slot {
+            position: absolute;
+            top: 79.5mm;
+            left: 0;
+            width: 297mm;
+            text-align: center;
+            font-size: 10.5pt;
+            font-weight: 700;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: #6b7c78;
+            z-index: 2;
         }
 
         .cert-student-slot {
             position: absolute;
-            top: {{ $studentFontPt <= 24 ? '100.5mm' : ($studentFontPt <= 30 ? '98.5mm' : '96.5mm') }};
+            top: {{ $studentFontPt <= 24 ? '100mm' : ($studentFontPt <= 30 ? '98mm' : '96mm') }};
             left: 28mm;
             width: 241mm;
             text-align: center;
@@ -158,12 +217,12 @@
 
         .cert-body-slot {
             position: absolute;
-            top: 121.5mm;
-            left: 44mm;
-            width: 209mm;
+            top: 120.5mm;
+            left: 42mm;
+            width: 213mm;
             text-align: center;
-            font-size: 9.6pt;
-            line-height: 1.5;
+            font-size: 9.4pt;
+            line-height: 1.46;
             color: #657571;
             z-index: 2;
         }
@@ -171,6 +230,12 @@
         .cert-body-slot strong {
             color: #465753;
             font-weight: 700;
+        }
+
+        .cert-issued-line {
+            margin-top: 2mm;
+            font-size: 9pt;
+            color: #5f706c;
         }
 
         .sig-left-img-slot {
@@ -211,18 +276,45 @@
             white-space: nowrap;
         }
 
-        .instructor-name-slot {
+        .signer-left-label {
+            position: absolute;
+            top: 170.5mm;
+            left: 21mm;
+            width: 85mm;
+            text-align: center;
+            z-index: 2;
+        }
+
+        .signer-right-label {
             position: absolute;
             top: 170.5mm;
             left: 182mm;
             width: 85mm;
             text-align: center;
+            z-index: 2;
+        }
+
+        .signer-name-left {
+            font-size: {{ $adminFontPt }}pt;
+            font-weight: 700;
+            color: #6a7a77;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .signer-name-right {
             font-size: {{ $instructorFontPt }}pt;
             font-weight: 700;
             color: #6a7a77;
             white-space: nowrap;
             overflow: hidden;
-            z-index: 2;
+        }
+
+        .signer-role {
+            margin-top: 0.7mm;
+            font-size: 9.5pt;
+            font-weight: 400;
+            color: #7c8c89;
         }
 
         .qr-slot {
@@ -312,9 +404,13 @@
             @if (! empty($cert['logo_data_uri']))
                 <img src="{{ $cert['logo_data_uri'] }}" alt="{{ $cert['platform'] }}">
             @else
-                <span style="font-size: 13pt; font-weight: 800; letter-spacing: 0.14em; color: #0b3b34;">{{ $cert['platform'] }}</span>
+                <span style="font-size: 16pt; font-weight: 800; letter-spacing: 0.14em; color: #0b3b34;">{{ $cert['platform'] }}</span>
             @endif
         </div>
+
+        <div class="cert-heading-slot">CERTIFICATE</div>
+        <div class="cert-subheading-slot">OF COMPLETION</div>
+        <div class="cert-intro-slot">THIS IS TO CERTIFY THAT</div>
 
         <div class="cert-student-slot">{{ $cert['student_name'] }}</div>
 
@@ -324,8 +420,10 @@
                 <strong>{{ $cert['course_title'] }}</strong>{{ $cert['course_code'] !== '' ? ' (' . $cert['course_code'] . ')' : '' }}
                 program{{ ! empty($cert['key_modules']) ? ', covering key modules including ' : '' }}@if (! empty($cert['key_modules']))<strong>{{ implode(', ', $cert['key_modules']) }}</strong>@endif,
                 and demonstrating practical competencies in <strong>{{ $cert['skills_earned'] }}</strong>.
+            </p>
+            <p class="cert-issued-line">
                 Issued on <strong>{{ $cert['issued_date'] }}</strong> under the accredited academic standards of
-                <strong>{{ $cert['platform'] }}</strong>.
+                <strong>Thinker HUB</strong>.
             </p>
         </div>
 
@@ -337,6 +435,11 @@
             @endif
         </div>
 
+        <div class="signer-left-label">
+            <div class="signer-name-left">{{ $cert['admin_name'] }}</div>
+            <div class="signer-role">thinker HUB Admin</div>
+        </div>
+
         <div class="sig-right-img-slot">
             @if (! empty($cert['instructor_signature_uri']))
                 <img src="{{ $cert['instructor_signature_uri'] }}" alt="{{ $cert['instructor_name'] }} Signature" class="sig-png">
@@ -345,7 +448,10 @@
             @endif
         </div>
 
-        <div class="instructor-name-slot">{{ $cert['instructor_name'] }}</div>
+        <div class="signer-right-label">
+            <div class="signer-name-right">{{ $cert['instructor_name'] }}</div>
+            <div class="signer-role">Course Instructor</div>
+        </div>
 
         <div class="qr-slot">
             <div class="qr-box">

@@ -170,10 +170,11 @@ class CertificateService
 
         $templatePath = public_path('images/cert/2.png');
         $logoPath = public_path('images/logos/green.png');
-        $fontPath = public_path('images/cert/Parisienne-Regular.ttf');
-        if (! is_file($fontPath)) {
-            $fontPath = public_path('fonts/filament/filament/inter/Parisienne-Regular.ttf');
+        $parisiennePath = public_path('images/cert/Parisienne-Regular.ttf');
+        if (! is_file($parisiennePath)) {
+            $parisiennePath = public_path('fonts/filament/filament/inter/Parisienne-Regular.ttf');
         }
+        $ryePath = public_path('images/cert/Rye-Regular.ttf');
 
         return [
             'platform' => $platformName,
@@ -194,17 +195,76 @@ class CertificateService
             'admin_signature_uri' => $embedAssets
                 ? $adminSigner?->signatureDataUri()
                 : ($adminSigner?->signatureDataUri() ?: $adminSigner?->signatureUrl()),
-            'template_data_uri' => $embedAssets && is_file($templatePath)
-                ? 'data:image/png;base64,' . base64_encode((string) file_get_contents($templatePath))
+            'template_data_uri' => $embedAssets
+                ? $this->resolvedPdfTemplateDataUri($templatePath)
                 : (is_file($templatePath) ? asset('images/cert/2.png') : null),
             'logo_data_uri' => $embedAssets && is_file($logoPath)
                 ? 'data:image/png;base64,' . base64_encode((string) file_get_contents($logoPath))
                 : (is_file($logoPath) ? asset('images/logos/green.png') : null),
-            'parisienne_font_path' => is_file($fontPath) ? $fontPath : null,
+            'parisienne_font_path' => is_file($parisiennePath) ? $parisiennePath : null,
             'parisienne_font_url' => is_file(public_path('images/cert/Parisienne-Regular.ttf'))
                 ? asset('images/cert/Parisienne-Regular.ttf')
                 : asset('fonts/filament/filament/inter/Parisienne-Regular.ttf'),
+            'rye_font_path' => is_file($ryePath) ? $ryePath : null,
+            'rye_font_url' => is_file($ryePath) ? asset('images/cert/Rye-Regular.ttf') : null,
         ];
+    }
+
+    /**
+     * Optimize ultra-high-res certificate background PNGs into a cached print-DPI JPEG
+     * so Dompdf renders A4 landscape PDFs quickly without loading a 30+ MB image every request.
+     */
+    private function resolvedPdfTemplateDataUri(string $templatePath): ?string
+    {
+        if (! is_file($templatePath)) {
+            return null;
+        }
+
+        if (extension_loaded('gd')) {
+            try {
+                $mtime = (int) (@filemtime($templatePath) ?: 0);
+                $cacheDir = storage_path('app/cert-cache');
+                if (! is_dir($cacheDir)) {
+                    @mkdir($cacheDir, 0775, true);
+                }
+
+                $cachedPath = $cacheDir . DIRECTORY_SEPARATOR . "cert_bg_{$mtime}.jpg";
+                if (! is_file($cachedPath)) {
+                    $prevLimit = ini_get('memory_limit');
+                    @ini_set('memory_limit', '512M');
+
+                    $src = @imagecreatefrompng($templatePath);
+                    if ($src !== false) {
+                        $srcW = imagesx($src);
+                        $srcH = imagesy($src);
+                        $targetW = min(2480, $srcW);
+                        $targetH = (int) round(($srcH / max(1, $srcW)) * $targetW);
+
+                        $dst = imagecreatetruecolor($targetW, $targetH);
+                        $white = imagecolorallocate($dst, 255, 255, 255);
+                        imagefill($dst, 0, 0, $white);
+                        imagealphablending($dst, true);
+                        imagecopyresampled($dst, $src, 0, 0, 0, 0, $targetW, $targetH, $srcW, $srcH);
+                        imagejpeg($dst, $cachedPath, 92);
+
+                        imagedestroy($src);
+                        imagedestroy($dst);
+                    }
+
+                    if (is_string($prevLimit) && $prevLimit !== '') {
+                        @ini_set('memory_limit', $prevLimit);
+                    }
+                }
+
+                if (is_file($cachedPath)) {
+                    return 'data:image/jpeg;base64,' . base64_encode((string) file_get_contents($cachedPath));
+                }
+            } catch (\Throwable) {
+                // Fall back to direct PNG below
+            }
+        }
+
+        return 'data:image/png;base64,' . base64_encode((string) file_get_contents($templatePath));
     }
 
     /**

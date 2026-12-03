@@ -347,21 +347,29 @@ class CourseCompletionCertificateTest extends TestCase
         $this->actingAs($student);
         $preview = $this->get(route('certificates.download', $certificate));
         $preview->assertOk()
+            ->assertSee('CERTIFICATE')
+            ->assertSee('OF COMPLETION')
+            ->assertSee('THIS IS TO CERTIFY THAT')
             ->assertSee('Bwalya Phiri')
             ->assertSee('Cloud Architecture')
             ->assertSee('CLD-301')
             ->assertSee('Cloud Foundations')
             ->assertSee('Containers &amp; Scaling', false)
+            ->assertSee('Mutale Kabamba')
             ->assertSee('Chanda Mwansa')
             ->assertSee($certificate->verification_code)
             ->assertSee('Download PDF')
             ->assertSee('Print Certificate')
+            ->assertSee('Rye-Regular.ttf')
+            ->assertSee('cert-issued-line')
             ->assertSee('data:image/png;base64,', false);
 
-        // Ensure student name is not duplicated inside body copy
+        // Ensure student name is not duplicated inside body copy and Issued line is on its own paragraph
         $html = $preview->getContent();
         $this->assertSame(1, preg_match('/<div class="cert-body-slot">(.*?)<\/div>/s', $html, $bodyMatch));
         $this->assertStringNotContainsString('Bwalya Phiri', $bodyMatch[1]);
+        $this->assertStringContainsString('under the accredited academic standards of', $bodyMatch[1]);
+        $this->assertStringContainsString('Thinker HUB', $bodyMatch[1]);
 
         // Direct A4 landscape PDF stream (?format=pdf)
         $pdfResponse = $this->get(route('certificates.download', ['certificate' => $certificate, 'format' => 'pdf']));
