@@ -134,6 +134,7 @@ class GlobalLmsExtensionTest extends TestCase
 </manifest>
 XML);
         $zip->addFromString('index.html', '<html><body>SCORM Content</body></html>');
+        $zip->addFromString('./styles.css', 'body { margin: 0; }');
         $zip->close();
 
         $service = app(ScormPackageService::class);
@@ -145,6 +146,30 @@ XML);
         $this->assertSame('index.html', $package->entry_point);
 
         $student = User::factory()->create(['role' => 'student', 'is_active' => true]);
+
+        // Verify same-origin SCORM content route serves HTML and normalized assets cleanly
+        $this->actingAs($student)
+            ->get(route('scorm.content', ['package' => $package->id, 'path' => './index.html']))
+            ->assertOk()
+            ->assertSee('SCORM Content');
+        $this->actingAs($student)
+            ->get(route('scorm.content', ['package' => $package->id, 'path' => 'styles.css']))
+            ->assertOk()
+            ->assertSee('body { margin: 0; }');
+
+        // Verify SCORM player Alpine x-data attribute is never truncated by unescaped double quotes
+        $renderedPlayer = view('livewire.scorm-player', [
+            'package' => $package,
+            'lessonId' => $lesson->id,
+            'attempt' => null,
+            'launchUrl' => $package->launch_url,
+            'commitUrl' => null,
+            'xapiUrl' => null,
+        ])->render();
+        $this->assertSame(1, preg_match('/x-data="([^"]*)"/s', $renderedPlayer, $xDataMatch));
+        $this->assertStringContainsString('this.ready = true', $xDataMatch[1]);
+        $this->assertStringContainsString('toggleFullscreen()', $xDataMatch[1]);
+
         $attempt = $service->startOrResumeAttempt($package, $student, $lesson);
 
         // Commit SCORM CMI data via runtime endpoint

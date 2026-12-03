@@ -223,6 +223,7 @@
         fitIframeToFullWidth() {
             try {
                 const frame = this.$refs.scormFrame;
+                if (!frame || frame.getAttribute('src') === 'about:blank') return;
                 const doc = frame?.contentDocument || frame?.contentWindow?.document;
                 if (!doc || !doc.head || doc.getElementById('thinker-scorm-fullwidth')) return;
                 const style = doc.createElement('style');
@@ -238,7 +239,7 @@
                     body > main,
                     body > section,
                     body > article,
-                    body > div:not([class*="modal"]):not([class*="toast"]):not([class*="overlay"]),
+                    body > div:not([class*='modal']):not([class*='toast']):not([class*='overlay']),
                     .container, .wrapper, .shell, .page, .course, .card-shell, #app, #root {
                         max-width: 100% !important;
                         width: 100% !important;

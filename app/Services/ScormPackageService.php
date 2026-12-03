@@ -36,12 +36,13 @@ class ScormPackageService
         $manifestPrefix = '';
 
         for ($i = 0; $i < $zip->numFiles; $i++) {
-            $entryName = str_replace('\\', '/', (string) $zip->getNameIndex($i));
-            if (str_contains($entryName, '..') || str_starts_with($entryName, '/')) {
+            $rawEntryName = str_replace('\\', '/', (string) $zip->getNameIndex($i));
+            if (str_contains($rawEntryName, '..') || str_starts_with($rawEntryName, '/')) {
                 $zip->close();
                 throw new InvalidArgumentException('Unsafe file path detected inside archive.');
             }
 
+            $entryName = $this->normalizeArchivePath($rawEntryName);
             $base = strtolower(basename($entryName));
             if ($base === 'imsmanifest.xml' || $base === 'tincan.xml') {
                 $xmlContent = $zip->getFromIndex($i);
@@ -67,29 +68,68 @@ class ScormPackageService
         $disk = Storage::disk($diskName);
 
         for ($i = 0; $i < $zip->numFiles; $i++) {
-            $entryName = str_replace('\\', '/', (string) $zip->getNameIndex($i));
-            if ($entryName === '' || str_ends_with($entryName, '/')) {
+            $entryName = $this->normalizeArchivePath((string) $zip->getNameIndex($i));
+            if ($entryName === '' || str_ends_with((string) $zip->getNameIndex($i), '/')) {
                 continue;
             }
-            if (str_contains($entryName, '..') || str_starts_with($entryName, '/')) {
-                continue;
-            }
-
-            $stream = $zip->getStream($zip->getNameIndex($i));
-            if ($stream === false) {
+            if (str_contains($entryName, '..')) {
                 continue;
             }
 
-            $targetRelative = $relativeBaseDir . '/' . ltrim($entryName, '/');
-            $disk->put($targetRelative, $stream);
-            if (is_resource($stream)) {
-                fclose($stream);
+            $stat = $zip->statIndex($i);
+            $size = is_array($stat) ? (int) ($stat['size'] ?? 0) : 0;
+            $targetRelative = $relativeBaseDir . '/' . $entryName;
+            $written = false;
+
+            // Prefer in-memory string for files <= 10 MB, or seekable php://temp stream for larger files
+            // so S3 / Cloudflare R2 uploads always have an exact Content-Length.
+            if ($size <= 10 * 1024 * 1024) {
+                $contents = $zip->getFromIndex($i);
+                if ($contents === false) {
+                    continue;
+                }
+                $written = $disk->put($targetRelative, $contents);
+            } else {
+                $stream = $zip->getStream($zip->getNameIndex($i));
+                if ($stream === false) {
+                    continue;
+                }
+
+                $tempStream = fopen('php://temp', 'w+b');
+                try {
+                    if (is_resource($tempStream)) {
+                        stream_copy_to_stream($stream, $tempStream);
+                        rewind($tempStream);
+                        $written = $disk->put($targetRelative, $tempStream);
+                    } else {
+                        $written = $disk->put($targetRelative, $stream);
+                    }
+                } finally {
+                    if (is_resource($tempStream)) {
+                        fclose($tempStream);
+                    }
+                    if (is_resource($stream)) {
+                        fclose($stream);
+                    }
+                }
+            }
+
+            if ($written === false) {
+                $zip->close();
+                try {
+                    $disk->deleteDirectory($relativeBaseDir);
+                } catch (\Throwable) {
+                    // Best-effort cleanup
+                }
+
+                throw new RuntimeException("Failed to store SCORM asset [{$targetRelative}] on disk [{$diskName}].");
             }
         }
 
         $zip->close();
 
-        $entryPoint = ltrim($manifestPrefix . ltrim($manifestInfo['entry_point'], '/'), '/');
+        $cleanManifestEntry = $this->normalizeArchivePath((string) $manifestInfo['entry_point'], preserveQuery: true);
+        $entryPoint = ltrim($manifestPrefix . ltrim($cleanManifestEntry, '/'), '/');
 
         $package = ScormPackage::create([
             'tenant_id' => $attributes['tenant_id'] ?? null,
@@ -154,7 +194,8 @@ class ScormPackageService
                         $firstLessonId = $lesson->id;
                     }
 
-                    $itemHref = ltrim($manifestPrefix . ltrim((string) ($item['href'] ?? $manifestInfo['entry_point']), '/'), '/');
+                    $cleanItemHref = $this->normalizeArchivePath((string) ($item['href'] ?? $manifestInfo['entry_point']), preserveQuery: true);
+                    $itemHref = ltrim($manifestPrefix . ltrim($cleanItemHref, '/'), '/');
                     $lessonEntries[(string) $lesson->id] = $itemHref;
                 }
 
@@ -555,5 +596,27 @@ class ScormPackageService
                 'manifest_file' => 'tincan.xml',
             ],
         ];
+    }
+
+    /**
+     * Normalize ZIP archive paths and manifest hrefs (stripping leading ./ segments)
+     * so exact-match object stores such as Cloudflare R2 / S3 match browser URLs cleanly.
+     */
+    private function normalizeArchivePath(string $path, bool $preserveQuery = false): string
+    {
+        $normalized = str_replace('\\', '/', trim($path));
+        $querySuffix = '';
+
+        if ($preserveQuery && str_contains($normalized, '?')) {
+            [$normalized, $query] = explode('?', $normalized, 2);
+            $querySuffix = '?' . $query;
+        }
+
+        $segments = array_values(array_filter(
+            explode('/', ltrim($normalized, '/')),
+            static fn (string $seg): bool => $seg !== '' && $seg !== '.'
+        ));
+
+        return implode('/', $segments) . $querySuffix;
     }
 }
