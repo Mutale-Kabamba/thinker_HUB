@@ -263,7 +263,7 @@ class ModernEdtechThemeSmokeTest extends TestCase
 
         // 1. Admin Portal (/manage)
         $this->actingAs($admin);
-        foreach (['/manage', '/manage/accounting-dashboard', '/manage/ai-copilot', '/manage/settings'] as $url) {
+        foreach (['/manage', '/manage/students', '/manage/accounting-dashboard', '/manage/ai-copilot', '/manage/settings'] as $url) {
             $this->get($url)
                 ->assertOk()
                 ->assertSee('fi-panel-admin')
