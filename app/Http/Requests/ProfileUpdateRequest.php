@@ -31,6 +31,8 @@ class ProfileUpdateRequest extends FormRequest
                 Rule::unique(User::class)->ignore($ignoreUserId),
             ],
             'profile_photo' => ['nullable', 'image', 'max:2048'],
+            'signature' => ['nullable', 'image', 'mimes:png', 'max:2048'],
+            'remove_signature' => ['nullable', 'boolean'],
             'proficiency' => ['nullable', 'string', 'max:255'],
             'occupation' => ['nullable', 'string', 'max:255'],
             'whatsapp' => ['nullable', 'string', 'max:50'],

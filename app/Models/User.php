@@ -58,6 +58,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, MustVerif
         'email_verified_at',
         'track',
         'profile_photo_path',
+        'signature_path',
         'proficiency',
         'occupation',
         'bio',
@@ -693,6 +694,41 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, MustVerif
     public function getProfilePhotoUrlAttribute(): ?string
     {
         return PublicDiskPath::url($this->profile_photo_path);
+    }
+
+    /**
+     * Public URL for the instructor or administrator digital signature PNG.
+     */
+    public function signatureUrl(): ?string
+    {
+        return PublicDiskPath::url($this->signature_path);
+    }
+
+    /**
+     * Base64 PNG data URI for embedding signatures reliably inside Dompdf/print certificates.
+     */
+    public function signatureDataUri(): ?string
+    {
+        $path = ltrim(trim((string) $this->signature_path), '/');
+        if ($path === '') {
+            return null;
+        }
+
+        foreach (['public', 'r2', 'local'] as $diskName) {
+            try {
+                $disk = \Illuminate\Support\Facades\Storage::disk($diskName);
+                if ($disk->exists($path)) {
+                    $bytes = $disk->get($path);
+                    if (is_string($bytes) && $bytes !== '') {
+                        return 'data:image/png;base64,' . base64_encode($bytes);
+                    }
+                }
+            } catch (\Throwable) {
+                continue;
+            }
+        }
+
+        return null;
     }
 
     /**

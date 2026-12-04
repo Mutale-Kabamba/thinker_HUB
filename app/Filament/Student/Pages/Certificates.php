@@ -55,7 +55,8 @@ class Certificates extends Page
                 'issued_at' => $certificate->issued_at?->format('M d, Y'),
                 'verification_code' => $certificate->verification_code,
                 'verification_url' => $certificate->verificationUrl(),
-                'download_url' => route('certificates.download', $certificate),
+                'preview_url' => route('certificates.download', $certificate),
+                'download_url' => route('certificates.download', ['certificate' => $certificate, 'format' => 'pdf']),
             ])
             ->all();
     }

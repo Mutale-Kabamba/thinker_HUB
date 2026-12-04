@@ -1,6 +1,10 @@
 <div
     x-data="{
-        status: @js($attempt?->lesson_status ?? 'not attempted'),
+        lessonId: @js($lessonId),
+        lessonCompleted: @js((bool) ($lessonCompleted ?? false)),
+        wasCompletedOnLoad: @js((bool) ($lessonCompleted ?? false)),
+        hasDispatchedCompletion: false,
+        status: @js(($lessonCompleted ?? false) && !in_array($attempt?->lesson_status, ['completed', 'passed'], true) ? 'completed' : ($attempt?->lesson_status ?? 'not attempted')),
         scoreRaw: @js($attempt?->score_raw),
         location: @js($attempt?->lesson_location ?? ''),
         suspendData: @js($attempt?->suspend_data ?? ''),
@@ -12,6 +16,31 @@
         saving: false,
         ready: false,
         launchUrl: @js($launchUrl),
+        isTerminalStatus(val) {
+            const s = String(val || '').toLowerCase();
+            return s === 'completed' || s === 'passed';
+        },
+        handleCompletedResult(data) {
+            if (!data || !data.completed) return;
+            this.lessonCompleted = true;
+            if (!this.isTerminalStatus(this.status)) {
+                this.status = 'completed';
+            }
+            this.cmiStore['cmi.core.lesson_status'] = this.status;
+            this.cmiStore['cmi.completion_status'] = this.status;
+            this.syncReviewUiInsideFrame();
+
+            if (!this.wasCompletedOnLoad && !this.hasDispatchedCompletion) {
+                this.hasDispatchedCompletion = true;
+                if (document.fullscreenElement) {
+                    document.exitFullscreen?.().catch(() => {});
+                }
+                window.dispatchEvent(new CustomEvent('scorm-completed'));
+                if (window.Livewire && typeof window.Livewire.dispatch === 'function') {
+                    window.Livewire.dispatch('scormCompleted', { lessonId: this.lessonId });
+                }
+            }
+        },
         init() {
             this.cmiStore = {
                 'cmi.core.lesson_status': this.status,
@@ -46,7 +75,7 @@
             const emitProgressEvent = (progressPercent, completed) => {
                 window.dispatchEvent(new CustomEvent('scorm-progress-updated', {
                     detail: {
-                        lessonId: @js($lessonId),
+                        lessonId: self.lessonId,
                         progressPercent: completed ? 100 : Math.max(0, Math.min(99, Number(progressPercent || 0))),
                         status: self.status,
                         scoreRaw: self.scoreRaw,
@@ -63,7 +92,7 @@
 
                 // Optimistically update the top progress ring immediately from iframe step indicator if available
                 const localStepPct = detectIframeStepPercent();
-                if (localStepPct > 0 && self.status !== 'passed' && self.status !== 'completed') {
+                if (localStepPct > 0 && !self.lessonCompleted && !self.isTerminalStatus(self.status)) {
                     emitProgressEvent(localStepPct, false);
                 }
 
@@ -82,19 +111,21 @@
                     return r.json();
                 })
                 .then(data => {
-                    if (data.lesson_status) self.status = data.lesson_status;
-                    if (data.score_raw !== undefined && data.score_raw !== null) self.scoreRaw = data.score_raw;
-
-                    const serverPct = typeof data.progress_percent === 'number' ? data.progress_percent : 0;
-                    const bestPct = data.completed ? 100 : Math.max(serverPct, detectIframeStepPercent());
-                    emitProgressEvent(bestPct, Boolean(data.completed));
-
-                    if (data.completed) {
-                        window.dispatchEvent(new CustomEvent('scorm-completed'));
-                        if (window.Livewire && typeof window.Livewire.dispatch === 'function') {
-                            window.Livewire.dispatch('scormCompleted');
+                    if (data.lesson_status) {
+                        if (self.lessonCompleted && !self.isTerminalStatus(data.lesson_status)) {
+                            self.status = self.isTerminalStatus(self.status) ? self.status : 'completed';
+                        } else {
+                            self.status = data.lesson_status;
                         }
                     }
+                    if (data.score_raw !== undefined && data.score_raw !== null) self.scoreRaw = data.score_raw;
+
+                    const isCompletedNow = Boolean(data.completed || self.lessonCompleted || self.isTerminalStatus(self.status));
+                    const serverPct = typeof data.progress_percent === 'number' ? data.progress_percent : 0;
+                    const bestPct = isCompletedNow ? 100 : Math.max(serverPct, detectIframeStepPercent());
+                    emitProgressEvent(bestPct, isCompletedNow);
+
+                    self.handleCompletedResult({ ...data, completed: isCompletedNow });
                 })
                 .catch(() => {
                     if (window.ThinkerOffline && @js($attempt?->id)) {
@@ -108,6 +139,26 @@
                 return 'true';
             };
 
+            const safeSetStatus = (rawStr) => {
+                const lower = rawStr.toLowerCase();
+                if ((self.lessonCompleted || self.isTerminalStatus(self.status)) && !self.isTerminalStatus(lower)) {
+                    const preserved = self.isTerminalStatus(self.status) ? self.status : 'completed';
+                    self.status = preserved;
+                    self.cmiStore['cmi.core.lesson_status'] = preserved;
+                    self.cmiStore['cmi.completion_status'] = preserved;
+                    self.dirtyCmi['cmi.core.lesson_status'] = preserved;
+                    self.dirtyCmi['cmi.completion_status'] = preserved;
+                    return preserved;
+                }
+                self.status = rawStr;
+                self.cmiStore['cmi.core.lesson_status'] = rawStr;
+                self.cmiStore['cmi.completion_status'] = rawStr;
+                if (self.isTerminalStatus(lower)) {
+                    self.lessonCompleted = true;
+                }
+                return rawStr;
+            };
+
             // SCORM 1.2 Runtime API
             window.API = {
                 LMSInitialize: () => 'true',
@@ -118,8 +169,7 @@
                     self.cmiStore[el] = str;
                     self.dirtyCmi[el] = str;
                     if (el === 'cmi.core.lesson_status') {
-                        self.status = str;
-                        self.cmiStore['cmi.completion_status'] = str;
+                        safeSetStatus(str);
                     }
                     if (el === 'cmi.core.score.raw') {
                         self.scoreRaw = str;
@@ -147,8 +197,7 @@
                     self.cmiStore[el] = str;
                     self.dirtyCmi[el] = str;
                     if (el === 'cmi.completion_status' || el === 'cmi.success_status') {
-                        self.status = str;
-                        self.cmiStore['cmi.core.lesson_status'] = str;
+                        safeSetStatus(str);
                     }
                     if (el === 'cmi.score.raw') {
                         self.scoreRaw = str;
@@ -182,11 +231,15 @@
                     })
                     .then(r => r.json())
                     .then(data => {
-                        if (data.lesson_status) self.status = data.lesson_status;
-                        if (data.score_raw !== undefined && data.score_raw !== null) self.scoreRaw = data.score_raw;
-                        if (data.completed && window.Livewire && typeof window.Livewire.dispatch === 'function') {
-                            window.Livewire.dispatch('scormCompleted');
+                        if (data.lesson_status) {
+                            if (self.lessonCompleted && !self.isTerminalStatus(data.lesson_status)) {
+                                self.status = self.isTerminalStatus(self.status) ? self.status : 'completed';
+                            } else {
+                                self.status = data.lesson_status;
+                            }
                         }
+                        if (data.score_raw !== undefined && data.score_raw !== null) self.scoreRaw = data.score_raw;
+                        self.handleCompletedResult(data);
                         return data;
                     });
                 },
@@ -197,6 +250,8 @@
         resetFromServer(detail) {
             if (!detail) return;
             this.status = 'not attempted';
+            this.wasCompletedOnLoad = false;
+            this.hasDispatchedCompletion = false;
             this.scoreRaw = null;
             this.location = '';
             this.suspendData = '';
@@ -220,44 +275,153 @@
                 frame.src = this.launchUrl + sep + '_retake=' + Date.now();
             }
         },
-        fitIframeToFullWidth() {
+        syncReviewUiInsideFrame() {
             try {
                 const frame = this.$refs.scormFrame;
                 const doc = frame?.contentDocument || frame?.contentWindow?.document;
-                if (!doc || !doc.head || doc.getElementById('thinker-scorm-fullwidth')) return;
-                const style = doc.createElement('style');
-                style.id = 'thinker-scorm-fullwidth';
-                style.textContent = `
-                    html, body {
-                        width: 100% !important;
-                        max-width: 100% !important;
-                        min-height: 100% !important;
-                        margin: 0 !important;
-                        box-sizing: border-box !important;
+                if (!doc) return;
+                const btn = doc.getElementById('btn-complete-lesson');
+                if (btn && this.lessonCompleted) {
+                    btn.textContent = 'Completed · Next Lesson →';
+                    btn.style.background = '#15803d';
+                    btn.style.color = '#ffffff';
+                    if (this.wasCompletedOnLoad && !btn.dataset.reviewBound) {
+                        btn.dataset.reviewBound = '1';
+                        btn.removeAttribute('onclick');
+                        btn.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            if (window.Livewire && typeof window.Livewire.dispatch === 'function') {
+                                window.Livewire.dispatch('scormNextLesson', { lessonId: this.lessonId });
+                            }
+                        });
                     }
-                    body > main,
-                    body > section,
-                    body > article,
-                    body > div:not([class*="modal"]):not([class*="toast"]):not([class*="overlay"]),
-                    .container, .wrapper, .shell, .page, .course, .card-shell, #app, #root {
-                        max-width: 100% !important;
-                        width: 100% !important;
-                        margin-left: 0 !important;
-                        margin-right: 0 !important;
-                        border-radius: 0 !important;
+                }
+            } catch (_) {}
+        },
+        setupFrameExperience() {
+            try {
+                const frame = this.$refs.scormFrame;
+                if (!frame || frame.getAttribute('src') === 'about:blank') return;
+                const doc = frame?.contentDocument || frame?.contentWindow?.document;
+                if (!doc || !doc.head) return;
+
+                if (!doc.getElementById('thinker-scorm-fullwidth')) {
+                    const style = doc.createElement('style');
+                    style.id = 'thinker-scorm-fullwidth';
+                    style.textContent = `
+                        html, body {
+                            width: 100% !important;
+                            max-width: 100% !important;
+                            min-height: 100% !important;
+                            margin: 0 !important;
+                            box-sizing: border-box !important;
+                        }
+                        body > main,
+                        body > section,
+                        body > article,
+                        body > div:not([class*='modal']):not([class*='toast']):not([class*='overlay']),
+                        .container, .wrapper, .shell, .page, .course, .card-shell, #app, #root {
+                            max-width: 100% !important;
+                            width: 100% !important;
+                            margin-left: 0 !important;
+                            margin-right: 0 !important;
+                            border-radius: 0 !important;
+                        }
+                        .video-theater {
+                            width: 100% !important;
+                            background: #000000 !important;
+                        }
+                        .video-theater video,
+                        .video-theater iframe {
+                            width: 100% !important;
+                            max-height: 76vh !important;
+                            display: block !important;
+                            margin: 0 auto !important;
+                            border: 0 !important;
+                        }
+                        video:fullscreen {
+                            width: 100vw !important;
+                            height: 100vh !important;
+                            max-width: 100vw !important;
+                            max-height: 100vh !important;
+                            background: #000000 !important;
+                            object-fit: contain !important;
+                        }
+                    `;
+                    doc.head.appendChild(style);
+                }
+
+                // Separate video theater above details even for previously generated Studio SCO cards
+                const scoCard = doc.querySelector('.sco-card');
+                const mediaFrame = scoCard?.querySelector(':scope > .media-frame');
+                if (scoCard && mediaFrame && !doc.querySelector('.video-theater')) {
+                    const theater = doc.createElement('div');
+                    theater.className = 'video-theater';
+                    mediaFrame.style.borderRadius = '0';
+                    mediaFrame.style.marginBottom = '0';
+                    mediaFrame.style.maxHeight = '76vh';
+                    theater.appendChild(mediaFrame);
+                    const shell = doc.querySelector('.sco-shell');
+                    if (shell && shell.parentNode) {
+                        shell.parentNode.insertBefore(theater, shell);
                     }
-                `;
-                doc.head.appendChild(style);
+                }
+
+                // Auto-complete & dynamically autoload next lesson when a SCORM video ends
+                const video = doc.querySelector('video');
+                if (video && !video.dataset.thinkerCompletionBound) {
+                    video.dataset.thinkerCompletionBound = '1';
+                    video.addEventListener('ended', () => {
+                        if (!this.lessonCompleted && !this.isTerminalStatus(this.status)) {
+                            window.API?.LMSSetValue('cmi.core.lesson_status', 'completed');
+                            window.API?.LMSSetValue('cmi.core.score.raw', '100');
+                            window.API?.LMSCommit('');
+                        }
+                    });
+                }
+
+                this.syncReviewUiInsideFrame();
             } catch (_) {}
         },
         toggleFullscreen() {
-            const el = this.$refs.scormStage;
-            if (!el) return;
-            if (!document.fullscreenElement) {
-                el.requestFullscreen?.().catch(() => {});
-            } else {
+            if (document.fullscreenElement) {
                 document.exitFullscreen?.().catch(() => {});
+                return;
             }
+
+            try {
+                const frame = this.$refs.scormFrame;
+                const doc = frame?.contentDocument || frame?.contentWindow?.document;
+                const video = doc?.querySelector('video');
+                if (video) {
+                    if (typeof video.requestFullscreen === 'function') {
+                        video.requestFullscreen().catch(() => {});
+                        return;
+                    }
+                    if (typeof video.webkitRequestFullscreen === 'function') {
+                        video.webkitRequestFullscreen();
+                        return;
+                    }
+                    if (typeof video.webkitEnterFullscreen === 'function') {
+                        video.webkitEnterFullscreen();
+                        return;
+                    }
+                }
+
+                const embedFrame = doc?.querySelector('.media-frame iframe');
+                if (embedFrame && typeof embedFrame.requestFullscreen === 'function') {
+                    embedFrame.requestFullscreen().catch(() => {});
+                    return;
+                }
+
+                if (frame && typeof frame.requestFullscreen === 'function') {
+                    frame.requestFullscreen().catch(() => {});
+                    return;
+                }
+            } catch (_) {}
+
+            const fallback = this.$refs.scormFrame || this.$refs.scormStage;
+            fallback?.requestFullscreen?.().catch(() => {});
         }
     }"
     x-ref="scormStage"
@@ -272,6 +436,11 @@
             <span class="font-medium text-white truncate">{{ $package->title }}</span>
         </div>
         <div class="flex items-center gap-3 shrink-0">
+            <template x-if="lessonCompleted">
+                <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[11px] font-bold text-emerald-300">
+                    &#10003; Completed
+                </span>
+            </template>
             <span>Status: <strong :class="status === 'failed' ? 'text-rose-400' : 'text-emerald-400'" x-text="status"></strong></span>
             <template x-if="scoreRaw !== null && scoreRaw !== ''">
                 <span>Score: <strong class="text-amber-300" x-text="scoreRaw"></strong></span>
@@ -292,7 +461,7 @@
             <button
                 type="button"
                 @click="toggleFullscreen()"
-                title="Toggle Fullscreen"
+                title="Fullscreen Video / Content"
                 class="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-800/80 px-2 py-1 text-[11px] font-medium text-slate-200 hover:bg-slate-700 hover:text-white transition"
             >
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
@@ -304,7 +473,7 @@
     <div class="relative w-full h-[calc(100dvh-9.5rem)] min-h-[540px] bg-white">
         <iframe
             x-ref="scormFrame"
-            @load="fitIframeToFullWidth()"
+            @load="setupFrameExperience()"
             :src="ready ? launchUrl : 'about:blank'"
             title="{{ $package->title }}"
             class="h-full w-full border-0 block"

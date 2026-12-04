@@ -24,21 +24,51 @@ class ScormRuntimeController extends Controller
      */
     public function content(Request $request, ScormPackage $package, string $path = ''): Response
     {
-        $cleanPath = ltrim(str_replace('\\', '/', $path ?: $package->entry_point), '/');
-        if ($cleanPath === '' || str_contains($cleanPath, '..')) {
+        $rawPath = str_replace('\\', '/', $path !== '' ? $path : (string) $package->entry_point);
+        // Strip any embedded query string from manifest hrefs before resolving storage object key
+        [$rawPath] = explode('?', $rawPath, 2);
+        $segments = array_values(array_filter(
+            explode('/', ltrim($rawPath, '/')),
+            static fn (string $seg): bool => $seg !== '' && $seg !== '.'
+        ));
+
+        if ($segments === [] || in_array('..', $segments, true)) {
             abort(403, 'Invalid SCORM asset path.');
         }
 
-        $disk = Storage::disk($package->storage_disk ?: 'public');
-        $fullPath = trim($package->storage_path, '/') . '/' . $cleanPath;
+        $cleanPath = implode('/', $segments);
+        $primaryDisk = $package->storage_disk ?: 'public';
+        $candidateDisks = array_values(array_unique([$primaryDisk, 'public', 'r2', 'local']));
+        $candidatePaths = array_values(array_unique([$cleanPath, rawurldecode($cleanPath)]));
 
-        if (! $disk->exists($fullPath)) {
+        $disk = null;
+        $fullPath = null;
+        $resolvedPath = $cleanPath;
+
+        foreach ($candidateDisks as $diskName) {
+            try {
+                $probe = Storage::disk($diskName);
+                foreach ($candidatePaths as $candidate) {
+                    $key = trim((string) $package->storage_path, '/') . '/' . ltrim($candidate, '/');
+                    if ($probe->exists($key)) {
+                        $disk = $probe;
+                        $fullPath = $key;
+                        $resolvedPath = $candidate;
+                        break 2;
+                    }
+                }
+            } catch (\Throwable) {
+                continue;
+            }
+        }
+
+        if ($disk === null || $fullPath === null) {
             abort(404, 'SCORM asset not found.');
         }
 
-        $ext = strtolower(pathinfo($cleanPath, PATHINFO_EXTENSION));
+        $ext = strtolower(pathinfo($resolvedPath, PATHINFO_EXTENSION));
         $mime = match ($ext) {
-            'html', 'htm' => 'text/html; charset=UTF-8',
+            'html', 'htm', 'xhtml' => 'text/html; charset=UTF-8',
             'js', 'mjs' => 'application/javascript; charset=UTF-8',
             'css' => 'text/css; charset=UTF-8',
             'json' => 'application/json; charset=UTF-8',
@@ -48,22 +78,60 @@ class ScormRuntimeController extends Controller
             'jpg', 'jpeg' => 'image/jpeg',
             'gif' => 'image/gif',
             'webp' => 'image/webp',
-            'mp4' => 'video/mp4',
+            'mp4', 'm4v' => 'video/mp4',
             'webm' => 'video/webm',
-            'mp3' => 'audio/mpeg',
+            'mp3', 'm4a' => 'audio/mpeg',
+            'wav' => 'audio/wav',
+            'ogg' => 'audio/ogg',
+            'vtt' => 'text/vtt; charset=UTF-8',
+            'srt' => 'text/plain; charset=UTF-8',
             'woff2' => 'font/woff2',
             'woff' => 'font/woff',
+            'ttf' => 'font/ttf',
+            'otf' => 'font/otf',
+            'eot' => 'application/vnd.ms-fontobject',
+            'wasm' => 'application/wasm',
             'pdf' => 'application/pdf',
             default => $disk->mimeType($fullPath) ?: 'application/octet-stream',
         };
 
         $contents = $disk->get($fullPath);
-
-        return response($contents, 200, [
+        $size = strlen($contents);
+        $baseHeaders = [
             'Content-Type' => $mime,
             'Cache-Control' => 'private, max-age=3600',
+            'Accept-Ranges' => 'bytes',
             'X-Frame-Options' => 'SAMEORIGIN',
-        ]);
+        ];
+
+        $rangeHeader = $request->header('Range');
+        if ($rangeHeader && $size > 0 && preg_match('/bytes=(\d*)-(\d*)/i', $rangeHeader, $m)) {
+            $start = $m[1] !== '' ? (int) $m[1] : 0;
+            $end = $m[2] !== '' ? min((int) $m[2], $size - 1) : ($size - 1);
+
+            if ($m[1] === '' && $m[2] !== '') {
+                $suffixLen = min((int) $m[2], $size);
+                $start = $size - $suffixLen;
+                $end = $size - 1;
+            }
+
+            if ($start > $end || $start >= $size) {
+                return response('', 416, array_merge($baseHeaders, [
+                    'Content-Range' => "bytes */{$size}",
+                ]));
+            }
+
+            $length = ($end - $start) + 1;
+
+            return response(substr($contents, $start, $length), 206, array_merge($baseHeaders, [
+                'Content-Length' => (string) $length,
+                'Content-Range' => "bytes {$start}-{$end}/{$size}",
+            ]));
+        }
+
+        return response($contents, 200, array_merge($baseHeaders, [
+            'Content-Length' => (string) $size,
+        ]));
     }
 
     /**

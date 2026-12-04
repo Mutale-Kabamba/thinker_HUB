@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Lesson;
+use App\Models\LessonProgress;
 use App\Models\ScormAttempt;
 use App\Models\ScormPackage;
 use App\Services\ScormPackageService;
@@ -76,10 +77,24 @@ class ScormPlayer extends Component
             ])
             : $this->package->launch_url;
 
+        $resolvedLessonId = $this->lessonId ?? $this->package->lesson_id;
+        $userId = Auth::id();
+        $lessonCompletedInCourse = $userId && $resolvedLessonId
+            ? LessonProgress::query()
+                ->where('user_id', $userId)
+                ->where('lesson_id', $resolvedLessonId)
+                ->where('is_completed', true)
+                ->exists()
+            : false;
+
+        $attemptCompleted = (bool) $this->attempt?->isCompletedOrPassed();
+        $lessonCompleted = $attemptCompleted || $lessonCompletedInCourse;
+
         return view('livewire.scorm-player', [
             'launchUrl' => $launchUrl,
             'commitUrl' => $this->attempt ? route('scorm.commit', $this->attempt) : null,
             'xapiUrl' => $this->attempt ? route('scorm.xapi', $this->attempt) : null,
+            'lessonCompleted' => $lessonCompleted,
         ]);
     }
 }

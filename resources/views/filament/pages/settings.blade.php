@@ -106,6 +106,36 @@
                         @enderror
                     </div>
 
+                    <div class="space-y-1.5">
+                        <label for="admin_settings_signature" class="block text-xs font-bold text-slate-700 dark:text-slate-200">
+                            Certificate Signature (PNG)
+                        </label>
+                        <p class="text-[11px] text-slate-400">Upload your transparent PNG admin signature for issued certificates.</p>
+                        @if ($user->signature_path)
+                            <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 dark:border-[#233842] bg-slate-50/70 dark:bg-slate-900/50 p-2.5">
+                                <img
+                                    src="{{ $user->signatureUrl() }}"
+                                    alt="Admin signature"
+                                    class="h-12 max-w-[180px] object-contain"
+                                />
+                                <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-rose-600 cursor-pointer">
+                                    <input type="checkbox" name="remove_signature" value="1" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+                                    Remove current
+                                </label>
+                            </div>
+                        @endif
+                        <input
+                            id="admin_settings_signature"
+                            name="signature"
+                            type="file"
+                            accept="image/png"
+                            class="w-full max-w-full min-w-0 text-xs text-slate-500 dark:text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 dark:file:bg-emerald-950/60 dark:file:text-emerald-300 transition"
+                        />
+                        @error('signature')
+                            <p class="text-xs font-semibold text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+
                     @if (count($user->getAvailablePortals()) > 1)
                         <div class="space-y-1.5">
                             <label for="default_portal" class="block text-xs font-bold text-slate-700 dark:text-slate-200">

@@ -1398,6 +1398,12 @@ class ScormCourseBuilderService
         $courseEsc = e($courseTitle);
 
         $mediaBlock = $this->renderMediaEmbedHtml($item, $bundledMediaPath);
+        $theaterBlock = '';
+        $hasVideoTheater = $type === 'lesson' && $mediaBlock !== '' && (str_contains($mediaBlock, '<video') || str_contains($mediaBlock, '<iframe'));
+        $cardMediaBlock = $hasVideoTheater ? '' : $mediaBlock;
+        if ($hasVideoTheater) {
+            $theaterBlock = "<section class=\"video-theater\">\n  {$mediaBlock}\n</section>\n";
+        }
         $notesPrompt = trim((string) ($tabsMeta['notes']['prompts'] ?? ''));
         $notesCallout = $notesPrompt !== ''
             ? '<div class="callout"><div class="callout-title">Guided Study Note Prompt</div><p>' . nl2br(e($notesPrompt)) . '</p></div>'
@@ -1503,7 +1509,7 @@ HTML;
 <div class="sco-card">
   <div class="sco-eyebrow">{$secEsc}</div>
   <h1 class="sco-title">{$title}</h1>
-  {$mediaBlock}
+  {$cardMediaBlock}
   <div class="sco-prose">{$bodyHtml}</div>
   {$takeawayHtml}
   {$notesCallout}
@@ -1525,7 +1531,7 @@ HTML;
   <link rel="stylesheet" href="../assets/studio.css">
 </head>
 <body data-sco-id="{$scoId}">
-  <main class="sco-shell">
+  {$theaterBlock}<main class="sco-shell">
     {$inner}
   </main>
   <script src="../assets/runtime.js"></script>
@@ -1715,8 +1721,11 @@ html, body {
 .sco-prose h2, .sco-prose h3 { color: var(--primary); margin-top: 24px; }
 .sco-prose code { background: #F1F5F9; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; color: var(--primary); }
 .sco-prose pre { background: #0F172A; color: #F8FAFC; padding: 16px; border-radius: 10px; overflow-x: auto; }
+.video-theater { width: 100%; background: #000; }
+.video-theater .media-frame { border-radius: 0; margin: 0 auto; max-width: 1120px; max-height: 76vh; }
 .media-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 22px; }
 .media-frame iframe, .media-frame video { width: 100%; height: 100%; border: 0; }
+video:fullscreen { width: 100vw; height: 100vh; background: #000; object-fit: contain; }
 .audio-box, .pdf-box, .img-box { margin-bottom: 22px; }
 .callout { background: #F0FDFA; border-left: 4px solid var(--teal); padding: 14px 18px; border-radius: 0 10px 10px 0; margin: 20px 0; }
 .callout-title { font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--primary); margin-bottom: 4px; }
@@ -1786,6 +1795,13 @@ CSS;
   if (api2004) { try { api2004.Initialize(''); } catch (e) {} }
 
   var StudioRuntime = {
+    isAlreadyCompleted: function() {
+      try {
+        var s = api2004 ? api2004.GetValue('cmi.completion_status') : (api12 ? api12.LMSGetValue('cmi.core.lesson_status') : '');
+        s = String(s || '').toLowerCase();
+        return s === 'completed' || s === 'passed';
+      } catch (e) { return false; }
+    },
     getSuspend: function() {
       try {
         var raw = api2004 ? api2004.GetValue('cmi.suspend_data') : (api12 ? api12.LMSGetValue('cmi.suspend_data') : '');
@@ -1800,13 +1816,18 @@ CSS;
     setProgressFraction: function(cur, tot) {
       if (!tot || tot <= 0) return;
       var frac = Math.min(0.99, Math.max(0, cur / tot));
+      var completed = StudioRuntime.isAlreadyCompleted();
       if (api12) {
         api12.LMSSetValue('cmi.core.lesson_location', cur + '/' + tot);
-        api12.LMSSetValue('cmi.core.lesson_status', 'incomplete');
+        if (!completed) {
+          api12.LMSSetValue('cmi.core.lesson_status', 'incomplete');
+        }
         api12.LMSCommit('');
       }
       if (api2004) {
-        api2004.SetValue('cmi.progress_measure', String(frac.toFixed(2)));
+        if (!completed) {
+          api2004.SetValue('cmi.progress_measure', String(frac.toFixed(2)));
+        }
         api2004.SetValue('cmi.location', cur + '/' + tot);
         api2004.Commit('');
       }
@@ -1861,8 +1882,22 @@ CSS;
 
   window.StudioRuntime = StudioRuntime;
 
-  // Hydrate Checklist state if present
+  // Hydrate Checklist state & Review Completion UI if present
   window.addEventListener('DOMContentLoaded', function() {
+    var lessonBtn = document.getElementById('btn-complete-lesson');
+    if (lessonBtn && StudioRuntime.isAlreadyCompleted()) {
+      lessonBtn.textContent = 'Completed · Next Lesson \u2192';
+      lessonBtn.style.background = '#15803d';
+    }
+
+    document.querySelectorAll('video').forEach(function(vid) {
+      vid.addEventListener('ended', function() {
+        if (!StudioRuntime.isAlreadyCompleted()) {
+          StudioRuntime.markComplete('completed', 100);
+        }
+      });
+    });
+
     var boxes = document.querySelectorAll('.studio-chk');
     var notes = document.getElementById('studio-lab-notes');
     if (boxes.length > 0) {
