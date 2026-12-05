@@ -31,6 +31,10 @@ class HubShow extends Component
 
     public function mount(HubPost $post): void
     {
+        if (! app()->runningInConsole()) {
+            @set_time_limit(60);
+        }
+
         if (! $post->is_published) {
             abort(404);
         }
