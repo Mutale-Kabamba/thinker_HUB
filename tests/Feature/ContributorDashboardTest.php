@@ -169,7 +169,19 @@ class ContributorDashboardTest extends TestCase
         $this->assertStringContainsString('sample-demo.mp4', $uploadHtml);
         $this->assertStringContainsString('playsinline', $uploadHtml);
 
-        // 3. Public Hub article renders syntax-highlighted code editor, H1-H6 hierarchy, featured quote & video autoplay script
+        // 3. Public Hub article renders syntax-highlighted code editor, H1-H6 hierarchy, featured quote & embedded video blocks intact
+        $ytBlockConfig = htmlspecialchars(json_encode([
+            'source' => 'youtube',
+            'youtube_url' => 'https://www.youtube.com/watch?v=vWbrjkqwXkQ',
+            'caption' => 'YouTube AI Clip',
+        ]), ENT_QUOTES, 'UTF-8');
+
+        $uploadBlockConfig = htmlspecialchars(json_encode([
+            'source' => 'upload',
+            'video_path' => 'hub-videos/sample-demo.mp4',
+            'caption' => 'Uploaded Demo Clip',
+        ]), ENT_QUOTES, 'UTF-8');
+
         $published = HubPost::create([
             'author_id' => $blogger->id,
             'title' => 'Python Cost Estimator Guide',
@@ -177,7 +189,11 @@ class ContributorDashboardTest extends TestCase
             'type' => 'blog',
             'category' => 'Programming',
             'excerpt' => 'Estimate LLM API token costs cleanly in Python.',
-            'content' => '<h1>Main Heading</h1><h2>Section</h2><h6>Footnote</h6><p style="text-align: justify;">Justified paragraph.</p>',
+            'content' => '<h1>Main Heading</h1><h2>Section</h2><h6>Footnote</h6>'
+                . '<p style="text-align: justify;">Justified paragraph.</p>'
+                . '<script>window.__xssTest=1;</script>'
+                . '<div data-type="customBlock" data-config="' . $ytBlockConfig . '" data-id="hub-video"></div>'
+                . '<div data-type="customBlock" data-config="' . $uploadBlockConfig . '" data-id="hub-video"></div>',
             'code_snippet' => "def estimate_cost(tokens: int) -> float:\n    return tokens * 0.0001",
             'extra' => [
                 'code_language' => 'python',
@@ -197,7 +213,27 @@ class ContributorDashboardTest extends TestCase
             ->assertSee('Simple, readable code outlasts clever shortcuts.')
             ->assertSee('Thinker HUB Engineering')
             ->assertSee('IntersectionObserver', false)
+            ->assertSee('data-hub-youtube="1"', false)
+            ->assertSee('youtube-nocookie.com/embed/vWbrjkqwXkQ', false)
+            ->assertSee('data-hub-scroll-video="1"', false)
+            ->assertSee('/hub-media/hub-videos/sample-demo.mp4', false)
+            ->assertSee('type="video/mp4"', false)
+            ->assertDontSee('window.__xssTest', false)
             ->assertSee('Main Heading')
             ->assertSee('Footnote');
+    }
+
+    public function test_hub_media_route_streams_uploaded_videos_with_range_support_and_blocks_traversal(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        \Illuminate\Support\Facades\Storage::disk('public')->put('hub-videos/clip.mp4', 'FAKE_MP4_HEADER_BYTES_FOR_STREAM_TEST');
+
+        $response = $this->get('/hub-media/hub-videos/clip.mp4');
+        $response->assertOk();
+        $this->assertSame('bytes', $response->headers->get('Accept-Ranges'));
+        $this->assertStringContainsString('video/mp4', (string) $response->headers->get('Content-Type'));
+
+        $this->get('/hub-media/../../.env')->assertNotFound();
+        $this->get('/hub-media/private-secret/file.mp4')->assertNotFound();
     }
 }

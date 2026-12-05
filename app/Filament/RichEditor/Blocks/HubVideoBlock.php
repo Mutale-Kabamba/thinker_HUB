@@ -3,13 +3,17 @@
 namespace App\Filament\RichEditor\Blocks;
 
 use App\Models\HubPost;
+use App\Support\DocumentResponse;
 use App\Support\PublicDiskPath;
+use ArrayObject;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\RichEditor\RichContentCustomBlock;
+use Filament\Forms\Components\RichEditor\RichContentRenderer;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Get;
+use Illuminate\Support\Str;
 
 class HubVideoBlock extends RichContentCustomBlock
 {
@@ -110,7 +114,55 @@ class HubVideoBlock extends RichContentCustomBlock
 HTML;
     }
 
+    /**
+     * Render RichEditor content while preserving trusted Hub video embeds past HTML sanitization.
+     */
+    public static function renderRichContent(mixed $content): string
+    {
+        if (blank($content)) {
+            return '';
+        }
+
+        $capturedBlocks = new ArrayObject();
+
+        $rendered = RichContentRenderer::make($content)
+            ->fileAttachmentsDisk('public')
+            ->customBlocks([
+                static::class => ['capture_into' => $capturedBlocks],
+            ])
+            ->toHtml();
+
+        foreach ($capturedBlocks as $token => $videoHtml) {
+            $rendered = str_replace(
+                ["<p>{$token}</p>", $token],
+                $videoHtml,
+                $rendered,
+            );
+        }
+
+        return $rendered;
+    }
+
     public static function toHtml(array $config, array $data): string
+    {
+        $html = static::renderVideoHtml($config);
+
+        if ($html === '') {
+            return '';
+        }
+
+        $captureInto = $data['capture_into'] ?? null;
+        if ($captureInto instanceof ArrayObject) {
+            $token = 'HUBVIDEOBLOCKTOKEN' . $captureInto->count() . Str::upper(Str::random(10)) . 'ENDTOKEN';
+            $captureInto[$token] = $html;
+
+            return "<p>{$token}</p>";
+        }
+
+        return $html;
+    }
+
+    protected static function renderVideoHtml(array $config): string
     {
         $source = (string) ($config['source'] ?? 'youtube');
         $caption = trim((string) ($config['caption'] ?? ''));
@@ -124,19 +176,20 @@ HTML;
                 return '';
             }
 
+            $playerId = 'hub-yt-' . $ytId . '-' . Str::lower(Str::random(6));
             $src = e("https://www.youtube-nocookie.com/embed/{$ytId}?enablejsapi=1&rel=0&mute=1&playsinline=1");
 
             return <<<HTML
 <figure class="hub-scroll-video my-8 rounded-2xl overflow-hidden border border-slate-200 bg-black shadow-sm" data-hub-video="youtube">
     <div class="relative aspect-video w-full bg-black">
         <iframe
+            id="{$playerId}"
             data-hub-youtube="1"
             src="{$src}"
             title="Embedded YouTube Video"
             class="w-full h-full border-0"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
             allowfullscreen
-            loading="lazy"
         ></iframe>
     </div>
     {$captionHtml}
@@ -148,12 +201,24 @@ HTML;
             ? (string) (array_values($config['video_path'])[0] ?? '')
             : (string) ($config['video_path'] ?? '');
 
-        $videoUrl = PublicDiskPath::url($rawPath);
+        $normalized = PublicDiskPath::normalize($rawPath);
+        if (! $normalized) {
+            return '';
+        }
+
+        $videoUrl = str_starts_with($normalized, 'hub-videos/')
+            ? '/hub-media/' . implode('/', array_map('rawurlencode', explode('/', $normalized)))
+            : PublicDiskPath::url($normalized);
+
         if (! $videoUrl) {
             return '';
         }
 
         $safeUrl = e($videoUrl);
+        $mimeType = DocumentResponse::detectMimeType($normalized, '');
+        $sourceTag = str_starts_with($mimeType, 'video/')
+            ? '<source src="' . $safeUrl . '" type="' . e($mimeType) . '">'
+            : '';
 
         return <<<HTML
 <figure class="hub-scroll-video my-8 rounded-2xl overflow-hidden border border-slate-200 bg-black shadow-sm" data-hub-video="upload">
@@ -164,9 +229,9 @@ HTML;
             controls
             muted
             playsinline
-            preload="metadata"
+            preload="auto"
             class="w-full h-full object-contain bg-black"
-        ></video>
+        >{$sourceTag}</video>
     </div>
     {$captionHtml}
 </figure>

@@ -377,6 +377,21 @@ Route::get('/courses', function (Request $request) use ($loadPublicCourses, $loa
 
 Route::get('/hub', App\Livewire\Public\HubIndex::class)->name('hub.index');
 Route::get('/hub/{post:slug}', App\Livewire\Public\HubShow::class)->name('hub.show');
+Route::get('/hub-media/{path}', function (string $path) {
+    $normalized = \App\Support\PublicDiskPath::normalize($path);
+
+    if (! $normalized || ! str_starts_with($normalized, 'hub-videos/') || str_contains($normalized, '..')) {
+        abort(404);
+    }
+
+    return \App\Support\DocumentResponse::serve(
+        rawPath: $normalized,
+        downloadName: basename($normalized),
+        isDownload: false,
+        extraHeaders: ['Accept-Ranges' => 'bytes'],
+        preferredDisk: 'public',
+    );
+})->where('path', '.*')->name('hub.media');
 Route::get('/media/{media}/download', function (App\Models\Media $media) {
     return \App\Support\DocumentResponse::serve(
         rawPath: $media->path,

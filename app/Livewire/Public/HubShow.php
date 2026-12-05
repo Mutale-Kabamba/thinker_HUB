@@ -4,7 +4,6 @@ namespace App\Livewire\Public;
 
 use App\Filament\RichEditor\Blocks\HubVideoBlock;
 use App\Models\HubPost;
-use Filament\Forms\Components\RichEditor\RichContentRenderer;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
 use Livewire\Component;
@@ -38,9 +37,7 @@ class HubShow extends Component
         $renderedContent = '';
         if (filled($this->post->content)) {
             try {
-                $renderedContent = RichContentRenderer::make($this->post->content)
-                    ->customBlocks([HubVideoBlock::class])
-                    ->toHtml();
+                $renderedContent = HubVideoBlock::renderRichContent($this->post->content);
             } catch (\Throwable) {
                 $renderedContent = (string) $this->post->content;
             }

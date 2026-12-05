@@ -35,6 +35,8 @@ class DocumentResponse
         'svg' => 'image/svg+xml',
         'bmp' => 'image/bmp',
         'mp4' => 'video/mp4',
+        'm4v' => 'video/mp4',
+        'mov' => 'video/quicktime',
         'webm' => 'video/webm',
         'ogg' => 'video/ogg',
         'mp3' => 'audio/mpeg',

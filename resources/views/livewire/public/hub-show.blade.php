@@ -79,12 +79,12 @@
         <section class="py-12 lg:py-16">
             <div class="mx-auto max-w-4xl px-6 lg:px-8">
 
-                {{-- Video Player Container (For Video Posts) --}}
-                @if ($post->type === 'video')
+                {{-- Video Player Container (For Video Posts with a Top Video URL) --}}
+                @if ($post->type === 'video' && ($post->video_id || filled($post->video_url)))
                     <div class="mb-10 rounded-[2.5rem] overflow-hidden bg-black border border-slate-800 relative aspect-video">
                         @if ($post->video_id)
                             <iframe
-                                src="https://www.youtube-nocookie.com/embed/{{ $post->video_id }}?autoplay=1&enablejsapi=1&rel=0"
+                                src="https://www.youtube-nocookie.com/embed/{{ $post->video_id }}?autoplay=1&enablejsapi=1&rel=0&playsinline=1"
                                 title="{{ $post->title }}"
                                 class="w-full h-full"
                                 frameborder="0"
@@ -516,30 +516,95 @@
                 });
             }
 
+            function postYtCommand(iframe, func, args = []) {
+                try {
+                    iframe.contentWindow?.postMessage(JSON.stringify({
+                        event: 'listening',
+                        id: iframe.id || '',
+                    }), '*');
+                    iframe.contentWindow?.postMessage(JSON.stringify({
+                        event: 'command',
+                        func,
+                        args,
+                    }), '*');
+                } catch (_) {}
+            }
+
+            function clearYtRetryTimers(iframe) {
+                if (Array.isArray(iframe._ytTimers)) {
+                    iframe._ytTimers.forEach((t) => clearTimeout(t));
+                    iframe._ytTimers = [];
+                }
+            }
+
+            function playYtIframe(iframe) {
+                clearYtRetryTimers(iframe);
+                iframe.dataset.shouldPlay = '1';
+                postYtCommand(iframe, 'mute', []);
+                postYtCommand(iframe, 'playVideo', []);
+                iframe._ytTimers = [300, 900].map((delay) => setTimeout(() => {
+                    if (iframe.dataset.shouldPlay === '1') {
+                        postYtCommand(iframe, 'mute', []);
+                        postYtCommand(iframe, 'playVideo', []);
+                    }
+                }, delay));
+            }
+
+            function pauseYtIframe(iframe) {
+                clearYtRetryTimers(iframe);
+                iframe.dataset.shouldPlay = '0';
+                postYtCommand(iframe, 'pauseVideo', []);
+            }
+
             function initScrollAutoplayVideos() {
                 if (typeof IntersectionObserver === 'undefined') return;
-                const videos = document.querySelectorAll('[data-hub-scroll-video="1"]');
-                const ytFrames = document.querySelectorAll('[data-hub-youtube="1"]');
+                const videos = Array.from(document.querySelectorAll('[data-hub-scroll-video="1"]'))
+                    .filter((el) => el.dataset.hubVideoBound !== '1');
+                const ytFrames = Array.from(document.querySelectorAll('[data-hub-youtube="1"]'))
+                    .filter((el) => el.dataset.hubVideoBound !== '1');
+
                 if (!videos.length && !ytFrames.length) return;
+
+                videos.forEach((v) => {
+                    v.dataset.hubVideoBound = '1';
+                    v.addEventListener('canplay', () => {
+                        if (v.dataset.shouldPlay === '1' && v.paused) {
+                            v.muted = true;
+                            v.play?.().catch(() => {});
+                        }
+                    });
+                });
+
+                ytFrames.forEach((f) => {
+                    f.dataset.hubVideoBound = '1';
+                    f.addEventListener('load', () => {
+                        if (f.dataset.shouldPlay === '1') {
+                            playYtIframe(f);
+                        }
+                    });
+                });
 
                 const observer = new IntersectionObserver((entries) => {
                     entries.forEach((entry) => {
                         const el = entry.target;
                         if (el.tagName === 'VIDEO') {
-                            if (entry.isIntersecting && entry.intersectionRatio >= 0.45) {
+                            if (entry.isIntersecting && entry.intersectionRatio >= 0.25) {
+                                el.dataset.shouldPlay = '1';
                                 el.muted = true;
                                 el.play?.().catch(() => {});
-                            } else if (!entry.isIntersecting || entry.intersectionRatio < 0.2) {
+                            } else if (!entry.isIntersecting || entry.intersectionRatio < 0.12) {
+                                el.dataset.shouldPlay = '0';
                                 el.pause?.();
                             }
                         } else if (el.tagName === 'IFRAME' && el.dataset.hubYoutube === '1') {
-                            try {
-                                const cmd = (entry.isIntersecting && entry.intersectionRatio >= 0.45) ? 'playVideo' : 'pauseVideo';
-                                el.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: cmd, args: '' }), '*');
-                            } catch (_) {}
+                            if (entry.isIntersecting && entry.intersectionRatio >= 0.25) {
+                                playYtIframe(el);
+                            } else if (!entry.isIntersecting || entry.intersectionRatio < 0.12) {
+                                pauseYtIframe(el);
+                            }
                         }
                     });
-                }, { threshold: [0.15, 0.45] });
+                }, { threshold: [0, 0.12, 0.25, 0.5] });
 
                 videos.forEach((v) => observer.observe(v));
                 ytFrames.forEach((f) => observer.observe(f));
@@ -555,7 +620,8 @@
             } else {
                 setTimeout(boot, 60);
             }
-            window.addEventListener('load', highlightAllCodeCards);
+            window.addEventListener('load', boot);
+            document.addEventListener('livewire:navigated', () => setTimeout(boot, 60));
         })();
     </script>
 </div>
