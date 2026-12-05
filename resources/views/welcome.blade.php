@@ -207,6 +207,103 @@
         </section>
 
         {{-- ================================================================= --}}
+        {{-- 3B. FEATURED OPPORTUNITIES, ARTICLES & BLOGS (ONE OF EACH)        --}}
+        {{-- ================================================================= --}}
+        <section id="featured-hub-section" class="w-full py-14 sm:py-20" style="background-color: #f9f8fe;">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+                    <div>
+                        <h2 class="et-serif text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900">
+                            Featured <span style="color: #7c3aed;">Opportunities, Articles &amp; Blogs</span>
+                        </h2>
+                        <p class="mt-2 text-xs sm:text-sm text-slate-500">
+                            One handpicked opportunity, technical article, and community blog from the Knowledge Hub
+                        </p>
+                    </div>
+                    <a href="{{ route('hub.index') }}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-800 underline underline-offset-4 hover:text-purple-700 transition shrink-0">
+                        <span>Explore Knowledge Hub</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                    </a>
+                </div>
+
+                @if (! empty($hubSpotlights))
+                    @php
+                        $accentStyles = [
+                            'emerald' => ['pillBg' => '#ecfdf5', 'pillText' => '#047857', 'icon' => 'fa-solid fa-briefcase', 'btn' => '#059669'],
+                            'teal' => ['pillBg' => '#f0fdfa', 'pillText' => '#0f766e', 'icon' => 'fa-solid fa-book-open-reader', 'btn' => '#0d9488'],
+                            'purple' => ['pillBg' => '#f5f3ff', 'pillText' => '#6d28d9', 'icon' => 'fa-solid fa-pen-nib', 'btn' => '#7c3aed'],
+                        ];
+                    @endphp
+                    <div class="grid gap-6 md:grid-cols-3">
+                        @foreach ($hubSpotlights as $spot)
+                            @php
+                                $theme = $accentStyles[$spot['accent'] ?? 'purple'] ?? $accentStyles['purple'];
+                            @endphp
+                            <article
+                                class="group rounded-3xl bg-white border border-slate-200/80 p-6 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:border-purple-200"
+                                style="box-shadow: 0 12px 32px -14px rgba(30, 27, 75, 0.08);"
+                            >
+                                <div>
+                                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                        <span
+                                            class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider"
+                                            style="background-color: {{ $theme['pillBg'] }}; color: {{ $theme['pillText'] }};"
+                                        >
+                                            <i class="{{ $theme['icon'] }} text-[10px]"></i>
+                                            {{ $spot['slot'] }}
+                                        </span>
+                                        <span class="text-[11px] font-semibold text-slate-400">
+                                            {{ $spot['category'] }}
+                                        </span>
+                                    </div>
+
+                                    <h3 class="et-serif text-lg sm:text-xl font-extrabold text-slate-900 leading-snug line-clamp-2 group-hover:text-purple-700 transition-colors">
+                                        <a
+                                            href="{{ $spot['url'] }}"
+                                            @if (! empty($spot['external'])) target="_blank" rel="noopener noreferrer" @endif
+                                        >
+                                            {{ $spot['title'] }}
+                                        </a>
+                                    </h3>
+
+                                    @if (! empty($spot['excerpt']))
+                                        <p class="mt-2.5 text-xs sm:text-sm text-slate-500 leading-relaxed line-clamp-3">
+                                            {{ $spot['excerpt'] }}
+                                        </p>
+                                    @endif
+                                </div>
+
+                                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-bold text-slate-800 truncate">{{ $spot['author'] }}</p>
+                                        <p class="text-[11px] text-slate-400 truncate">{{ $spot['meta'] }}</p>
+                                    </div>
+
+                                    <a
+                                        href="{{ $spot['url'] }}"
+                                        @if (! empty($spot['external'])) target="_blank" rel="noopener noreferrer" @endif
+                                        class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-white transition hover:opacity-90 shrink-0"
+                                        style="background-color: {{ $theme['btn'] }};"
+                                    >
+                                        <span>{{ $spot['cta'] }}</span>
+                                        <i class="fa-solid {{ ! empty($spot['external']) ? 'fa-arrow-up-right-from-square' : 'fa-arrow-right' }} text-[10px]"></i>
+                                    </a>
+                                </div>
+                            </article>
+                        @endforeach
+                    </div>
+                @else
+                    <div class="rounded-3xl border-2 border-dashed border-purple-200 bg-white py-12 px-6 text-center">
+                        <p class="text-sm font-semibold text-slate-600">Fresh opportunities, articles, and blogs are published regularly in the Knowledge Hub.</p>
+                        <a href="{{ route('hub.index') }}" class="mt-4 inline-flex items-center gap-2 rounded-full bg-[#7c3aed] px-6 py-2.5 text-xs font-bold text-white hover:opacity-90 transition">
+                            Browse Knowledge Hub <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </a>
+                    </div>
+                @endif
+            </div>
+        </section>
+
+        {{-- ================================================================= --}}
         {{-- 4. VALUE PROPOSITION / RELEVANCE SPOTLIGHT                        --}}
         {{-- ================================================================= --}}
         <section id="value-proposition-section" class="py-12 sm:py-20 bg-white">

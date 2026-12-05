@@ -495,4 +495,67 @@ class ModernEdtechThemeSmokeTest extends TestCase
             ->assertSee('Self-Paced SCORM Track')
             ->assertDontSee('Live Cohort Bootcamp');
     }
+
+    public function test_homepage_featured_opportunities_articles_and_blogs_picks_one_of_each(): void
+    {
+        $blogger = User::factory()->create(['name' => 'Blogger Writer', 'role' => 'blogger']);
+        $researcher = User::factory()->create(['name' => 'Research Analyst', 'role' => 'researcher']);
+        $employer = User::factory()->create(['name' => 'Tech Employer', 'role' => 'employer']);
+
+        \App\Models\HubPost::create([
+            'author_id' => $employer->id,
+            'title' => 'Zambia AI Graduate Fellowship 2026',
+            'slug' => 'zambia-ai-graduate-fellowship-2026',
+            'type' => 'opportunity',
+            'category' => 'Scholarships',
+            'excerpt' => 'Funded 6-month fellowship.',
+            'content' => '<p>Apply today.</p>',
+            'is_published' => true,
+        ]);
+
+        \App\Models\HubPost::create([
+            'author_id' => $researcher->id,
+            'title' => 'Practical Tip: Zero-Copy Queries',
+            'slug' => 'practical-tip-zero-copy-queries',
+            'type' => 'tip_trick',
+            'category' => 'Data Engineering',
+            'excerpt' => 'Faster analytics on small servers.',
+            'content' => '<p>Technical article.</p>',
+            'is_published' => true,
+        ]);
+
+        \App\Models\HubPost::create([
+            'author_id' => $blogger->id,
+            'title' => 'Inside Lusaka Fintech Innovation',
+            'slug' => 'inside-lusaka-fintech-innovation',
+            'type' => 'blog',
+            'category' => 'Technology',
+            'excerpt' => 'A community blog perspective.',
+            'content' => '<p>Blog content.</p>',
+            'is_published' => true,
+        ]);
+
+        $olderBlog = \App\Models\HubPost::create([
+            'author_id' => $blogger->id,
+            'title' => 'Older Secondary Blog Post',
+            'slug' => 'older-secondary-blog-post',
+            'type' => 'blog',
+            'category' => 'General',
+            'excerpt' => 'Older post should not crowd out the single pick.',
+            'content' => '<p>Older.</p>',
+            'is_published' => true,
+        ]);
+        $olderBlog->forceFill(['created_at' => now()->subDays(5)])->save();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Opportunities, Articles')
+            ->assertSee('Featured Opportunity')
+            ->assertSee('Featured Article')
+            ->assertSee('Featured Blog')
+            ->assertSee('Zambia AI Graduate Fellowship 2026')
+            ->assertSee('Practical Tip: Zero-Copy Queries')
+            ->assertSee('Inside Lusaka Fintech Innovation')
+            ->assertDontSee('Older Secondary Blog Post');
+    }
 }
