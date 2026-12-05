@@ -2,8 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Contributor\Resources\HubPostResource\Pages\EditHubPost as ContributorEditHubPost;
+use App\Filament\Contributor\Resources\HubPostResource\Pages\ListHubPosts as ContributorListHubPosts;
+use App\Filament\Resources\HubPosts\Pages\EditHubPost as AdminEditHubPost;
+use App\Filament\Resources\HubPosts\Pages\ListHubPosts as AdminListHubPosts;
+use App\Models\HubPost;
 use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class ContributorDashboardTest extends TestCase
@@ -62,5 +69,68 @@ class ContributorDashboardTest extends TestCase
 
         $this->assertFalse($student->canAccessPanel($contributorPanel));
         $this->assertTrue($student->canAccessPanel($studentPanel));
+    }
+
+    public function test_updating_published_blog_as_blogger_requires_admin_reapproval_and_blocks_self_approve(): void
+    {
+        $blogger = User::factory()->create(['role' => 'blogger', 'is_active' => true]);
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+        $post = HubPost::create([
+            'author_id' => $blogger->id,
+            'title' => 'Approved Tech Article',
+            'slug' => 'approved-tech-article',
+            'type' => 'blog',
+            'category' => 'Technology',
+            'excerpt' => 'Original approved excerpt.',
+            'content' => '<p>Original approved content.</p>',
+            'is_published' => true,
+        ]);
+
+        // Blogger edits already-published post inside Contributor Desk -> resets to unapproved
+        Filament::setCurrentPanel('contributor');
+        $this->actingAs($blogger);
+
+        Livewire::test(ContributorEditHubPost::class, ['record' => $post->getRouteKey()])
+            ->fillForm([
+                'title' => 'Updated Tech Article',
+                'excerpt' => 'Updated excerpt pending review.',
+                'content' => '<p>Updated content.</p>',
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors()
+            ->assertNotified('Re-Approval Required');
+
+        $post->refresh();
+        $this->assertSame('Updated Tech Article', $post->title);
+        $this->assertFalse($post->is_published);
+        $this->assertFalse(HubPost::published()->where('id', $post->id)->exists());
+
+        // Blogger must not see or execute Approve & Publish in Contributor table
+        Livewire::test(ContributorListHubPosts::class)
+            ->assertTableActionHidden('approve', $post);
+
+        // Admin approves & publishes again via Admin table; Admin edits remain published
+        Filament::setCurrentPanel('admin');
+        $this->actingAs($admin);
+
+        Livewire::test(AdminListHubPosts::class)
+            ->assertTableActionVisible('approve', $post)
+            ->callTableAction('approve', $post);
+
+        $post->refresh();
+        $this->assertTrue($post->is_published);
+
+        Livewire::test(AdminEditHubPost::class, ['record' => $post->getRouteKey()])
+            ->fillForm([
+                'title' => 'Admin Polished Article',
+                'is_published' => true,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $post->refresh();
+        $this->assertSame('Admin Polished Article', $post->title);
+        $this->assertTrue($post->is_published);
     }
 }

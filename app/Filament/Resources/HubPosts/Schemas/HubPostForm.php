@@ -111,7 +111,7 @@ class HubPostForm
                             ->default(fn () => auth()->user()?->isAdmin() ?? false)
                             ->disabled(fn () => ! (auth()->user()?->isAdmin() ?? false))
                             ->helperText(fn () => ! (auth()->user()?->isAdmin() ?? false)
-                                ? 'Your submission will be reviewed and approved by an Admin before going public.'
+                                ? 'New submissions and edits to published posts require Admin review and approval before going public.'
                                 : 'Publish immediately to the public Knowledge Hub.'),
                     ])
                     ->columnSpan(['default' => 1, 'lg' => 1]),
