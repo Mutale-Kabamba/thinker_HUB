@@ -236,4 +236,73 @@ class ContributorDashboardTest extends TestCase
         $this->get('/hub-media/../../.env')->assertNotFound();
         $this->get('/hub-media/private-secret/file.mp4')->assertNotFound();
     }
+
+    public function test_hub_article_renders_section_tracker_and_persists_reactions_ratings_and_shares(): void
+    {
+        $author = User::factory()->create(['role' => 'blogger']);
+        $reader = User::factory()->create(['role' => 'student']);
+
+        $post = HubPost::create([
+            'author_id' => $author->id,
+            'title' => 'Structured Engineering Guide',
+            'slug' => 'structured-engineering-guide',
+            'type' => 'blog',
+            'category' => 'Programming',
+            'excerpt' => 'Key architectural tradeoffs for modern web teams.',
+            'content' => '<h2>Architecture Overview</h2><p>Body one.</p><h3>Latency Budgets</h3><p>Body two.</p>',
+            'extra' => [
+                'quote_text' => 'Measure twice, ship cleanly.',
+                'quote_author' => 'Engineering Team',
+            ],
+            'is_published' => true,
+        ]);
+
+        // 1. Section tracker and heading anchors render on SSR page
+        $this->get(route('hub.show', $post->slug))
+            ->assertOk()
+            ->assertSee('Section Tracker')
+            ->assertSee('data-hub-desktop-tracker="1"', false)
+            ->assertSee('data-hub-mobile-tracker="1"', false)
+            ->assertSee('id="sec-architecture-overview"', false)
+            ->assertSee('data-hub-tracker-link="sec-architecture-overview"', false)
+            ->assertSee('data-hub-tracker-link="sec-latency-budgets"', false)
+            ->assertSee('data-hub-tracker-link="sec-quote"', false)
+            ->assertSee('data-hub-tracker-link="sec-engage"', false);
+
+        // 2. Guest visitor reacts, rates (5 stars), and shares
+        Livewire::test(\App\Livewire\Public\HubShow::class, ['post' => $post])
+            ->call('toggleReaction', 'insightful')
+            ->assertViewHas('myReaction', 'insightful')
+            ->assertViewHas('totalReactions', 1)
+            ->call('toggleReaction', 'love')
+            ->assertViewHas('myReaction', 'love')
+            ->assertViewHas('totalReactions', 1)
+            ->call('toggleReaction', 'love')
+            ->assertViewHas('myReaction', null)
+            ->assertViewHas('totalReactions', 0)
+            ->call('toggleReaction', 'fire')
+            ->call('setRating', 5)
+            ->assertViewHas('myRating', 5)
+            ->assertViewHas('ratingsCount', 1)
+            ->assertViewHas('averageRating', 5.0)
+            ->call('recordShare', 'whatsapp')
+            ->call('recordShare', 'copy')
+            ->assertViewHas('sharesCount', 2);
+
+        $this->assertSame(2, (int) $post->fresh()->shares_count);
+
+        // 3. Authenticated reader adds a second rating (4 stars) -> average becomes 4.5 across 2 ratings
+        Livewire::actingAs($reader)
+            ->test(\App\Livewire\Public\HubShow::class, ['post' => $post])
+            ->call('setRating', 4)
+            ->assertViewHas('myRating', 4)
+            ->assertViewHas('ratingsCount', 2)
+            ->assertViewHas('averageRating', 4.5)
+            ->call('toggleReaction', 'like')
+            ->assertViewHas('totalReactions', 2)
+            ->call('clearRating')
+            ->assertViewHas('myRating', null)
+            ->assertViewHas('ratingsCount', 1)
+            ->assertViewHas('averageRating', 5.0);
+    }
 }

@@ -1,6 +1,14 @@
 <div class="public-layout hub-public bg-[#f8fcf9] text-slate-900 font-sans antialiased min-h-screen">
     @include('partials.public-header')
 
+    {{-- Top Fixed Reading Progress Line --}}
+    <div class="fixed top-0 left-0 right-0 z-50 h-1 bg-transparent pointer-events-none" aria-hidden="true">
+        <div
+            data-hub-top-progress="1"
+            class="h-full w-0 bg-gradient-to-r from-[#6d28d9] via-teal-500 to-amber-400 transition-[width] duration-150 ease-out"
+        ></div>
+    </div>
+
     <main>
         {{-- Post Header Hero --}}
         <section class="bg-[#6d28d9] relative overflow-hidden py-12 lg:py-16 text-white">
@@ -59,7 +67,7 @@
                     {{ $post->title }}
                 </h1>
 
-                <div class="mt-6 flex items-center gap-4 text-xs text-slate-300 border-t border-white/10 pt-6">
+                <div class="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-300 border-t border-white/10 pt-6">
                     <div class="flex items-center gap-2.5">
                         <div class="w-9 h-9 rounded-full bg-teal-100 text-teal-800 font-bold text-sm flex items-center justify-center border border-white/20">
                             {{ strtoupper(substr($post->author->name ?? 'T', 0, 1)) }}
@@ -69,15 +77,98 @@
                             <p class="text-[11px] text-slate-400">Published {{ $post->created_at->format('F j, Y') }} ({{ $post->created_at->diffForHumans() }})</p>
                         </div>
                     </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a
+                            href="#sec-engage"
+                            data-hub-jump="sec-engage"
+                            class="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-1.5 text-[11px] font-bold text-white transition"
+                        >
+                            <i class="fa-solid fa-star text-amber-300"></i>
+                            <span>{{ $ratingsCount > 0 ? number_format($averageRating, 1) : 'Rate' }}</span>
+                            @if ($ratingsCount > 0)
+                                <span class="text-white/70">({{ $ratingsCount }})</span>
+                            @endif
+                        </a>
+                        <a
+                            href="#sec-engage"
+                            data-hub-jump="sec-engage"
+                            class="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-1.5 text-[11px] font-bold text-white transition"
+                        >
+                            <span>👍</span>
+                            <span>{{ $totalReactions }}</span>
+                        </a>
+                        <a
+                            href="#sec-engage"
+                            data-hub-jump="sec-engage"
+                            class="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-1.5 text-[11px] font-bold text-white transition"
+                        >
+                            <i class="fa-solid fa-share-nodes text-teal-300"></i>
+                            <span>{{ $sharesCount > 0 ? $sharesCount : 'Share' }}</span>
+                        </a>
+                    </div>
                 </div>
             </div>
 
             <div class="absolute top-0 right-0 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none"></div>
         </section>
 
-        {{-- Main Article Content Section --}}
-        <section class="py-12 lg:py-16">
-            <div class="mx-auto max-w-4xl px-6 lg:px-8">
+        {{-- Main Article Content + Section Tracker Layout --}}
+        <section class="py-10 lg:py-14">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+                {{-- Mobile / Tablet Sticky Section Tracker (Unboxed with Subtle Separators) --}}
+                @if (! empty($sections))
+                    <div
+                        class="lg:hidden sticky top-16 z-30 mb-6 bg-[#f8fcf9]/95 backdrop-blur-md border-t border-b border-slate-200/80"
+                        data-hub-mobile-tracker="1"
+                        x-data="{ openSections: false }"
+                    >
+                        <button
+                            type="button"
+                            @click="openSections = !openSections"
+                            class="w-full py-3 px-1 flex items-center justify-between gap-3 text-left"
+                        >
+                            <div class="min-w-0 flex items-center gap-2.5">
+                                <span class="text-[#6d28d9] text-sm">
+                                    <i class="fa-solid fa-bars-staggered"></i>
+                                </span>
+                                <p class="text-sm font-bold text-slate-800 truncate" data-hub-current-section="1">
+                                    {{ $sections[0]['label'] ?? 'Overview' }}
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-2.5 shrink-0">
+                                <span class="text-xs font-extrabold text-[#6d28d9] tabular-nums" data-hub-progress-text="1">
+                                    0%
+                                </span>
+                                <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200" :class="openSections ? 'rotate-180' : ''"></i>
+                            </div>
+                        </button>
+                        <div class="h-0.5 bg-slate-200/60 w-full">
+                            <div class="h-full w-0 bg-gradient-to-r from-[#6d28d9] to-teal-500 transition-[width] duration-150" data-hub-progress-bar="1"></div>
+                        </div>
+                        <div
+                            x-show="openSections"
+                            x-cloak
+                            class="max-h-72 overflow-y-auto border-t border-slate-200/70 py-2 space-y-1"
+                        >
+                            @foreach ($sections as $sec)
+                                <a
+                                    href="#{{ $sec['id'] }}"
+                                    data-hub-tracker-link="{{ $sec['id'] }}"
+                                    @click="openSections = false"
+                                    class="hub-tracker-link block border-l-2 border-slate-200 py-1.5 text-sm font-medium text-slate-600 hover:text-[#6d28d9] transition {{ $sec['level'] >= 3 ? 'pl-6 text-[13px]' : 'pl-3.5' }}"
+                                >
+                                    {{ $sec['label'] }}
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                <div class="flex flex-col lg:flex-row items-start justify-center gap-8 xl:gap-12">
+                    {{-- Primary Reading Column --}}
+                    <div class="w-full min-w-0 flex-1 max-w-4xl" data-hub-reading-root="1">
 
                 {{-- Video Player Container (For Video Posts with a Top Video URL) --}}
                 @if ($post->type === 'video' && ($post->video_id || filled($post->video_url)))
@@ -129,7 +220,7 @@
 
                 {{-- Excerpt / Core Summary Box --}}
                 @if ($post->excerpt)
-                    <div class="mb-8 p-6 bg-teal-50/80 border-l-4 border-teal-600 rounded-r-3xl text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                    <div id="sec-overview" data-hub-section="1" class="mb-8 p-6 bg-teal-50/80 border-l-4 border-teal-600 rounded-r-3xl text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
                         {{ $post->excerpt }}
                     </div>
                 @endif
@@ -142,6 +233,9 @@
                         $hljsClass = $langKey !== 'auto' ? ('language-' . $langKey) : '';
                     @endphp
                     <div
+                        id="sec-code"
+                        data-hub-section="1"
+                        wire:ignore
                         class="hub-code-editor mb-8 rounded-2xl overflow-hidden bg-[#18181b] border border-[#2b2b30] shadow-lg"
                         data-hub-code-card="1"
                         data-code-lang="{{ $langKey }}"
@@ -187,30 +281,29 @@
 
                 {{-- Formatted Body Content --}}
                 @if (! empty($renderedContent))
-                    <div class="hub-article-prose prose prose-lg max-w-none text-slate-800 leading-relaxed space-y-5" data-hub-article-body="1" data-post-slug="{{ $post->slug }}">
+                    <div wire:ignore class="hub-article-prose prose prose-lg max-w-none text-slate-800 leading-relaxed space-y-5" data-hub-article-body="1" data-post-slug="{{ $post->slug }}">
                         {!! $renderedContent !!}
                     </div>
                 @endif
 
-                {{-- Featured Quote Block Section (Always at Bottom of Blog / Article) --}}
+                {{-- Featured Quote Section (Unboxed with Subtle Hairline Separators) --}}
                 @if (! empty($quoteText))
-                    <aside class="hub-featured-quote mt-12 relative overflow-hidden rounded-[2rem] border border-purple-200/80 bg-gradient-to-br from-purple-50 via-white to-teal-50/70 p-7 sm:p-9 shadow-xs">
+                    <aside id="sec-quote" data-hub-section="1" class="hub-featured-quote my-12 py-8 border-t border-b border-slate-200/80">
                         <div class="flex items-start gap-4 sm:gap-5">
-                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#6d28d9] text-white shadow-sm">
-                                <i class="fa-solid fa-quote-left text-lg"></i>
-                            </span>
+                            <span class="text-4xl font-serif leading-none text-[#6d28d9]/65 select-none pt-1" aria-hidden="true">&ldquo;</span>
                             <div class="min-w-0 flex-1">
-                                <p class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#6d28d9] mb-2">
-                                    Featured Quote
-                                </p>
-                                <blockquote class="text-lg sm:text-xl font-semibold italic text-slate-800 leading-relaxed">
-                                    &ldquo;{{ $quoteText }}&rdquo;
+                                <blockquote class="text-xl sm:text-2xl font-medium italic text-slate-800 leading-relaxed">
+                                    {{ $quoteText }}
                                 </blockquote>
-                                @if (! empty($quoteAuthor))
-                                    <p class="mt-3 text-xs sm:text-sm font-bold text-slate-600">
-                                        &mdash; {{ $quoteAuthor }}
-                                    </p>
-                                @endif
+                                <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                                    <span class="font-extrabold uppercase tracking-[0.15em] text-[#6d28d9]">
+                                        Featured Quote
+                                    </span>
+                                    @if (! empty($quoteAuthor))
+                                        <span class="text-slate-300">&middot;</span>
+                                        <span class="font-bold text-slate-700">&mdash; {{ $quoteAuthor }}</span>
+                                    @endif
+                                </div>
                             </div>
                         </div>
                     </aside>
@@ -218,7 +311,7 @@
 
                 {{-- Media Attachments Section --}}
                 @if ($post->media && $post->media->isNotEmpty())
-                    <div class="mt-12 p-6 sm:p-8 rounded-[2rem] bg-white border border-slate-200">
+                    <div id="sec-resources" data-hub-section="1" class="mt-12 p-6 sm:p-8 rounded-[2rem] bg-white border border-slate-200">
                         <div class="flex items-center gap-2 mb-4 border-b border-slate-100 pb-4">
                             <i class="fa-solid fa-folder-closed text-teal-700 text-xl"></i>
                             <div>
@@ -289,6 +382,248 @@
                     </div>
                 @endif
 
+                {{-- Minimalist Icon-Triggered Reaction, Rate & Share Popover Bar --}}
+                @php
+                    $activeReactionEmoji = $myReaction && isset($reactionOptions[$myReaction])
+                        ? $reactionOptions[$myReaction]['emoji']
+                        : '👍';
+                @endphp
+                <div
+                    id="sec-engage"
+                    data-hub-section="1"
+                    x-data="{ openPopover: null, hoveredStar: 0 }"
+                    @click.outside="openPopover = null"
+                    @keydown.escape.window="openPopover = null"
+                    class="my-10 py-4 border-t border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-4"
+                >
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        {{-- 1. Reaction Icon + Floating Picker --}}
+                        <div class="relative">
+                            <button
+                                type="button"
+                                @click="openPopover = (openPopover === 'react' ? null : 'react')"
+                                data-engage-trigger="react"
+                                title="React to this article"
+                                class="inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold transition cursor-pointer {{ $myReaction ? 'bg-purple-50 text-[#6d28d9]' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
+                            >
+                                <span class="text-lg leading-none">{{ $activeReactionEmoji }}</span>
+                                <span class="text-xs font-bold tabular-nums">{{ number_format($totalReactions) }}</span>
+                            </button>
+
+                            <div
+                                x-show="openPopover === 'react'"
+                                x-cloak
+                                x-transition.origin.bottom.left
+                                class="absolute bottom-full left-0 mb-2.5 z-40 flex items-center gap-1 rounded-full bg-white border border-slate-200/90 px-2.5 py-1.5 shadow-xl whitespace-nowrap"
+                            >
+                                @foreach ($reactionOptions as $key => $meta)
+                                    @php
+                                        $count = (int) ($reactionCounts[$key] ?? 0);
+                                        $isActive = $myReaction === $key;
+                                    @endphp
+                                    <button
+                                        type="button"
+                                        wire:click="toggleReaction('{{ $key }}')"
+                                        @click="openPopover = null"
+                                        data-reaction-btn="{{ $key }}"
+                                        title="{{ $meta['label'] }}"
+                                        class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition hover:scale-110 cursor-pointer {{ $isActive ? 'bg-[#6d28d9] text-white' : 'hover:bg-slate-100 text-slate-700' }}"
+                                    >
+                                        <span class="text-base leading-none">{{ $meta['emoji'] }}</span>
+                                        <span class="tabular-nums text-[11px] {{ $isActive ? 'text-purple-100' : 'text-slate-400' }}">{{ $count }}</span>
+                                    </button>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        <span class="h-5 w-px bg-slate-200" aria-hidden="true"></span>
+
+                        {{-- 2. Rate Icon + Floating Star Bar --}}
+                        <div class="relative">
+                            <button
+                                type="button"
+                                @click="openPopover = (openPopover === 'rate' ? null : 'rate')"
+                                data-engage-trigger="rate"
+                                title="Rate this article (1–5 stars)"
+                                class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition cursor-pointer {{ $myRating ? 'bg-amber-50 text-amber-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
+                            >
+                                <svg class="w-[18px] h-[18px] fill-current {{ ($myRating || $ratingsCount > 0) ? 'text-amber-400' : 'text-slate-400' }}" viewBox="0 0 20 20" aria-hidden="true">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                </svg>
+                                <span class="text-xs font-bold tabular-nums">
+                                    {{ $ratingsCount > 0 ? number_format($averageRating, 1) : '0.0' }}
+                                    <span class="font-medium text-slate-400">({{ $ratingsCount }})</span>
+                                </span>
+                            </button>
+
+                            <div
+                                x-show="openPopover === 'rate'"
+                                x-cloak
+                                x-transition.origin.bottom
+                                class="absolute bottom-full left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 mb-2.5 z-40 flex items-center gap-2 rounded-full bg-white border border-slate-200/90 px-3.5 py-2 shadow-xl whitespace-nowrap"
+                            >
+                                <div class="flex items-center gap-0.5" @mouseleave="hoveredStar = 0">
+                                    @for ($star = 1; $star <= 5; $star++)
+                                        @php
+                                            $savedActive = ($myRating ?? 0) >= $star;
+                                        @endphp
+                                        <button
+                                            type="button"
+                                            wire:click="setRating({{ $star }})"
+                                            @mouseenter="hoveredStar = {{ $star }}"
+                                            @click="openPopover = null"
+                                            data-rate-star="{{ $star }}"
+                                            title="Rate {{ $star }} {{ Str::plural('star', $star) }}"
+                                            class="p-0.5 transition-transform hover:scale-125 cursor-pointer focus:outline-none"
+                                            :class="(hoveredStar ? hoveredStar >= {{ $star }} : {{ $savedActive ? 'true' : 'false' }}) ? 'text-amber-400' : 'text-slate-300 hover:text-amber-300'"
+                                        >
+                                            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20" aria-hidden="true">
+                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                            </svg>
+                                        </button>
+                                    @endfor
+                                </div>
+
+                                @if ($myRating)
+                                    <button
+                                        type="button"
+                                        wire:click="clearRating"
+                                        @click="openPopover = null"
+                                        class="text-[11px] font-semibold text-slate-400 hover:text-rose-600 underline pl-1 border-l border-slate-200 cursor-pointer"
+                                    >
+                                        Clear
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+
+                        <span class="h-5 w-px bg-slate-200" aria-hidden="true"></span>
+
+                        {{-- 3. Share Icon + Floating Channel Picker --}}
+                        <div
+                            class="relative"
+                            data-hub-share-group="1"
+                            data-share-url="{{ $postUrl }}"
+                            data-share-title="{{ $post->title }}"
+                        >
+                            <button
+                                type="button"
+                                @click="openPopover = (openPopover === 'share' ? null : 'share')"
+                                data-engage-trigger="share"
+                                title="Share this article"
+                                class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+                            >
+                                <svg class="w-[18px] h-[18px] text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                                </svg>
+                                <span class="text-xs font-bold tabular-nums">{{ number_format($sharesCount) }}</span>
+                            </button>
+
+                            <div
+                                x-show="openPopover === 'share'"
+                                x-cloak
+                                x-transition.origin.bottom
+                                class="absolute bottom-full right-0 sm:left-0 sm:right-auto mb-2.5 z-40 flex items-center gap-1.5 rounded-full bg-white border border-slate-200/90 px-2.5 py-1.5 shadow-xl whitespace-nowrap"
+                            >
+                                <button
+                                    type="button"
+                                    data-share-action="copy"
+                                    wire:click="recordShare('copy')"
+                                    @click="openPopover = null"
+                                    title="Copy article link"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#6d28d9] hover:bg-[#5b21b6] text-white transition cursor-pointer"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                    </svg>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    data-share-action="native"
+                                    @click="openPopover = null"
+                                    title="Share via device"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+                                >
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4"/>
+                                    </svg>
+                                </button>
+
+                                <a
+                                    href="https://wa.me/?text={{ urlencode($post->title . ' — ' . $postUrl) }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    wire:click="recordShare('whatsapp')"
+                                    @click="openPopover = null"
+                                    title="Share on WhatsApp"
+                                    style="background-color: #25D366; color: #ffffff;"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full hover:scale-105 transition"
+                                >
+                                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M12.03 2a9.94 9.94 0 00-8.6 14.9L2 22l5.25-1.38A9.95 9.95 0 1012.03 2zm5.8 14.12c-.24.68-1.42 1.3-1.96 1.38-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.72-.64-3.03-1.3-5-4.37-5.15-4.57-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.53.28-.3.61-.38.81-.38h.58c.19 0 .44-.07.69.53.25.6.85 2.08.93 2.23.07.15.12.33.02.53-.1.2-.15.33-.3.5-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.8 1.32 1.71 2.13 1.18 1.05 2.17 1.38 2.48 1.53.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.68-.15.28.1 1.77.84 2.07.99.3.15.5.22.58.35.07.12.07.72-.17 1.4z"/>
+                                    </svg>
+                                </a>
+
+                                <a
+                                    href="https://www.linkedin.com/sharing/share-offsite/?url={{ urlencode($postUrl) }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    wire:click="recordShare('linkedin')"
+                                    @click="openPopover = null"
+                                    title="Share on LinkedIn"
+                                    style="background-color: #0A66C2; color: #ffffff;"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full hover:scale-105 transition"
+                                >
+                                    <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M6.94 8.5H3.56V19.5H6.94V8.5ZM5.25 3.5C4.14 3.5 3.25 4.39 3.25 5.5C3.25 6.6 4.14 7.5 5.25 7.5C6.35 7.5 7.25 6.6 7.25 5.5C7.25 4.39 6.35 3.5 5.25 3.5ZM20.44 13.02C20.44 9.88 18.76 8.22 16.16 8.22C14.37 8.22 13.48 9.2 13.02 9.93V8.5H9.65C9.7 9.48 9.65 19.5 9.65 19.5H13.02V13.36C13.02 13.02 13.05 12.69 13.15 12.45C13.42 11.78 14.03 11.09 15.07 11.09C16.41 11.09 17.06 12.11 17.06 13.6V19.5H20.44V13.02Z"/>
+                                    </svg>
+                                </a>
+
+                                <a
+                                    href="https://twitter.com/intent/tweet?text={{ urlencode($post->title) }}&url={{ urlencode($postUrl) }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    wire:click="recordShare('x')"
+                                    @click="openPopover = null"
+                                    title="Share on X"
+                                    style="background-color: #0F172A; color: #ffffff;"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full hover:scale-105 transition"
+                                >
+                                    <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                                    </svg>
+                                </a>
+
+                                <a
+                                    href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($postUrl) }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    wire:click="recordShare('facebook')"
+                                    @click="openPopover = null"
+                                    title="Share on Facebook"
+                                    style="background-color: #1877F2; color: #ffffff;"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full hover:scale-105 transition"
+                                >
+                                    <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M13.5 21v-8.2h2.75l.41-3.2H13.5V7.56c0-.93.26-1.56 1.59-1.56h1.7V3.14c-.3-.04-1.31-.14-2.49-.14-2.46 0-4.15 1.5-4.15 4.26V9.6H7.4v3.2h2.75V21h3.35z"/>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-xs">
+                        @if ($ratingNotice)
+                            <span class="font-semibold text-emerald-600">✓ {{ $ratingNotice }}</span>
+                        @elseif ($shareNotice)
+                            <span class="font-semibold text-teal-600">✓ {{ $shareNotice }}</span>
+                        @else
+                            <span class="text-slate-400 font-medium">Tap an icon to react, rate, or share</span>
+                        @endif
+                    </div>
+                </div>
+
                 {{-- Author Bio Card --}}
                 <div class="mt-12 p-6 rounded-[2rem] bg-slate-50 border border-slate-200/80 flex items-center gap-4">
                     <div class="w-12 h-12 rounded-full bg-[#6d28d9] text-white font-bold text-lg flex items-center justify-center shrink-0">
@@ -342,7 +677,60 @@
                             @endforeach
                         </div>
                     </div>
-                @endif
+                    @endif
+
+                    </div>
+
+                    {{-- Desktop Sticky Section Tracker (Bigger, Unboxed with Subtle Separators) --}}
+                    @if (! empty($sections))
+                        <aside aria-label="Section Tracker" class="hidden lg:block w-80 shrink-0 sticky top-24 pt-1" data-hub-desktop-tracker="1">
+                            <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-200/80">
+                                <span class="text-xs font-extrabold uppercase tracking-[0.14em] text-slate-500">
+                                    On this page
+                                </span>
+                                <span class="text-sm font-extrabold text-[#6d28d9] tabular-nums" data-hub-progress-text="1">
+                                    0%
+                                </span>
+                            </div>
+
+                            <div class="h-0.5 w-full bg-slate-200/70 overflow-hidden mb-4">
+                                <div
+                                    data-hub-progress-bar="1"
+                                    class="h-full w-0 bg-gradient-to-r from-[#6d28d9] to-teal-500 transition-[width] duration-150"
+                                ></div>
+                            </div>
+
+                            <nav aria-label="Article sections" class="max-h-[58vh] overflow-y-auto pr-1 space-y-1">
+                                @foreach ($sections as $sec)
+                                    <a
+                                        href="#{{ $sec['id'] }}"
+                                        data-hub-tracker-link="{{ $sec['id'] }}"
+                                        class="hub-tracker-link block border-l-2 border-slate-200/90 py-1.5 text-sm font-medium text-slate-600 hover:text-[#6d28d9] hover:border-purple-300 transition {{ $sec['level'] >= 3 ? 'pl-6 text-[13px]' : 'pl-4' }}"
+                                    >
+                                        <span class="line-clamp-2 leading-snug">{{ $sec['label'] }}</span>
+                                    </a>
+                                @endforeach
+                            </nav>
+
+                            <div class="mt-4 pt-3.5 border-t border-slate-200/80 flex items-center justify-between text-xs font-semibold text-slate-500">
+                                <a href="#sec-engage" data-hub-jump="sec-engage" class="inline-flex items-center gap-1 hover:text-[#6d28d9] transition">
+                                    <span>{{ $activeReactionEmoji }}</span>
+                                    <span class="tabular-nums">{{ $totalReactions }}</span>
+                                </a>
+                                <span class="h-3.5 w-px bg-slate-200" aria-hidden="true"></span>
+                                <a href="#sec-engage" data-hub-jump="sec-engage" class="inline-flex items-center gap-1 hover:text-amber-600 transition">
+                                    <span class="text-amber-400">★</span>
+                                    <span class="tabular-nums">{{ $ratingsCount > 0 ? number_format($averageRating, 1) : '0.0' }}</span>
+                                </a>
+                                <span class="h-3.5 w-px bg-slate-200" aria-hidden="true"></span>
+                                <a href="#sec-engage" data-hub-jump="sec-engage" class="inline-flex items-center gap-1 hover:text-teal-600 transition">
+                                    <span>↗</span>
+                                    <span class="tabular-nums">{{ $sharesCount }}</span>
+                                </a>
+                            </div>
+                        </aside>
+                    @endif
+                </div>
 
             </div>
         </section>
@@ -360,6 +748,15 @@
         .hub-article-prose h5 { font-size: 1rem; font-weight: 700; line-height: 1.4; color: #334155; text-transform: uppercase; letter-spacing: 0.04em; margin: 1rem 0 0.4rem; }
         .hub-article-prose h6 { font-size: 0.875rem; font-weight: 700; line-height: 1.4; color: #64748b; text-transform: uppercase; letter-spacing: 0.06em; margin: 0.9rem 0 0.35rem; }
         .hub-article-prose [style*="text-align: justify"] { text-align: justify; }
+        .hub-article-prose [data-hub-section="1"],
+        [id^="sec-"] {
+            scroll-margin-top: 6.5rem;
+        }
+        .hub-tracker-link.is-active {
+            color: #6d28d9;
+            font-weight: 700;
+            border-left-color: #6d28d9;
+        }
         .hub-article-prose blockquote {
             border-left: 4px solid #7c3aed;
             background: #f5f3ff;
@@ -610,9 +1007,135 @@
                 ytFrames.forEach((f) => observer.observe(f));
             }
 
+            function initSectionTracker() {
+                const links = Array.from(document.querySelectorAll('[data-hub-tracker-link]'));
+                const topBars = document.querySelectorAll('[data-hub-top-progress="1"], [data-hub-progress-bar="1"]');
+                const pctLabels = document.querySelectorAll('[data-hub-progress-text="1"]');
+                const currentLabel = document.querySelector('[data-hub-current-section="1"]');
+                const readingRoot = document.querySelector('[data-hub-reading-root="1"]');
+                const sectionEls = [];
+                const seenIds = new Set();
+
+                links.forEach((link) => {
+                    const id = link.dataset.hubTrackerLink;
+                    if (!id || seenIds.has(id)) return;
+                    const target = document.getElementById(id);
+                    if (target) {
+                        seenIds.add(id);
+                        sectionEls.push(target);
+                    }
+                });
+
+                const setActiveSection = (activeId) => {
+                    if (!activeId) return;
+                    let activeTitle = '';
+                    links.forEach((link) => {
+                        const isMatch = link.dataset.hubTrackerLink === activeId;
+                        link.classList.toggle('is-active', isMatch);
+                        if (isMatch && !activeTitle) {
+                            activeTitle = (link.textContent || '').trim();
+                        }
+                    });
+                    if (currentLabel && activeTitle) {
+                        currentLabel.textContent = activeTitle;
+                    }
+                };
+
+                const updateProgressAndActive = () => {
+                    if (readingRoot) {
+                        const rect = readingRoot.getBoundingClientRect();
+                        const totalScrollable = Math.max(1, readingRoot.offsetHeight - window.innerHeight * 0.6);
+                        const scrolled = Math.max(0, -rect.top + window.innerHeight * 0.2);
+                        const pct = Math.max(0, Math.min(100, Math.round((scrolled / totalScrollable) * 100)));
+                        topBars.forEach((bar) => {
+                            bar.style.width = pct + '%';
+                        });
+                        pctLabels.forEach((lbl) => {
+                            lbl.textContent = pct + '%';
+                        });
+                    }
+
+                    if (sectionEls.length) {
+                        let current = sectionEls[0].id;
+                        const offsetThreshold = 150;
+                        for (const sec of sectionEls) {
+                            if (sec.getBoundingClientRect().top <= offsetThreshold) {
+                                current = sec.id;
+                            }
+                        }
+                        if ((window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 40)) {
+                            current = sectionEls[sectionEls.length - 1].id;
+                        }
+                        setActiveSection(current);
+                    }
+                };
+
+                if (!window.__hubSectionScrollBound) {
+                    window.__hubSectionScrollBound = true;
+                    window.addEventListener('scroll', updateProgressAndActive, { passive: true });
+                    window.addEventListener('resize', updateProgressAndActive, { passive: true });
+                }
+
+                document.querySelectorAll('[data-hub-tracker-link], [data-hub-jump]').forEach((anchor) => {
+                    if (anchor.dataset.scrollBound === '1') return;
+                    anchor.dataset.scrollBound = '1';
+                    anchor.addEventListener('click', (e) => {
+                        const id = anchor.dataset.hubTrackerLink || anchor.dataset.hubJump;
+                        const target = id ? document.getElementById(id) : null;
+                        if (target) {
+                            e.preventDefault();
+                            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            setActiveSection(id);
+                            history.replaceState?.(null, '', '#' + id);
+                        }
+                    });
+                });
+
+                updateProgressAndActive();
+            }
+
+            function bindShareButtons() {
+                document.querySelectorAll('[data-hub-share-group="1"]').forEach((group) => {
+                    const shareUrl = group.dataset.shareUrl || window.location.href;
+                    const shareTitle = group.dataset.shareTitle || document.title;
+                    const copyBtn = group.querySelector('[data-share-action="copy"]');
+                    const nativeBtn = group.querySelector('[data-share-action="native"]');
+
+                    if (copyBtn && copyBtn.dataset.bound !== '1') {
+                        copyBtn.dataset.bound = '1';
+                        copyBtn.addEventListener('click', async () => {
+                            try {
+                                if (navigator.clipboard?.writeText) {
+                                    await navigator.clipboard.writeText(shareUrl);
+                                }
+                            } catch (_) {}
+                        });
+                    }
+
+                    if (nativeBtn && nativeBtn.dataset.bound !== '1') {
+                        nativeBtn.dataset.bound = '1';
+                        if (!navigator.share) {
+                            nativeBtn.classList.add('hidden');
+                        } else {
+                            nativeBtn.addEventListener('click', async () => {
+                                try {
+                                    await navigator.share({ title: shareTitle, url: shareUrl });
+                                    const componentEl = group.closest('[wire\\:id]');
+                                    if (componentEl && window.Livewire?.find) {
+                                        window.Livewire.find(componentEl.getAttribute('wire:id'))?.call('recordShare', 'native');
+                                    }
+                                } catch (_) {}
+                            });
+                        }
+                    }
+                });
+            }
+
             const boot = () => {
                 highlightAllCodeCards();
                 initScrollAutoplayVideos();
+                initSectionTracker();
+                bindShareButtons();
             };
 
             if (document.readyState === 'loading') {
