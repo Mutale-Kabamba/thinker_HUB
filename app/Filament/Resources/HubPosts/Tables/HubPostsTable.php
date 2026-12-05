@@ -72,15 +72,21 @@ class HubPostsTable
                         ->label('Approve & Publish')
                         ->icon('heroicon-m-check-circle')
                         ->color('success')
-                        ->visible(fn (HubPost $record): bool => ! $record->is_published)
-                        ->action(fn (HubPost $record) => $record->update(['is_published' => true])),
+                        ->visible(fn (HubPost $record): bool => ! $record->is_published && (auth()->user()?->isAdmin() ?? false))
+                        ->action(function (HubPost $record): void {
+                            abort_unless(auth()->user()?->isAdmin() ?? false, 403);
+                            $record->update(['is_published' => true]);
+                        }),
 
                     \Filament\Actions\Action::make('unpublish')
                         ->label('Unpublish')
                         ->icon('heroicon-m-x-circle')
                         ->color('warning')
                         ->visible(fn (HubPost $record): bool => $record->is_published && (auth()->user()?->isAdmin() ?? false))
-                        ->action(fn (HubPost $record) => $record->update(['is_published' => false])),
+                        ->action(function (HubPost $record): void {
+                            abort_unless(auth()->user()?->isAdmin() ?? false, 403);
+                            $record->update(['is_published' => false]);
+                        }),
 
                     EditAction::make()->icon('heroicon-m-pencil-square'),
                 ])

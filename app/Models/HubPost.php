@@ -29,11 +29,13 @@ class HubPost extends Model
         'opportunity_link',
         'opportunity_deadline',
         'is_published',
+        'shares_count',
         'author_id',
     ];
 
     protected $casts = [
         'is_published' => 'boolean',
+        'shares_count' => 'integer',
         'opportunity_deadline' => 'date',
         'extra' => 'array',
     ];
@@ -80,6 +82,16 @@ class HubPost extends Model
     public function media(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
         return $this->morphMany(Media::class, 'mediable');
+    }
+
+    public function reactions(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(HubPostReaction::class, 'hub_post_id');
+    }
+
+    public function ratings(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(HubPostRating::class, 'hub_post_id');
     }
 
     public static function extractYoutubeId(?string $url): ?string

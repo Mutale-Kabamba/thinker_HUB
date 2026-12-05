@@ -92,5 +92,46 @@ class TestPortalAccountsSeeder extends Seeder
             'user_id' => $student->id,
             'course_id' => $course->id,
         ]);
+
+        // 5. Dedicated Employer Test Account (Contributor Desk - Opportunities)
+        User::query()->updateOrCreate(
+            ['email' => 'test.employer@thinkerhub.online'],
+            [
+                'name' => 'Test Employer',
+                'password' => $passwordHash,
+                'role' => 'employer',
+                'company' => 'think.er HUB Hiring Partner',
+                'default_portal' => 'contributor',
+                'email_verified_at' => now(),
+                'is_active' => true,
+            ]
+        );
+
+        // 6. Dedicated Blogger Test Account (Contributor Desk - Short Blogs)
+        User::query()->updateOrCreate(
+            ['email' => 'test.blogger@thinkerhub.online'],
+            [
+                'name' => 'Test Blogger',
+                'password' => $passwordHash,
+                'role' => 'blogger',
+                'default_portal' => 'contributor',
+                'email_verified_at' => now(),
+                'is_active' => true,
+            ]
+        );
+
+        // 7. Dedicated Researcher Test Account (Contributor Desk - Tips & Tricks)
+        User::query()->updateOrCreate(
+            ['email' => 'test.researcher@thinkerhub.online'],
+            [
+                'name' => 'Test Researcher',
+                'password' => $passwordHash,
+                'role' => 'researcher',
+                'specialty' => 'Applied Tech & Tutorials',
+                'default_portal' => 'contributor',
+                'email_verified_at' => now(),
+                'is_active' => true,
+            ]
+        );
     }
 }

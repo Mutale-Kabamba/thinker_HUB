@@ -305,7 +305,153 @@ $databaseReady = static function (): bool {
     return true;
 };
 
-Route::get('/', function () use ($loadPublicCourses, $loadHomeStats, $publicCourseStudentCount, $loadRecentCourseReviews, $loadGlobalRatingStats) {
+$loadHomeHubSpotlights = static function (): array {
+    $spotlights = [
+        'opportunity' => null,
+        'article' => null,
+        'blog' => null,
+    ];
+
+    $buildHubCard = static function (\App\Models\HubPost $post, string $slot, string $badge, string $cta, string $accent): array {
+        $excerpt = $post->excerpt ?: Str::limit(
+            trim((string) preg_replace('/\s+/', ' ', strip_tags((string) ($post->content ?? '')))),
+            135,
+        );
+
+        $meta = $post->type === 'opportunity' && $post->opportunity_deadline
+            ? 'Deadline ' . $post->opportunity_deadline->format('M j, Y')
+            : ($post->reading_time . ' min read');
+
+        return [
+            'slot' => $slot,
+            'badge' => $badge,
+            'category' => $post->category ?: 'General',
+            'title' => $post->title,
+            'excerpt' => $excerpt,
+            'author' => $post->type === 'opportunity'
+                ? (string) ($post->extra['provider'] ?? ($post->author?->name ?? 'Thinker HUB'))
+                : ($post->author?->name ?? 'Thinker HUB'),
+            'meta' => $meta,
+            'url' => route('hub.show', $post->slug),
+            'external' => false,
+            'cta' => $cta,
+            'accent' => $accent,
+        ];
+    };
+
+    try {
+        if (! Schema::hasTable('hub_posts')) {
+            return [];
+        }
+
+        $usedHubIds = [];
+
+        // 1. Pick 1 Featured Opportunity (HubPost opportunity first, fallback to active Opportunity model)
+        $hubOpportunity = \App\Models\HubPost::query()
+            ->published()
+            ->where('type', 'opportunity')
+            ->with('author:id,name,role')
+            ->latest()
+            ->first();
+
+        if ($hubOpportunity) {
+            $usedHubIds[] = $hubOpportunity->id;
+            $spotlights['opportunity'] = $buildHubCard(
+                $hubOpportunity,
+                'Featured Opportunity',
+                (string) ($hubOpportunity->extra['opportunity_type'] ?? 'Opportunity'),
+                'View Opportunity',
+                'emerald',
+            );
+        } elseif (Schema::hasTable('opportunities')) {
+            $opportunity = \App\Models\Opportunity::query()
+                ->active()
+                ->latest()
+                ->first();
+
+            if ($opportunity) {
+                $spotlights['opportunity'] = [
+                    'slot' => 'Featured Opportunity',
+                    'badge' => $opportunity->type ?: 'Opportunity',
+                    'category' => 'Opportunities',
+                    'title' => $opportunity->title,
+                    'excerpt' => Str::limit(trim((string) preg_replace('/\s+/', ' ', strip_tags((string) ($opportunity->description ?? '')))), 135),
+                    'author' => $opportunity->provider ?: 'Thinker HUB',
+                    'meta' => $opportunity->expires_at
+                        ? 'Deadline ' . $opportunity->expires_at->format('M j, Y')
+                        : ($opportunity->created_at?->format('M j, Y') ?? 'Open'),
+                    'url' => $opportunity->link_url ?: route('hub.index', ['type' => 'opportunity']),
+                    'external' => filled($opportunity->link_url),
+                    'cta' => filled($opportunity->link_url) ? 'Explore Opportunity' : 'View Opportunity',
+                    'accent' => 'emerald',
+                ];
+            }
+        }
+
+        // 2. Pick 1 Featured Blog (latest published blog)
+        $blogPost = \App\Models\HubPost::query()
+            ->published()
+            ->where('type', 'blog')
+            ->when($usedHubIds !== [], fn ($q) => $q->whereNotIn('id', $usedHubIds))
+            ->with('author:id,name,role')
+            ->latest()
+            ->first();
+
+        if ($blogPost) {
+            $usedHubIds[] = $blogPost->id;
+            $spotlights['blog'] = $buildHubCard($blogPost, 'Featured Blog', 'Blog', 'Read Blog', 'purple');
+        }
+
+        // 3. Pick 1 Featured Article (tip_trick/video or researcher/instructor-authored, or remaining distinct HubPost)
+        $articlePost = \App\Models\HubPost::query()
+            ->published()
+            ->whereIn('type', ['tip_trick', 'video'])
+            ->when($usedHubIds !== [], fn ($q) => $q->whereNotIn('id', $usedHubIds))
+            ->with('author:id,name,role')
+            ->latest()
+            ->first();
+
+        if (! $articlePost) {
+            $articlePost = \App\Models\HubPost::query()
+                ->published()
+                ->when($usedHubIds !== [], fn ($q) => $q->whereNotIn('id', $usedHubIds))
+                ->whereHas('author', fn ($q) => $q->whereIn('role', ['researcher', 'instructor', 'admin']))
+                ->with('author:id,name,role')
+                ->latest()
+                ->first();
+        }
+
+        if (! $articlePost) {
+            $articlePost = \App\Models\HubPost::query()
+                ->published()
+                ->when($usedHubIds !== [], fn ($q) => $q->whereNotIn('id', $usedHubIds))
+                ->with('author:id,name,role')
+                ->latest()
+                ->first();
+        }
+
+        if ($articlePost) {
+            $usedHubIds[] = $articlePost->id;
+            $spotlights['article'] = $buildHubCard(
+                $articlePost,
+                'Featured Article',
+                \App\Models\HubPost::TYPES[$articlePost->type] ?? 'Article',
+                'Read Article',
+                'teal',
+            );
+        }
+    } catch (\Throwable $e) {
+        report($e);
+    }
+
+    return array_values(array_filter([
+        $spotlights['opportunity'],
+        $spotlights['article'],
+        $spotlights['blog'],
+    ]));
+};
+
+Route::get('/', function () use ($loadPublicCourses, $loadHomeStats, $publicCourseStudentCount, $loadRecentCourseReviews, $loadGlobalRatingStats, $loadHomeHubSpotlights) {
     $allCourses = $loadPublicCourses();
     $coursesWithStudents = $allCourses
         ->filter(fn (Course $course): bool => $publicCourseStudentCount($course) > 0)
@@ -329,12 +475,14 @@ Route::get('/', function () use ($loadPublicCourses, $loadHomeStats, $publicCour
     $stats = $loadHomeStats();
     $reviews = $loadRecentCourseReviews();
     $ratingStats = $loadGlobalRatingStats();
+    $hubSpotlights = $loadHomeHubSpotlights();
 
     return view('welcome', [
         'courses' => $courses,
         'stats' => $stats,
         'reviews' => $reviews,
         'ratingStats' => $ratingStats,
+        'hubSpotlights' => $hubSpotlights,
     ]);
 })->name('home');
 
@@ -377,6 +525,21 @@ Route::get('/courses', function (Request $request) use ($loadPublicCourses, $loa
 
 Route::get('/hub', App\Livewire\Public\HubIndex::class)->name('hub.index');
 Route::get('/hub/{post:slug}', App\Livewire\Public\HubShow::class)->name('hub.show');
+Route::get('/hub-media/{path}', function (string $path) {
+    $normalized = \App\Support\PublicDiskPath::normalize($path);
+
+    if (! $normalized || ! str_starts_with($normalized, 'hub-videos/') || str_contains($normalized, '..')) {
+        abort(404);
+    }
+
+    return \App\Support\DocumentResponse::serve(
+        rawPath: $normalized,
+        downloadName: basename($normalized),
+        isDownload: false,
+        extraHeaders: ['Accept-Ranges' => 'bytes'],
+        preferredDisk: 'public',
+    );
+})->where('path', '.*')->name('hub.media');
 Route::get('/media/{media}/download', function (App\Models\Media $media) {
     return \App\Support\DocumentResponse::serve(
         rawPath: $media->path,
