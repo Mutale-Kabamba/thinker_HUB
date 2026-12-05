@@ -2,10 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Contributor\Resources\HubPostResource\Pages\CreateHubPost as ContributorCreateHubPost;
 use App\Filament\Contributor\Resources\HubPostResource\Pages\EditHubPost as ContributorEditHubPost;
 use App\Filament\Contributor\Resources\HubPostResource\Pages\ListHubPosts as ContributorListHubPosts;
 use App\Filament\Resources\HubPosts\Pages\EditHubPost as AdminEditHubPost;
 use App\Filament\Resources\HubPosts\Pages\ListHubPosts as AdminListHubPosts;
+use App\Filament\RichEditor\Blocks\HubVideoBlock;
 use App\Models\HubPost;
 use App\Models\User;
 use Filament\Facades\Filament;
@@ -132,5 +134,70 @@ class ContributorDashboardTest extends TestCase
         $post->refresh();
         $this->assertSame('Admin Polished Article', $post->title);
         $this->assertTrue($post->is_published);
+    }
+
+    public function test_hub_editor_tools_quote_block_syntax_code_card_and_scroll_autoplay_video_render(): void
+    {
+        $blogger = User::factory()->create(['role' => 'blogger', 'is_active' => true]);
+
+        // 1. Contributor CreateHubPost renders sticky toolbar, H1-H6, justify, video icon, code language & bottom quote
+        Filament::setCurrentPanel('contributor');
+        $this->actingAs($blogger);
+
+        Livewire::test(ContributorCreateHubPost::class)
+            ->assertOk()
+            ->assertSee('Featured Quote')
+            ->assertSee('Code Snippet Language')
+            ->assertSee('Insert Video');
+
+        // 2. HubVideoBlock renders scroll-autoplay HTML for both YouTube and uploaded MP4
+        $ytHtml = HubVideoBlock::toHtml([
+            'source' => 'youtube',
+            'youtube_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+            'caption' => 'Demo YouTube Walkthrough',
+        ], []);
+        $this->assertStringContainsString('data-hub-youtube="1"', $ytHtml);
+        $this->assertStringContainsString('youtube-nocookie.com/embed/dQw4w9WgXcQ', $ytHtml);
+        $this->assertStringContainsString('enablejsapi=1', $ytHtml);
+
+        $uploadHtml = HubVideoBlock::toHtml([
+            'source' => 'upload',
+            'video_path' => 'hub-videos/sample-demo.mp4',
+            'caption' => 'Uploaded Clip',
+        ], []);
+        $this->assertStringContainsString('data-hub-scroll-video="1"', $uploadHtml);
+        $this->assertStringContainsString('sample-demo.mp4', $uploadHtml);
+        $this->assertStringContainsString('playsinline', $uploadHtml);
+
+        // 3. Public Hub article renders syntax-highlighted code editor, H1-H6 hierarchy, featured quote & video autoplay script
+        $published = HubPost::create([
+            'author_id' => $blogger->id,
+            'title' => 'Python Cost Estimator Guide',
+            'slug' => 'python-cost-estimator-guide',
+            'type' => 'blog',
+            'category' => 'Programming',
+            'excerpt' => 'Estimate LLM API token costs cleanly in Python.',
+            'content' => '<h1>Main Heading</h1><h2>Section</h2><h6>Footnote</h6><p style="text-align: justify;">Justified paragraph.</p>',
+            'code_snippet' => "def estimate_cost(tokens: int) -> float:\n    return tokens * 0.0001",
+            'extra' => [
+                'code_language' => 'python',
+                'quote_text' => 'Simple, readable code outlasts clever shortcuts.',
+                'quote_author' => 'Thinker HUB Engineering',
+            ],
+            'is_published' => true,
+        ]);
+
+        $this->get(route('hub.show', $published->slug))
+            ->assertOk()
+            ->assertSee('data-hub-code-card="1"', false)
+            ->assertSee('language-python', false)
+            ->assertSee('Python')
+            ->assertSee('highlight.min.js', false)
+            ->assertSee('hub-featured-quote', false)
+            ->assertSee('Simple, readable code outlasts clever shortcuts.')
+            ->assertSee('Thinker HUB Engineering')
+            ->assertSee('IntersectionObserver', false)
+            ->assertSee('Main Heading')
+            ->assertSee('Footnote');
     }
 }

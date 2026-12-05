@@ -134,16 +134,43 @@
                     </div>
                 @endif
 
-                {{-- Code Snippet Box (For Tips & Tricks) --}}
+                {{-- Code Snippet Box (Dark Syntax-Highlighted Code Editor Card) --}}
                 @if ($post->code_snippet)
-                    <div class="mb-8 rounded-2xl bg-slate-900 p-5 text-teal-300 font-mono text-sm border border-slate-800 overflow-x-auto">
-                        <div class="flex items-center justify-between text-xs text-slate-400 mb-3 pb-2 border-b border-slate-800">
-                            <span class="flex items-center gap-1.5 font-bold text-teal-400">
-                                <i class="fa-solid fa-code"></i> Code Snippet
+                    @php
+                        $langKey = strtolower((string) ($codeLanguage ?? 'auto'));
+                        $langLabel = \App\Filament\Resources\HubPosts\Schemas\HubPostForm::CODE_LANGUAGES[$langKey] ?? ($langKey !== 'auto' ? ucfirst($langKey) : 'Code');
+                        $hljsClass = $langKey !== 'auto' ? ('language-' . $langKey) : '';
+                    @endphp
+                    <div
+                        class="hub-code-editor mb-8 rounded-2xl overflow-hidden bg-[#18181b] border border-[#2b2b30] shadow-lg"
+                        data-hub-code-card="1"
+                        data-code-lang="{{ $langKey }}"
+                        data-code-slug="{{ $post->slug }}"
+                    >
+                        <div class="flex items-center justify-between px-5 py-3.5 bg-[#18181b] border-b border-[#27272a]">
+                            <span class="hub-code-lang-label text-xs sm:text-sm font-semibold tracking-wide text-slate-200">
+                                {{ $langLabel }}
                             </span>
-                            <span class="text-[11px] bg-slate-800 px-2.5 py-0.5 rounded text-slate-300">Syntax Preview</span>
+                            <div class="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    data-code-download="1"
+                                    title="Download code snippet"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-300 hover:bg-white/10 hover:text-white transition cursor-pointer"
+                                >
+                                    <i class="fa-solid fa-circle-arrow-down text-base"></i>
+                                </button>
+                                <button
+                                    type="button"
+                                    data-code-copy="1"
+                                    title="Copy code"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-300 hover:bg-white/10 hover:text-white transition cursor-pointer"
+                                >
+                                    <i class="fa-regular fa-copy text-sm"></i>
+                                </button>
+                            </div>
                         </div>
-                        <pre class="overflow-x-auto"><code>{{ $post->code_snippet }}</code></pre>
+                        <pre class="m-0 p-5 overflow-x-auto text-[13.5px] leading-[1.68] font-mono bg-[#18181b]"><code class="{{ $hljsClass }}">{{ $post->code_snippet }}</code></pre>
                     </div>
                 @endif
 
@@ -159,10 +186,34 @@
                 @endif
 
                 {{-- Formatted Body Content --}}
-                @if ($post->content)
-                    <div class="prose prose-lg max-w-none text-slate-800 leading-relaxed space-y-6">
-                        {!! $post->content !!}
+                @if (! empty($renderedContent))
+                    <div class="hub-article-prose prose prose-lg max-w-none text-slate-800 leading-relaxed space-y-5" data-hub-article-body="1" data-post-slug="{{ $post->slug }}">
+                        {!! $renderedContent !!}
                     </div>
+                @endif
+
+                {{-- Featured Quote Block Section (Always at Bottom of Blog / Article) --}}
+                @if (! empty($quoteText))
+                    <aside class="hub-featured-quote mt-12 relative overflow-hidden rounded-[2rem] border border-purple-200/80 bg-gradient-to-br from-purple-50 via-white to-teal-50/70 p-7 sm:p-9 shadow-xs">
+                        <div class="flex items-start gap-4 sm:gap-5">
+                            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#6d28d9] text-white shadow-sm">
+                                <i class="fa-solid fa-quote-left text-lg"></i>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#6d28d9] mb-2">
+                                    Featured Quote
+                                </p>
+                                <blockquote class="text-lg sm:text-xl font-semibold italic text-slate-800 leading-relaxed">
+                                    &ldquo;{{ $quoteText }}&rdquo;
+                                </blockquote>
+                                @if (! empty($quoteAuthor))
+                                    <p class="mt-3 text-xs sm:text-sm font-bold text-slate-600">
+                                        &mdash; {{ $quoteAuthor }}
+                                    </p>
+                                @endif
+                            </div>
+                        </div>
+                    </aside>
                 @endif
 
                 {{-- Media Attachments Section --}}
@@ -299,4 +350,212 @@
 
     @include('partials.public-footer')
     @include('partials.legal-modals')
+
+    <style>
+        /* Explicit H1-H6 Visual Hierarchy & Justify Alignment on Public Hub Articles */
+        .hub-article-prose h1 { font-size: 2.25rem; font-weight: 900; line-height: 1.2; color: #0f172a; margin: 1.75rem 0 0.85rem; letter-spacing: -0.025em; }
+        .hub-article-prose h2 { font-size: 1.75rem; font-weight: 800; line-height: 1.25; color: #0f172a; margin: 1.5rem 0 0.7rem; letter-spacing: -0.02em; }
+        .hub-article-prose h3 { font-size: 1.4rem; font-weight: 700; line-height: 1.3; color: #1e293b; margin: 1.3rem 0 0.55rem; }
+        .hub-article-prose h4 { font-size: 1.18rem; font-weight: 700; line-height: 1.35; color: #1e293b; margin: 1.15rem 0 0.45rem; }
+        .hub-article-prose h5 { font-size: 1rem; font-weight: 700; line-height: 1.4; color: #334155; text-transform: uppercase; letter-spacing: 0.04em; margin: 1rem 0 0.4rem; }
+        .hub-article-prose h6 { font-size: 0.875rem; font-weight: 700; line-height: 1.4; color: #64748b; text-transform: uppercase; letter-spacing: 0.06em; margin: 0.9rem 0 0.35rem; }
+        .hub-article-prose [style*="text-align: justify"] { text-align: justify; }
+        .hub-article-prose blockquote {
+            border-left: 4px solid #7c3aed;
+            background: #f5f3ff;
+            padding: 1rem 1.35rem;
+            border-radius: 0 1rem 1rem 0;
+            font-style: italic;
+            color: #334155;
+            margin: 1.4rem 0;
+        }
+
+        /* Dark Code Editor Syntax Highlighting Palette (Python / JS / PHP / SQL / Multi-Language) */
+        .hub-code-editor pre code.hljs,
+        .hub-code-editor pre code {
+            display: block;
+            background: transparent !important;
+            color: #e4e4e7;
+            padding: 0 !important;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+        .hub-code-editor .hljs-keyword,
+        .hub-code-editor .hljs-selector-tag,
+        .hub-code-editor .hljs-built_in { color: #82aaff; }
+        .hub-code-editor .hljs-meta,
+        .hub-code-editor .hljs-type,
+        .hub-code-editor .hljs-attribute,
+        .hub-code-editor .hljs-attr { color: #ff9e64; }
+        .hub-code-editor .hljs-title,
+        .hub-code-editor .hljs-title.class_,
+        .hub-code-editor .hljs-title.function_,
+        .hub-code-editor .hljs-section { color: #ffcb6b; }
+        .hub-code-editor .hljs-string,
+        .hub-code-editor .hljs-doctag,
+        .hub-code-editor .hljs-regexp { color: #9ece6a; }
+        .hub-code-editor .hljs-number,
+        .hub-code-editor .hljs-literal,
+        .hub-code-editor .hljs-symbol { color: #f7768e; }
+        .hub-code-editor .hljs-comment,
+        .hub-code-editor .hljs-quote { color: #71717a; font-style: italic; }
+        .hub-code-editor .hljs-variable,
+        .hub-code-editor .hljs-params,
+        .hub-code-editor .hljs-property { color: #e4e4e7; }
+        .hub-code-editor .hljs-operator,
+        .hub-code-editor .hljs-punctuation { color: #a1a1aa; }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js" defer></script>
+    <script>
+        (function () {
+            const EXT_MAP = {
+                python: 'py', javascript: 'js', typescript: 'ts', php: 'php', html: 'html',
+                xml: 'html', css: 'css', sql: 'sql', bash: 'sh', shell: 'sh', json: 'json',
+                java: 'java', cpp: 'cpp', csharp: 'cs', go: 'go', rust: 'rs', dart: 'dart', yaml: 'yml'
+            };
+            const LABEL_MAP = {
+                python: 'Python', javascript: 'JavaScript', typescript: 'TypeScript', php: 'PHP',
+                html: 'HTML', xml: 'HTML', css: 'CSS', sql: 'SQL', bash: 'Bash', shell: 'Shell',
+                json: 'JSON', java: 'Java', cpp: 'C++', csharp: 'C#', go: 'Go', rust: 'Rust',
+                dart: 'Dart', yaml: 'YAML'
+            };
+
+            function bindCodeCardActions(card) {
+                if (card.dataset.actionsBound) return;
+                card.dataset.actionsBound = '1';
+
+                const codeEl = card.querySelector('pre code');
+                const copyBtn = card.querySelector('[data-code-copy="1"]');
+                const dlBtn = card.querySelector('[data-code-download="1"]');
+
+                if (copyBtn && codeEl) {
+                    copyBtn.addEventListener('click', async () => {
+                        try {
+                            await navigator.clipboard.writeText(codeEl.textContent || '');
+                            copyBtn.innerHTML = '<i class="fa-solid fa-check text-emerald-400 text-sm"></i>';
+                            setTimeout(() => {
+                                copyBtn.innerHTML = '<i class="fa-regular fa-copy text-sm"></i>';
+                            }, 1600);
+                        } catch (_) {}
+                    });
+                }
+
+                if (dlBtn && codeEl) {
+                    dlBtn.addEventListener('click', () => {
+                        const lang = (card.dataset.codeLang || 'txt').toLowerCase();
+                        const ext = EXT_MAP[lang] || 'txt';
+                        const slug = card.dataset.codeSlug || 'snippet';
+                        const blob = new Blob([codeEl.textContent || ''], { type: 'text/plain;charset=utf-8' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = slug + '.' + ext;
+                        document.body.appendChild(a);
+                        a.click();
+                        a.remove();
+                        URL.revokeObjectURL(url);
+                    });
+                }
+            }
+
+            function upgradeInlineCodeBlocks() {
+                const body = document.querySelector('[data-hub-article-body="1"]');
+                if (!body) return;
+                const slug = body.dataset.postSlug || 'code-snippet';
+
+                body.querySelectorAll('pre').forEach((pre) => {
+                    if (pre.closest('[data-hub-code-card="1"]')) return;
+                    const code = pre.querySelector('code') || pre;
+                    const langMatch = (code.className || '').match(/language-([a-z0-9_+-]+)/i);
+                    const detectedLang = langMatch ? langMatch[1].toLowerCase() : 'auto';
+                    const label = LABEL_MAP[detectedLang] || (detectedLang !== 'auto' ? detectedLang.toUpperCase() : 'Code');
+
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'hub-code-editor not-prose my-6 rounded-2xl overflow-hidden bg-[#18181b] border border-[#2b2b30] shadow-lg';
+                    wrapper.dataset.hubCodeCard = '1';
+                    wrapper.dataset.codeLang = detectedLang;
+                    wrapper.dataset.codeSlug = slug;
+
+                    wrapper.innerHTML = `
+                        <div class="flex items-center justify-between px-5 py-3.5 bg-[#18181b] border-b border-[#27272a]">
+                            <span class="hub-code-lang-label text-xs sm:text-sm font-semibold tracking-wide text-slate-200">${label}</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" data-code-download="1" title="Download code snippet" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-300 hover:bg-white/10 hover:text-white transition cursor-pointer">
+                                    <i class="fa-solid fa-circle-arrow-down text-base"></i>
+                                </button>
+                                <button type="button" data-code-copy="1" title="Copy code" class="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-300 hover:bg-white/10 hover:text-white transition cursor-pointer">
+                                    <i class="fa-regular fa-copy text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+
+                    pre.parentNode.insertBefore(wrapper, pre);
+                    pre.className = 'm-0 p-5 overflow-x-auto text-[13.5px] leading-[1.68] font-mono bg-[#18181b]';
+                    wrapper.appendChild(pre);
+                });
+            }
+
+            function highlightAllCodeCards() {
+                upgradeInlineCodeBlocks();
+                document.querySelectorAll('[data-hub-code-card="1"]').forEach((card) => {
+                    bindCodeCardActions(card);
+                    const codeEl = card.querySelector('pre code');
+                    if (!codeEl || codeEl.dataset.highlighted) return;
+
+                    if (window.hljs && typeof window.hljs.highlightElement === 'function') {
+                        window.hljs.highlightElement(codeEl);
+                        const hljsResult = codeEl.result?.language || codeEl.className.match(/language-([a-z0-9_+-]+)/i)?.[1];
+                        if (hljsResult && (card.dataset.codeLang === 'auto' || !card.dataset.codeLang)) {
+                            const norm = hljsResult.toLowerCase();
+                            card.dataset.codeLang = norm;
+                            const lbl = card.querySelector('.hub-code-lang-label');
+                            if (lbl) lbl.textContent = LABEL_MAP[norm] || (norm.charAt(0).toUpperCase() + norm.slice(1));
+                        }
+                    }
+                });
+            }
+
+            function initScrollAutoplayVideos() {
+                if (typeof IntersectionObserver === 'undefined') return;
+                const videos = document.querySelectorAll('[data-hub-scroll-video="1"]');
+                const ytFrames = document.querySelectorAll('[data-hub-youtube="1"]');
+                if (!videos.length && !ytFrames.length) return;
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        const el = entry.target;
+                        if (el.tagName === 'VIDEO') {
+                            if (entry.isIntersecting && entry.intersectionRatio >= 0.45) {
+                                el.muted = true;
+                                el.play?.().catch(() => {});
+                            } else if (!entry.isIntersecting || entry.intersectionRatio < 0.2) {
+                                el.pause?.();
+                            }
+                        } else if (el.tagName === 'IFRAME' && el.dataset.hubYoutube === '1') {
+                            try {
+                                const cmd = (entry.isIntersecting && entry.intersectionRatio >= 0.45) ? 'playVideo' : 'pauseVideo';
+                                el.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: cmd, args: '' }), '*');
+                            } catch (_) {}
+                        }
+                    });
+                }, { threshold: [0.15, 0.45] });
+
+                videos.forEach((v) => observer.observe(v));
+                ytFrames.forEach((f) => observer.observe(f));
+            }
+
+            const boot = () => {
+                highlightAllCodeCards();
+                initScrollAutoplayVideos();
+            };
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', () => setTimeout(boot, 60));
+            } else {
+                setTimeout(boot, 60);
+            }
+            window.addEventListener('load', highlightAllCodeCards);
+        })();
+    </script>
 </div>

@@ -5879,6 +5879,83 @@
         }
     }
 
+    /* --- STICKY RICH EDITOR TOOLBAR + H1-H6 HIERARCHY & JUSTIFY --- */
+    .fi-fo-rich-editor,
+    .fi-fo-rich-editor.fi-input-wrp,
+    .fi-fo-rich-editor > div,
+    .fi-section:has(.fi-fo-rich-editor),
+    .fi-section-content-ctn:has(.fi-fo-rich-editor) {
+        overflow: visible !important;
+    }
+
+    .fi-fo-rich-editor-toolbar {
+        position: sticky !important;
+        top: 4rem !important;
+        z-index: 25 !important;
+        background: rgba(255, 255, 255, 0.97) !important;
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid #e2e8f0 !important;
+        border-radius: 10px 10px 0 0 !important;
+        box-shadow: 0 6px 16px -10px rgba(15, 23, 42, 0.22);
+    }
+
+    .dark .fi-fo-rich-editor-toolbar {
+        background: rgba(15, 23, 42, 0.96) !important;
+        border-bottom-color: #334155 !important;
+        box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.55);
+    }
+
+    .fi-fo-rich-editor .ProseMirror h1 {
+        font-size: 2.05rem !important;
+        font-weight: 800 !important;
+        line-height: 1.2 !important;
+        margin: 1.4rem 0 0.7rem !important;
+        letter-spacing: -0.02em;
+    }
+
+    .fi-fo-rich-editor .ProseMirror h2 {
+        font-size: 1.65rem !important;
+        font-weight: 800 !important;
+        line-height: 1.25 !important;
+        margin: 1.25rem 0 0.6rem !important;
+        letter-spacing: -0.015em;
+    }
+
+    .fi-fo-rich-editor .ProseMirror h3 {
+        font-size: 1.35rem !important;
+        font-weight: 700 !important;
+        line-height: 1.3 !important;
+        margin: 1.1rem 0 0.5rem !important;
+    }
+
+    .fi-fo-rich-editor .ProseMirror h4 {
+        font-size: 1.15rem !important;
+        font-weight: 700 !important;
+        line-height: 1.35 !important;
+        margin: 1rem 0 0.45rem !important;
+    }
+
+    .fi-fo-rich-editor .ProseMirror h5 {
+        font-size: 1rem !important;
+        font-weight: 700 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin: 0.9rem 0 0.4rem !important;
+    }
+
+    .fi-fo-rich-editor .ProseMirror h6 {
+        font-size: 0.875rem !important;
+        font-weight: 700 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #64748b !important;
+        margin: 0.85rem 0 0.35rem !important;
+    }
+
+    .fi-fo-rich-editor .ProseMirror [style*="text-align: justify"] {
+        text-align: justify !important;
+    }
+
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {
             animation-duration: 0.01ms !important;

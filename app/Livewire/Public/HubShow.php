@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Public;
 
+use App\Filament\RichEditor\Blocks\HubVideoBlock;
 use App\Models\HubPost;
+use Filament\Forms\Components\RichEditor\RichContentRenderer;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
 use Livewire\Component;
@@ -33,8 +35,28 @@ class HubShow extends Component
         $postDescription = $this->post->excerpt ?: Str::limit(trim((string) preg_replace('/\s+/', ' ', strip_tags((string) ($this->post->content ?? '')))), 155);
         $kType = '@' . 'type';
 
+        $renderedContent = '';
+        if (filled($this->post->content)) {
+            try {
+                $renderedContent = RichContentRenderer::make($this->post->content)
+                    ->customBlocks([HubVideoBlock::class])
+                    ->toHtml();
+            } catch (\Throwable) {
+                $renderedContent = (string) $this->post->content;
+            }
+        }
+
+        $extra = is_array($this->post->extra) ? $this->post->extra : [];
+        $codeLanguage = trim((string) ($extra['code_language'] ?? 'auto')) ?: 'auto';
+        $quoteText = trim((string) ($extra['quote_text'] ?? ''));
+        $quoteAuthor = trim((string) ($extra['quote_author'] ?? ''));
+
         return view('livewire.public.hub-show', [
             'post' => $this->post,
+            'renderedContent' => $renderedContent,
+            'codeLanguage' => $codeLanguage,
+            'quoteText' => $quoteText,
+            'quoteAuthor' => $quoteAuthor,
             'relatedPosts' => $relatedPosts,
         ])->layout('layouts.public', [
             'title' => $this->post->title,
