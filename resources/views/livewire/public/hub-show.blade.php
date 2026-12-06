@@ -11,7 +11,7 @@
 
     <main>
         {{-- Post Header Hero --}}
-        <section class="bg-[#6d28d9] relative overflow-hidden py-12 lg:py-16 text-white">
+        <section class="hub-dark-hero relative overflow-hidden py-12 lg:py-16 text-white">
             <div class="mx-auto max-w-4xl px-6 lg:px-8 relative z-10">
                 <a
                     href="{{ route('hub.index') }}"

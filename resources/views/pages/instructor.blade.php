@@ -61,9 +61,9 @@
     @endphp
 
     <main class="overflow-x-clip">
-        <section class="w-full py-10 sm:py-12 border-b border-purple-100" style="background-color: #f9f8fe;">
+        <section class="hub-dark-hero w-full py-12 sm:py-16 text-white">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <a href="{{ route('landing.instructors') }}" class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] hover:underline transition" style="color: #7c3aed;">
+                <a href="{{ route('landing.instructors') }}" class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.14em] hover:underline transition" style="color: #fb923c;">
                     <i class="fa-solid fa-arrow-left"></i>
                     Back to Knowledge Network
                 </a>
@@ -71,9 +71,9 @@
                 <div class="mt-6 grid gap-8 lg:grid-cols-[200px_1fr] lg:items-center">
                         <div class="mx-auto lg:mx-0">
                             @if ($profileImage)
-                                <img src="{{ $profileImage }}" alt="{{ $instructor->name }}" class="h-44 w-44 rounded-3xl object-cover border-4 border-white shadow-md">
+                                <img src="{{ $profileImage }}" alt="{{ $instructor->name }}" class="h-44 w-44 rounded-3xl object-cover border-4 border-white/20">
                             @else
-                                <div class="h-44 w-44 rounded-3xl border-4 border-white shadow-md flex items-center justify-center" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+                                <div class="h-44 w-44 rounded-3xl border-4 border-white/20 flex items-center justify-center" style="background: linear-gradient(135deg, #4c1d95 0%, #2e1065 100%);">
                                     <span class="text-5xl font-black text-white">{{ strtoupper(substr($instructor->name, 0, 2)) }}</span>
                                 </div>
                             @endif
@@ -83,12 +83,12 @@
                             <span class="inline-block rounded-full px-3.5 py-1 text-xs font-black uppercase tracking-wider text-white" style="background-color: #f97316;">
                                 {{ $roleTitle }}
                             </span>
-                            <h1 class="et-serif mt-3 text-3xl font-extrabold text-slate-900 sm:text-5xl">{{ $instructor->name }}</h1>
+                            <h1 class="mt-3 text-3xl font-extrabold text-white sm:text-5xl">{{ $instructor->name }}</h1>
                             @if ($instructor->occupation || $instructor->company)
-                                <p class="mt-2 text-base sm:text-lg text-slate-600">{{ $instructor->occupation ?: $instructor->company }}</p>
+                                <p class="mt-2 text-base sm:text-lg text-purple-100/90">{{ $instructor->occupation ?: $instructor->company }}</p>
                             @endif
                             @if ($instructor->specialty || $instructor->proficiency)
-                                <p class="mt-1 text-sm font-semibold" style="color: #7c3aed;">Specialty: {{ $instructor->specialty ?: $instructor->proficiency }}</p>
+                                <p class="mt-1 text-sm font-semibold" style="color: #fdba74;">Specialty: {{ $instructor->specialty ?: $instructor->proficiency }}</p>
                             @endif
 
                             <div class="mt-3 flex items-center gap-2">
@@ -97,10 +97,10 @@
 
                             <div class="mt-5 flex flex-wrap gap-2.5 text-xs">
                                 @if ($instructor->isInstructor())
-                                    <span class="rounded-full bg-white border border-purple-200 px-4 py-1.5 font-bold text-slate-800">{{ $coursesCount }} {{ \Illuminate\Support\Str::plural('Course', $coursesCount) }}</span>
-                                    <span class="rounded-full bg-white border border-purple-200 px-4 py-1.5 font-bold text-slate-800">{{ $learnersCount }} {{ \Illuminate\Support\Str::plural('Learner', $learnersCount) }}</span>
+                                    <span class="rounded-full bg-white/10 border border-white/20 px-4 py-1.5 font-bold text-white">{{ $coursesCount }} {{ \Illuminate\Support\Str::plural('Course', $coursesCount) }}</span>
+                                    <span class="rounded-full bg-white/10 border border-white/20 px-4 py-1.5 font-bold text-white">{{ $learnersCount }} {{ \Illuminate\Support\Str::plural('Learner', $learnersCount) }}</span>
                                 @endif
-                                <span class="rounded-full bg-white border border-purple-200 px-4 py-1.5 font-bold text-slate-800">{{ $postsCount }} Authored {{ \Illuminate\Support\Str::plural('Resource', $postsCount) }}</span>
+                                <span class="rounded-full bg-white/10 border border-white/20 px-4 py-1.5 font-bold text-white">{{ $postsCount }} Authored {{ \Illuminate\Support\Str::plural('Resource', $postsCount) }}</span>
                             </div>
 
                         <div class="mt-6 flex flex-wrap gap-3">

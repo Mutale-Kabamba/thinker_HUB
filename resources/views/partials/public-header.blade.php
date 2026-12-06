@@ -62,7 +62,7 @@
 
 <header class="hub-public-header sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-purple-100/80" style="padding-top: env(safe-area-inset-top, 0px);">
     @if (! empty($tickerAnnouncements))
-        <div class="hub-top-ticker overflow-hidden" style="background: linear-gradient(90deg, #4c1d95 0%, #6d28d9 50%, #5b21b6 100%); color: #ffffff; border-bottom: 1px solid rgba(255,255,255,0.12);">
+        <div class="hub-top-ticker overflow-hidden" style="background: linear-gradient(90deg, #2e1065 0%, #3b0764 50%, #1e0b42 100%); color: #ffffff; border-bottom: 1px solid rgba(255,255,255,0.12);">
             <div class="hub-ticker-viewport relative flex items-center h-8 overflow-hidden">
                 <div class="hub-ticker-track flex items-center whitespace-nowrap">
                     @for ($copy = 0; $copy < 2; $copy++)
@@ -111,11 +111,11 @@
     <div class="mx-auto flex max-w-7xl items-center justify-between gap-2.5 lg:gap-4 px-4 sm:px-6 lg:px-8 py-3.5">
         {{-- Brand Logo --}}
         <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-2 lg:gap-2.5 text-slate-900 transition-opacity hover:opacity-90">
-            <span class="inline-flex h-8 w-8 lg:h-9 lg:w-9 items-center justify-center rounded-full shadow-sm" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); color: #ffffff;">
+            <span class="inline-flex h-8 w-8 lg:h-9 lg:w-9 items-center justify-center rounded-full" style="background: linear-gradient(135deg, #4c1d95 0%, #2e1065 100%); color: #ffffff;">
                 <i class="fa-solid fa-book-open-reader text-xs lg:text-sm"></i>
             </span>
             <span class="text-base lg:text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap">
-                think.er <span style="color: #7c3aed;">HUB.</span>
+                think.er <span style="color: #3b0764;">HUB.</span>
             </span>
         </a>
 
@@ -128,7 +128,7 @@
                 <a
                     href="{{ route($item['route']) }}"
                     class="relative rounded-full px-2.5 lg:px-3.5 py-2 whitespace-nowrap transition-all {{ $isActive ? 'font-bold' : 'text-slate-600 hover:text-slate-900' }}"
-                    style="{{ $isActive ? 'color: #7c3aed; background-color: #f5f3ff;' : '' }}"
+                    style="{{ $isActive ? 'color: #3b0764; background-color: #f3e8ff;' : '' }}"
                 >
                     {{ $item['label'] }}
                 </a>
@@ -178,7 +178,7 @@
                 <a
                     href="{{ route($item['route']) }}"
                     class="rounded-xl px-4 min-h-[48px] flex items-center text-sm transition {{ $isActive ? 'font-bold' : 'text-slate-700 hover:bg-purple-50/60' }}"
-                    style="{{ $isActive ? 'background-color: #f5f3ff; color: #7c3aed;' : '' }}"
+                    style="{{ $isActive ? 'background-color: #f3e8ff; color: #3b0764;' : '' }}"
                     @click="mobileMenu = false"
                 >{{ $item['label'] }}</a>
             @endforeach
@@ -201,7 +201,7 @@
                         </button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="w-full inline-flex items-center justify-center rounded-full border border-purple-200 bg-purple-50/50 min-h-[48px] text-center text-sm font-bold" style="color: #6d28d9;" @click="mobileMenu = false">
+                    <a href="{{ route('login') }}" class="w-full inline-flex items-center justify-center rounded-full border border-purple-200 bg-purple-50/50 min-h-[48px] text-center text-sm font-bold" style="color: #3b0764;" @click="mobileMenu = false">
                         Sign in
                     </a>
                     <a href="{{ route('enroll') }}" class="et-btn-purple inline-flex items-center justify-center w-full min-h-[48px] text-center text-sm font-bold" @click="mobileMenu = false">

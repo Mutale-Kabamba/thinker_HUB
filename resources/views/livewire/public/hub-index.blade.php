@@ -2,26 +2,26 @@
     @include('partials.public-header')
 
     <main class="overflow-x-clip">
-        {{-- Full-Bleed Hero & Search Header --}}
-        <section class="w-full py-10 sm:py-14 border-b border-purple-100 text-center" style="background: radial-gradient(650px 260px at 50% 0%, rgba(139, 92, 246, 0.08), transparent 70%), #ffffff;">
+        {{-- Full-Bleed Dark Purple Hero & Search Header --}}
+        <section class="hub-dark-hero w-full py-12 sm:py-16 text-center text-white">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #f97316;">Knowledge &amp; Opportunities Hub</p>
+                <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #fb923c;">Knowledge &amp; Opportunities Hub</p>
 
-                <h1 class="mt-3 text-3xl font-extrabold text-slate-900 sm:text-5xl leading-tight">
-                    Tips, Insights &amp; <span style="color: #7c3aed;">Opportunities</span>
+                <h1 class="mt-3 text-3xl font-extrabold text-white sm:text-5xl leading-tight">
+                    Tips, Insights &amp; <span style="color: #fb923c;">Opportunities</span>
                 </h1>
-                <p class="mx-auto mt-3.5 max-w-2xl text-slate-500 text-xs sm:text-sm leading-relaxed">
+                <p class="mx-auto mt-3.5 max-w-2xl text-purple-100/85 text-xs sm:text-sm leading-relaxed">
                     Discover practical tech tips, career opportunities, short articles, and curated video tutorials from our mentors.
                 </p>
 
-                {{-- Direct Full-Width Pill Search Input (No Outer Box, Matching Other Pages) --}}
-                <div class="mx-auto mt-6 max-w-xl relative">
-                    <i class="fa-solid fa-magnifying-glass text-purple-500 text-xs pointer-events-none absolute left-4 top-1/2 -translate-y-1/2"></i>
+                {{-- Direct Full-Width Pill Search Input --}}
+                <div class="mx-auto mt-7 max-w-xl relative">
+                    <i class="fa-solid fa-magnifying-glass text-xs pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" style="color: #3b0764;"></i>
                     <input
                         type="text"
                         wire:model.live.debounce.300ms="search"
                         placeholder="Search by keywords, job role, tech stack, or topic..."
-                        class="w-full rounded-full border border-purple-200 bg-[#f9f8fe] pl-10 pr-10 py-3 text-xs sm:text-sm font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:border-purple-500 focus:outline-none transition"
+                        class="w-full rounded-full border border-white/20 bg-white/95 pl-10 pr-10 py-3 text-xs sm:text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:border-orange-400 focus:outline-none transition"
                     >
                     @if ($search !== '')
                         <button
@@ -35,12 +35,12 @@
                     @endif
                 </div>
 
-                {{-- Direct Action Buttons (No Outer Box) --}}
+                {{-- Direct Action Buttons --}}
                 <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
                     <button
                         wire:click="openTrackModal"
                         type="button"
-                        class="inline-flex items-center gap-2 rounded-full border border-emerald-600 bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition cursor-pointer"
+                        class="inline-flex items-center gap-2 rounded-full border border-emerald-400/50 bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-500 transition cursor-pointer"
                     >
                         <i class="fa-solid fa-magnifying-glass-chart"></i> Track Application
                     </button>
@@ -87,7 +87,7 @@
                     <button
                         wire:click="selectType('all')"
                         type="button"
-                        class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer {{ $type === 'all' ? 'bg-[#7c3aed] text-white shadow-2xs' : 'bg-slate-100/90 text-slate-700 hover:bg-slate-200' }}"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer {{ $type === 'all' ? 'bg-[#3b0764] text-white' : 'bg-slate-100/90 text-slate-700 hover:bg-slate-200' }}"
                     >
                         <i class="fa-solid fa-border-all text-[11px]"></i> All
                     </button>
@@ -164,7 +164,7 @@
                 </div>
 
                 @if ($posts->count() > 0)
-                    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
                         @foreach ($posts as $post)
                             @include('partials.hub-post-card', [
                                 'post' => $post,
@@ -894,7 +894,7 @@
                 {{-- Gradient Banner Header --}}
                 <div
                     class="px-6 py-5 text-white relative overflow-hidden shrink-0"
-                    style="background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 52%, #047857 100%);"
+                    style="background: linear-gradient(135deg, #1e0b42 0%, #3b0764 55%, #065f46 100%);"
                 >
                     <div class="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-full border border-white/15 bg-white/5"></div>
                     <div class="pointer-events-none absolute right-14 -bottom-8 w-24 h-24 rounded-full border border-white/10 bg-emerald-400/15"></div>

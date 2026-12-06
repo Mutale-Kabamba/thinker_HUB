@@ -719,17 +719,17 @@
             };
         @endphp
 
-        {{-- Full-Bleed Editorial Course Hero Banner Section --}}
-        <section class="w-full py-10 sm:py-12 border-b border-purple-100" style="background: radial-gradient(700px 260px at 90% 0%, rgba(124, 58, 237, 0.08), transparent 70%), #f9f8fe;">
+        {{-- Full-Bleed Dark Purple Course Hero Banner Section --}}
+        <section class="hub-dark-hero w-full py-12 sm:py-16 text-white">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
-                    <nav aria-label="Breadcrumb" class="text-xs font-medium text-slate-500 relative z-10">
+                    <nav aria-label="Breadcrumb" class="text-xs font-medium text-purple-200/80 relative z-10">
                         <ol class="flex flex-wrap items-center gap-2">
-                            <li><a href="{{ route('home') }}" class="hover:text-purple-700 transition">Home</a></li>
-                            <li class="text-slate-300">/</li>
-                            <li><a href="{{ route('landing.courses') }}" class="hover:text-purple-700 transition">Courses</a></li>
-                            <li class="text-slate-300">/</li>
-                            <li class="text-slate-900 font-bold truncate max-w-xs sm:max-w-md">{{ $course->title }}</li>
+                            <li><a href="{{ route('home') }}" class="hover:text-white transition">Home</a></li>
+                            <li class="text-purple-300/60">/</li>
+                            <li><a href="{{ route('landing.courses') }}" class="hover:text-white transition">Courses</a></li>
+                            <li class="text-purple-300/60">/</li>
+                            <li class="text-white font-bold truncate max-w-xs sm:max-w-md">{{ $course->title }}</li>
                         </ol>
                     </nav>
                     @php
@@ -743,14 +743,14 @@
                         $coursePromoBadge = $course->getPromoBadge($queryPromoModel);
                     @endphp
                     <div class="flex flex-wrap items-center gap-2.5 mt-4 relative z-10">
-                        <span class="inline-flex items-center rounded-full border border-purple-200 bg-white px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest" style="color: #7c3aed;">{{ $course->code }}</span>
+                        <span class="inline-flex items-center rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-amber-200">{{ $course->code }}</span>
                         @if ($isLockedCourse)
-                            <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-amber-300/40 bg-amber-400/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-200">
                                 <i class="fa-solid fa-lock text-[9px]"></i> Exclusive / Locked Cohort
                             </span>
                         @else
-                            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
-                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span> Open Enrollment
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-200">
+                                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span> Open Enrollment
                             </span>
                         @endif
                         @if ($coursePromoBadge)
@@ -762,8 +762,8 @@
                         @endif
                     </div>
 
-                    <h1 class="et-serif mt-4 max-w-4xl text-3xl font-extrabold text-slate-900 sm:text-4xl lg:text-5xl leading-tight relative z-10">{{ $course->title }}</h1>
-                    <p class="mt-4 max-w-3xl text-sm sm:text-base text-slate-600 leading-relaxed relative z-10">{{ \Illuminate\Support\Str::words((string) ($course->overview ?: $course->description), 80) }}</p>
+                    <h1 class="mt-4 max-w-4xl text-3xl font-extrabold text-white sm:text-4xl lg:text-5xl leading-tight relative z-10">{{ $course->title }}</h1>
+                    <p class="mt-4 max-w-3xl text-sm sm:text-base text-purple-100/85 leading-relaxed relative z-10">{{ \Illuminate\Support\Str::words((string) ($course->overview ?: $course->description), 80) }}</p>
 
                     @php
                         $avgRating = (float) ($course->average_rating ?? ($course->ratings_avg_rating ?? 0));
@@ -781,14 +781,14 @@
                                 ? (float) min($positiveHeroAmounts)
                                 : (float) $course->getNumericFee());
                     @endphp
-                    <div class="mt-4 flex flex-wrap items-center gap-4 text-xs text-slate-600 relative z-10">
+                    <div class="mt-4 flex flex-wrap items-center gap-4 text-xs text-purple-100/85 relative z-10">
                         <x-rating-stars :rating="$avgRating" :count="$ratingCount" size="sm" />
-                        <span class="text-slate-300">&bull;</span>
+                        <span class="text-purple-300/60">&bull;</span>
                         <span>
-                            <strong class="text-slate-900">Instructor:</strong>
+                            <strong class="text-white">Instructor:</strong>
                             @if ($course->instructors->isNotEmpty())
                                 @foreach ($course->instructors as $inst)
-                                    <a href="{{ route('landing.instructors.show', ['instructor' => $inst->id, 'slug' => \Illuminate\Support\Str::slug($inst->name ?: (string) $inst->id)]) }}" class="underline underline-offset-2 font-bold transition hover:opacity-80" style="color: #7c3aed;">{{ $inst->name }}</a>@if (! $loop->last)<span class="text-slate-400"> / </span>@endif
+                                    <a href="{{ route('landing.instructors.show', ['instructor' => $inst->id, 'slug' => \Illuminate\Support\Str::slug($inst->name ?: (string) $inst->id)]) }}" class="underline underline-offset-2 font-bold transition hover:opacity-80" style="color: #fdba74;">{{ $inst->name }}</a>@if (! $loop->last)<span class="text-purple-200/70"> / </span>@endif
                                 @endforeach
                             @else
                                 {{ $course->instructor_label }}
@@ -797,25 +797,25 @@
                     </div>
 
                     {{-- Visible Hero Course Amount Callout --}}
-                    <div class="mt-6 inline-flex flex-wrap items-center gap-3 sm:gap-5 rounded-2xl border bg-white px-5 py-3.5 shadow-2xs relative z-10" style="border-color: #ddd6fe;">
+                    <div class="mt-6 inline-flex flex-wrap items-center gap-3 sm:gap-5 rounded-2xl border bg-white px-5 py-3.5 relative z-10" style="border-color: rgba(255,255,255,0.2);">
                         <div>
                             <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                                 {{ $hasMultipleOptions ? 'Tuition Starting From' : 'Course Tuition Fee' }}
                             </span>
                             @if ($heroDisplayFee > 0)
-                                <span class="text-2xl sm:text-3xl font-extrabold tabular-nums" style="color: #7c3aed;">
+                                <span class="text-2xl sm:text-3xl font-extrabold tabular-nums" style="color: #3b0764;">
                                     K{{ number_format($heroDisplayFee, 0) }}
                                 </span>
                                 <span class="text-xs font-semibold text-slate-400 ml-0.5">ZMW</span>
                             @else
-                                <span class="text-2xl font-extrabold" style="color: #10b981;">Free Enrollment</span>
+                                <span class="text-2xl font-extrabold" style="color: #059669;">Free Enrollment</span>
                             @endif
                         </div>
 
                         @if ($hasMultipleOptions)
                             <div class="flex flex-wrap items-center gap-1.5 sm:border-l sm:border-purple-100 sm:pl-4">
                                 @foreach (array_slice($feeOptions, 0, 3) as $optPreview)
-                                    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold" style="background-color: #f5f3ff; color: #5b21b6; border: 1px solid #ede9fe;">
+                                    <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold" style="background-color: #f3e8ff; color: #3b0764; border: 1px solid #e9d5ff;">
                                         <span>{{ \Illuminate\Support\Str::limit($optPreview['level'], 22) }}:</span>
                                         <strong class="tabular-nums">{{ $optPreview['formatted_amount'] }}</strong>
                                     </span>
@@ -858,12 +858,12 @@
                                 </a>
                             @endif
                         @else
-                            <span class="inline-flex items-center gap-2 rounded-full bg-slate-100 border border-slate-200 px-6 py-3 text-xs sm:text-sm font-bold text-slate-500 cursor-not-allowed">
-                                <i class="fa-solid fa-lock text-amber-500"></i>
+                            <span class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-6 py-3 text-xs sm:text-sm font-bold text-purple-100 cursor-not-allowed">
+                                <i class="fa-solid fa-lock text-amber-400"></i>
                                 <span>Enrollment Locked</span>
                             </span>
                         @endif
-                        <a href="{{ route('landing.courses') }}" class="inline-flex items-center gap-2 rounded-full border border-purple-200 bg-white px-5 py-3 text-xs sm:text-sm font-bold transition hover:bg-purple-50" style="color: #6d28d9;">
+                        <a href="{{ route('landing.courses') }}" class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-3 text-xs sm:text-sm font-bold text-white transition hover:bg-white/20">
                             <i class="fa-solid fa-arrow-left text-xs"></i>
                             <span>Back to Courses</span>
                         </a>
