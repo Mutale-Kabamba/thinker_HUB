@@ -3,57 +3,72 @@
 
     <main class="overflow-x-clip">
         {{-- Full-Bleed Hero & Search Header --}}
-        <section class="w-full py-10 sm:py-14 border-b border-purple-100 text-center" style="background: radial-gradient(650px 260px at 50% 0%, rgba(139, 92, 246, 0.08), transparent 70%), #ffffff;">
+        <section class="w-full py-10 sm:py-14 border-b border-purple-100 text-center" style="background: radial-gradient(760px 280px at 50% 0%, rgba(124, 58, 237, 0.10), transparent 65%), radial-gradient(480px 220px at 85% 30%, rgba(16, 185, 129, 0.08), transparent 70%), radial-gradient(420px 220px at 15% 35%, rgba(249, 115, 22, 0.07), transparent 70%), #ffffff;">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #f97316;">Knowledge &amp; Opportunities Hub</p>
-                <h1 class="et-serif mt-3 text-3xl font-extrabold text-slate-900 sm:text-5xl leading-tight">
+                <span class="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.18em] text-orange-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
+                    Knowledge &amp; Opportunities Hub
+                </span>
+
+                <h1 class="mt-3.5 text-3xl font-extrabold text-slate-900 sm:text-5xl leading-tight">
                     Tips, Insights &amp; <span style="color: #7c3aed;">Opportunities</span>
                 </h1>
-                <p class="mx-auto mt-3.5 max-w-2xl text-slate-500 text-xs sm:text-sm leading-relaxed">
+                <p class="mx-auto mt-3.5 max-w-2xl text-slate-600 text-xs sm:text-sm leading-relaxed">
                     Discover practical tech tips, career opportunities, short articles, and curated video tutorials from our mentors.
                 </p>
 
-                {{-- Real-time Minimal & Clean Search Input --}}
-                <div class="mx-auto mt-7 max-w-xl relative">
+                {{-- Modern Tinted Search & Action Dock --}}
+                <div class="mx-auto mt-7 max-w-3xl rounded-3xl border border-purple-200/80 bg-[#f9f8fe] p-3.5 sm:p-4">
                     <div class="relative flex items-center">
+                        <span class="pointer-events-none absolute left-4 text-purple-500">
+                            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                        </span>
                         <input
                             type="text"
                             wire:model.live.debounce.300ms="search"
-                            placeholder="Search by keywords, title, or topic..."
-                            class="w-full rounded-full bg-purple-50/50 text-slate-900 placeholder-slate-400 px-6 py-3 border border-purple-200 focus:bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none text-sm font-medium transition-all duration-300"
+                            placeholder="Search by keywords, job role, tech stack, or topic..."
+                            class="w-full rounded-2xl bg-white text-slate-900 placeholder-slate-400 pl-10 pr-10 py-3 border border-purple-200 focus:border-purple-500 focus:outline-none text-sm font-medium transition-colors duration-200"
                         >
                         @if ($search !== '')
                             <button
                                 wire:click="resetSearch"
                                 type="button"
-                                class="absolute right-4 text-slate-400 hover:text-slate-700 transition-colors p-1"
+                                class="absolute right-3.5 text-slate-400 hover:text-slate-700 transition-colors p-1 cursor-pointer"
                                 title="Clear search"
                             >
                                 <i class="fa-solid fa-circle-xmark text-base"></i>
                             </button>
                         @endif
                     </div>
-                </div>
 
-                {{-- Submit / Register Contributor CTA Button --}}
-                <div class="mt-6 flex flex-wrap justify-center gap-3">
-                    @auth
+                    {{-- Action Buttons Row --}}
+                    <div class="mt-3 flex flex-wrap items-center justify-center gap-2.5">
                         <button
-                            wire:click="openSubmitModal"
+                            wire:click="openTrackModal"
                             type="button"
-                            class="et-btn-orange inline-flex items-center gap-2 px-6 py-2.5 text-xs font-bold cursor-pointer"
+                            class="inline-flex items-center gap-2 rounded-full border border-emerald-300 bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition cursor-pointer"
                         >
-                            <i class="fa-solid fa-plus"></i> Submit Resource / Opportunity
+                            <i class="fa-solid fa-magnifying-glass-chart"></i> Track Application
                         </button>
-                    @else
-                        <button
-                            wire:click="openRegisterModal"
-                            type="button"
-                            class="et-btn-orange inline-flex items-center gap-2 px-6 py-2.5 text-xs font-bold cursor-pointer"
-                        >
-                            <i class="fa-solid fa-user-plus"></i> Register to Submit (Blogger / Researcher / Employer)
-                        </button>
-                    @endauth
+
+                        @auth
+                            <button
+                                wire:click="openSubmitModal"
+                                type="button"
+                                class="et-btn-orange inline-flex items-center gap-2 px-6 py-2.5 text-xs font-bold cursor-pointer"
+                            >
+                                <i class="fa-solid fa-plus"></i> Submit Resource / Opportunity
+                            </button>
+                        @else
+                            <button
+                                wire:click="openRegisterModal"
+                                type="button"
+                                class="et-btn-orange inline-flex items-center gap-2 px-6 py-2.5 text-xs font-bold cursor-pointer"
+                            >
+                                <i class="fa-solid fa-user-plus"></i> Register to Submit (Blogger / Researcher / Employer)
+                            </button>
+                        @endauth
+                    </div>
                 </div>
 
                 {{-- Notice Banner --}}
@@ -1235,6 +1250,358 @@
                     >
                         Full Details <i class="fa-solid fa-arrow-right text-[10px]"></i>
                     </a>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Colorful Modern Track Application Modal --}}
+    @if ($showTrackModal)
+        <div
+            class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
+            wire:click.self="closeTrackModal"
+            @keydown.escape.window="$wire.closeTrackModal()"
+        >
+            <div class="bg-white w-full max-w-2xl rounded-3xl overflow-hidden relative max-h-[90vh] flex flex-col border border-purple-200">
+                {{-- Gradient Banner Header --}}
+                <div
+                    class="px-6 py-5 text-white relative overflow-hidden shrink-0"
+                    style="background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 52%, #047857 100%);"
+                >
+                    <div class="pointer-events-none absolute -right-10 -top-10 w-36 h-36 rounded-full border border-white/15 bg-white/5"></div>
+                    <div class="pointer-events-none absolute right-14 -bottom-8 w-24 h-24 rounded-full border border-white/10 bg-emerald-400/15"></div>
+
+                    <div class="relative flex items-start justify-between gap-4">
+                        <div>
+                            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 border border-white/25 px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-200">
+                                <i class="fa-solid fa-bolt"></i> Live Application Tracker
+                            </span>
+                            <h2 class="mt-2 text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                                Track Your Job Application
+                            </h2>
+                            <p class="text-xs text-purple-100/90 mt-1">
+                                Enter your confirmation reference code (e.g. <span class="font-mono font-bold text-amber-200">TH-2026-NRGQZS</span>) to view live review updates.
+                            </p>
+                        </div>
+
+                        <button
+                            wire:click="closeTrackModal"
+                            type="button"
+                            class="text-white/85 hover:text-white bg-white/15 hover:bg-white/25 border border-white/20 w-9 h-9 rounded-full flex items-center justify-center transition shrink-0 cursor-pointer"
+                            aria-label="Close tracker"
+                        >
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                {{-- Body --}}
+                <div class="p-5 sm:p-6 overflow-y-auto space-y-5 bg-[#fbfaff]">
+                    {{-- Lookup Bar Card --}}
+                    <form wire:submit.prevent="lookupApplication" class="rounded-2xl border border-purple-200/80 bg-white p-3">
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <div class="relative flex-1">
+                                <label for="hub-track-code-input" class="sr-only">Application Reference Code</label>
+                                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-purple-600">
+                                    <i class="fa-solid fa-ticket text-sm"></i>
+                                </span>
+                                <input
+                                    id="hub-track-code-input"
+                                    type="text"
+                                    wire:model="trackCode"
+                                    placeholder="TH-2026-NRGQZS"
+                                    class="w-full rounded-xl border border-purple-100 bg-purple-50/40 pl-10 pr-4 py-2.5 text-sm font-mono font-bold uppercase tracking-wider text-slate-900 placeholder-slate-400 focus:bg-white focus:border-purple-500 focus:outline-none"
+                                >
+                            </div>
+                            <button
+                                type="submit"
+                                wire:loading.attr="disabled"
+                                class="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold text-white transition cursor-pointer shrink-0 disabled:opacity-60"
+                                style="background: linear-gradient(135deg, #7c3aed 0%, #059669 100%);"
+                            >
+                                <span wire:loading.remove wire:target="lookupApplication">
+                                    <i class="fa-solid fa-magnifying-glass mr-1"></i> Check Status
+                                </span>
+                                <span wire:loading wire:target="lookupApplication">
+                                    Checking...
+                                </span>
+                            </button>
+                        </div>
+                    </form>
+
+                    @if ($trackError)
+                        <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-800 flex items-start gap-2.5">
+                            <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-circle-exclamation"></i>
+                            </span>
+                            <span class="pt-0.5">{{ $trackError }}</span>
+                        </div>
+                    @endif
+
+                    @if ($trackedApplication)
+                        @php
+                            $statusKey = (string) ($trackedApplication->status ?: 'submitted');
+                            $statusLabel = \App\Models\HubOpportunityApplication::STATUSES[$statusKey] ?? \Illuminate\Support\Str::headline($statusKey);
+                            $statusTheme = match ($statusKey) {
+                                'under_review' => [
+                                    'card' => 'border-amber-200 bg-amber-50/60',
+                                    'badge' => 'bg-amber-500 text-white border-amber-600',
+                                    'icon' => 'fa-solid fa-hourglass-half',
+                                    'note' => 'Your application is actively being reviewed by the hiring team.',
+                                ],
+                                'shortlisted' => [
+                                    'card' => 'border-purple-200 bg-purple-50/70',
+                                    'badge' => 'bg-purple-700 text-white border-purple-800',
+                                    'icon' => 'fa-solid fa-star',
+                                    'note' => 'Great news! You have been shortlisted for the next stage.',
+                                ],
+                                'interview' => [
+                                    'card' => 'border-indigo-200 bg-indigo-50/70',
+                                    'badge' => 'bg-indigo-700 text-white border-indigo-800',
+                                    'icon' => 'fa-solid fa-calendar-check',
+                                    'note' => 'Interview stage active. Watch your email or phone for scheduling updates.',
+                                ],
+                                'accepted' => [
+                                    'card' => 'border-emerald-200 bg-emerald-50/70',
+                                    'badge' => 'bg-emerald-600 text-white border-emerald-700',
+                                    'icon' => 'fa-solid fa-circle-check',
+                                    'note' => 'Congratulations! Your application has been accepted.',
+                                ],
+                                'rejected' => [
+                                    'card' => 'border-rose-200 bg-rose-50/70',
+                                    'badge' => 'bg-rose-600 text-white border-rose-700',
+                                    'icon' => 'fa-solid fa-circle-xmark',
+                                    'note' => 'This application was not selected to move forward. Thank you for applying.',
+                                ],
+                                default => [
+                                    'card' => 'border-sky-200 bg-sky-50/60',
+                                    'badge' => 'bg-sky-700 text-white border-sky-800',
+                                    'icon' => 'fa-solid fa-paper-plane',
+                                    'note' => 'Received cleanly. Waiting for initial review by the employer.',
+                                ],
+                            };
+                            $stepsOrder = ['submitted', 'under_review', 'shortlisted', 'interview', 'accepted'];
+                            $currentStepIndex = array_search($statusKey, $stepsOrder, true);
+                            $fieldLabels = [];
+                            if ($trackedApplication->post) {
+                                foreach ($trackedApplication->post->normalizedFormFields() as $f) {
+                                    $fieldLabels[$f['key']] = $f['label'];
+                                }
+                            }
+                            $answers = is_array($trackedApplication->answers) ? $trackedApplication->answers : [];
+                            $documents = is_array($trackedApplication->documents) ? $trackedApplication->documents : [];
+                        @endphp
+
+                        <div class="space-y-4">
+                            {{-- Colorful Hero Status Card --}}
+                            <div class="rounded-2xl border p-4 sm:p-5 {{ $statusTheme['card'] }}">
+                                <div class="flex flex-wrap items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="font-mono text-xs font-extrabold text-purple-900 bg-white border border-purple-200 px-2.5 py-0.5 rounded-lg">
+                                                {{ $trackedApplication->reference_code }}
+                                            </span>
+                                            @if ($trackedApplication->post?->extra['opportunity_type'] ?? null)
+                                                <span class="inline-flex items-center gap-1 rounded-full bg-white/90 border border-slate-200 px-2.5 py-0.5 text-[10px] font-bold text-slate-700">
+                                                    <i class="fa-solid fa-briefcase text-emerald-600 text-[9px]"></i>
+                                                    {{ $trackedApplication->post->extra['opportunity_type'] }}
+                                                </span>
+                                            @endif
+                                        </div>
+
+                                        <h3 class="mt-2.5 text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">
+                                            {{ $trackedApplication->post?->title ?? 'Submitted Opportunity' }}
+                                        </h3>
+
+                                        @if ($trackedApplication->post)
+                                            <p class="text-xs font-bold text-emerald-800 mt-1 flex flex-wrap items-center gap-1.5">
+                                                <span class="inline-flex items-center gap-1">
+                                                    <i class="fa-solid fa-building text-emerald-600 text-[11px]"></i>
+                                                    {{ $trackedApplication->post->extra['provider'] ?? 'Thinker HUB Employer' }}
+                                                </span>
+                                                @if (!empty($trackedApplication->post->extra['location']) || !empty($trackedApplication->post->extra['work_mode']))
+                                                    <span class="text-slate-400 font-normal">&middot;</span>
+                                                    <span class="text-slate-600 font-semibold">
+                                                        {{ $trackedApplication->post->extra['location'] ?? $trackedApplication->post->extra['work_mode'] }}
+                                                    </span>
+                                                @endif
+                                            </p>
+                                        @endif
+                                    </div>
+
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-extrabold shrink-0 {{ $statusTheme['badge'] }}">
+                                        <i class="{{ $statusTheme['icon'] }} text-[11px]"></i>
+                                        {{ $statusLabel }}
+                                    </span>
+                                </div>
+
+                                <p class="mt-3 text-xs font-medium text-slate-700 bg-white/80 border border-white rounded-xl px-3 py-2">
+                                    {{ $statusTheme['note'] }}
+                                </p>
+                            </div>
+
+                            {{-- Modern Connected Stage Stepper --}}
+                            @if ($statusKey !== 'rejected')
+                                <div class="rounded-2xl border border-slate-200 bg-white p-4">
+                                    <div class="grid grid-cols-5 gap-2">
+                                        @foreach ($stepsOrder as $idx => $stepKey)
+                                            @php
+                                                $isReached = $currentStepIndex !== false && $idx <= $currentStepIndex;
+                                                $isCurrent = $currentStepIndex === $idx;
+                                                $stepTitle = \App\Models\HubOpportunityApplication::STATUSES[$stepKey] ?? \Illuminate\Support\Str::headline($stepKey);
+                                            @endphp
+                                            <div class="flex flex-col items-center text-center">
+                                                <div class="flex items-center w-full justify-center mb-1.5">
+                                                    <span
+                                                        class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-extrabold border {{ $isCurrent ? 'bg-purple-700 text-white border-purple-700' : ($isReached ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-slate-100 text-slate-400 border-slate-200') }}"
+                                                    >
+                                                        @if ($isReached)
+                                                            <i class="fa-solid fa-check text-[9px]"></i>
+                                                        @else
+                                                            {{ $idx + 1 }}
+                                                        @endif
+                                                    </span>
+                                                </div>
+                                                <div class="w-full h-1 rounded-full {{ $isCurrent ? 'bg-purple-600' : ($isReached ? 'bg-emerald-500' : 'bg-slate-200') }}"></div>
+                                                <p class="mt-1.5 text-[10px] font-bold leading-tight {{ $isCurrent ? 'text-purple-800' : ($isReached ? 'text-emerald-800' : 'text-slate-400') }}">
+                                                    {{ $stepTitle }}
+                                                </p>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            {{-- 2-Column Bento Cards: Applicant & Timeline --}}
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div class="rounded-2xl border border-purple-200/80 bg-white p-4">
+                                    <div class="flex items-center gap-2.5 mb-2.5">
+                                        <span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-xs font-extrabold shrink-0">
+                                            {{ strtoupper(substr($trackedApplication->applicant_name, 0, 1)) }}
+                                        </span>
+                                        <div>
+                                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-purple-700">Applicant</p>
+                                            <p class="text-sm font-extrabold text-slate-900 leading-tight">{{ $trackedApplication->applicant_name }}</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-slate-600 flex items-center gap-1.5 truncate">
+                                        <i class="fa-regular fa-envelope text-purple-500 text-[11px]"></i>
+                                        <span class="truncate">{{ $trackedApplication->applicant_email }}</span>
+                                    </p>
+                                    @if ($trackedApplication->applicant_phone)
+                                        <p class="text-xs text-slate-600 mt-1 flex items-center gap-1.5">
+                                            <i class="fa-solid fa-phone text-purple-500 text-[10px]"></i>
+                                            {{ $trackedApplication->applicant_phone }}
+                                        </p>
+                                    @endif
+                                </div>
+
+                                <div class="rounded-2xl border border-orange-200/80 bg-white p-4">
+                                    <div class="flex items-center gap-2.5 mb-2.5">
+                                        <span class="w-8 h-8 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center text-xs shrink-0">
+                                            <i class="fa-regular fa-clock"></i>
+                                        </span>
+                                        <div>
+                                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-orange-700">Activity Timeline</p>
+                                            <p class="text-xs font-bold text-slate-900 leading-tight">Tracking History</p>
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-slate-700">
+                                        <span class="font-bold text-slate-900">Submitted:</span>
+                                        {{ $trackedApplication->created_at?->format('M j, Y · g:i A') }}
+                                    </p>
+                                    <p class="text-xs text-slate-700 mt-1">
+                                        <span class="font-bold text-slate-900">Updated:</span>
+                                        {{ ($trackedApplication->reviewed_at ?? $trackedApplication->updated_at)?->format('M j, Y · g:i A') }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            {{-- Submitted Answers --}}
+                            @if (count($answers) > 0)
+                                <div class="bg-white rounded-2xl border border-indigo-100 overflow-hidden">
+                                    <div class="px-4 py-2.5 border-b border-indigo-100 bg-indigo-50/70 flex items-center gap-2">
+                                        <i class="fa-solid fa-list-check text-indigo-600 text-xs"></i>
+                                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-900">Submitted Application Details</span>
+                                    </div>
+                                    <div class="divide-y divide-slate-100">
+                                        @foreach ($answers as $key => $val)
+                                            @php
+                                                $labelText = $fieldLabels[$key] ?? \Illuminate\Support\Str::headline((string) $key);
+                                                $displayVal = is_array($val) ? implode(', ', $val) : (string) $val;
+                                            @endphp
+                                            <div class="px-4 py-3 text-xs">
+                                                <p class="font-bold text-slate-500 text-[11px]">{{ $labelText }}</p>
+                                                @if (filter_var(trim($displayVal), FILTER_VALIDATE_URL))
+                                                    <a href="{{ trim($displayVal) }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-purple-50 border border-purple-200 px-2.5 py-1 text-purple-800 hover:bg-purple-100 font-bold break-all transition">
+                                                        <span>{{ trim($displayVal) }}</span>
+                                                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px] shrink-0"></i>
+                                                    </a>
+                                                @else
+                                                    <p class="mt-1 text-slate-800 whitespace-pre-line font-medium">{{ $displayVal !== '' ? $displayVal : '—' }}</p>
+                                                @endif
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            {{-- Uploaded Documents Grid --}}
+                            @if (count($documents) > 0)
+                                <div class="bg-white rounded-2xl border border-emerald-200/80 overflow-hidden">
+                                    <div class="px-4 py-2.5 border-b border-emerald-100 bg-emerald-50/70 flex items-center justify-between gap-2">
+                                        <span class="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-emerald-900">
+                                            <i class="fa-solid fa-paperclip text-emerald-600"></i>
+                                            Attached Documents ({{ count($documents) }})
+                                        </span>
+                                    </div>
+                                    <div class="p-3 grid sm:grid-cols-2 gap-2.5">
+                                        @foreach ($documents as $doc)
+                                            <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 flex items-center justify-between gap-2.5 text-xs">
+                                                <div class="flex items-center gap-2.5 min-w-0">
+                                                    <span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
+                                                        <i class="fa-regular fa-file-lines text-xs"></i>
+                                                    </span>
+                                                    <div class="min-w-0">
+                                                        <p class="font-bold text-slate-900 truncate">{{ $doc['label'] ?? 'Document' }}</p>
+                                                        <p class="text-[11px] text-slate-500 truncate">
+                                                            {{ $doc['original_name'] ?? basename((string) ($doc['path'] ?? 'file')) }}
+                                                            @if (!empty($doc['size']))
+                                                                &middot; {{ number_format(((int) $doc['size']) / 1024, 1) }} KB
+                                                            @endif
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 border border-emerald-200 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800 shrink-0">
+                                                    <i class="fa-solid fa-check"></i> Received
+                                                </span>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
+
+                            {{-- Footer Actions inside Result --}}
+                            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                                <button
+                                    wire:click="resetTrackedApplication"
+                                    type="button"
+                                    class="inline-flex items-center gap-1.5 rounded-full border border-purple-200 bg-white px-4 py-2 text-xs font-bold text-purple-800 hover:bg-purple-50 transition cursor-pointer"
+                                >
+                                    <i class="fa-solid fa-rotate-left text-[10px]"></i> Check another code
+                                </button>
+
+                                @if ($trackedApplication->post && $trackedApplication->post->is_published)
+                                    <a
+                                        href="{{ route('hub.show', $trackedApplication->post->slug) }}"
+                                        class="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-5 py-2 text-xs font-bold text-white hover:bg-purple-700 transition"
+                                    >
+                                        View Job Posting <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

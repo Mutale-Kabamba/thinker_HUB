@@ -5993,7 +5993,7 @@
                 overlay.id = 'hub-doc-preview-overlay';
                 overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,0.86);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:1rem;';
                 overlay.innerHTML = `
-                    <div data-panel style="width:100%;max-width:1280px;height:92vh;background:#ffffff;border-radius:1rem;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);">
+                    <div data-panel style="width:100%;max-width:1280px;height:92vh;background:#ffffff;border:1px solid #e2e8f0;border-radius:1rem;overflow:hidden;display:flex;flex-direction:column;">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0.85rem 1.25rem;background:#0f172a;color:#ffffff;border-bottom:1px solid #1e293b;">
                             <div style="min-width:0;flex:1;">
                                 <div data-title style="font-size:0.95rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
@@ -6036,7 +6036,7 @@
                 const img = document.createElement('img');
                 img.src = viewUrl;
                 img.alt = name;
-                img.style.cssText = 'max-width:96%;max-height:96%;object-fit:contain;border-radius:0.5rem;box-shadow:0 10px 25px rgba(0,0,0,0.18);';
+                img.style.cssText = 'max-width:96%;max-height:96%;object-fit:contain;border-radius:0.5rem;';
                 stage.appendChild(img);
             } else {
                 const iframe = document.createElement('iframe');

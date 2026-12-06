@@ -74,7 +74,7 @@
     $instructorRoleLabel = $course->code ?: 'Instructor';
 @endphp
 
-<article class="group bg-white rounded-3xl p-4 border border-slate-100 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between" style="box-shadow: 0 12px 32px -14px rgba(30, 27, 75, 0.08);">
+<article class="group bg-white rounded-3xl p-4 border border-slate-200/80 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between">
     <div>
         {{-- Course Thumbnail --}}
         <div class="relative h-44 sm:h-48 overflow-hidden rounded-2xl bg-purple-50">

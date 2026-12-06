@@ -132,9 +132,6 @@
 
         .hub-public main article:hover {
             transform: translate3d(0, -3px, 0);
-            box-shadow:
-                0 14px 28px -8px rgba(10, 45, 39, 0.08),
-                0 4px 10px -3px rgba(10, 45, 39, 0.04);
             border-color: rgba(13, 148, 136, 0.32);
         }
 
@@ -192,7 +189,6 @@
 
         .hub-public-header.is-scrolled {
             background-color: rgba(255, 255, 255, 0.96);
-            box-shadow: 0 8px 24px -6px rgba(10, 45, 39, 0.07);
             border-bottom-color: rgba(203, 213, 225, 0.85);
         }
 
