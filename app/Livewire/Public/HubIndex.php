@@ -2,12 +2,14 @@
 
 namespace App\Livewire\Public;
 
+use App\Models\HubOpportunityApplication;
 use App\Models\HubPost;
 use App\Models\Media;
 use App\Models\Opportunity;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
@@ -30,6 +32,12 @@ class HubIndex extends Component
     // Modals visibility
     public bool $showSubmitModal = false;
     public bool $showRegisterModal = false;
+    public bool $showTrackModal = false;
+
+    // Application status tracker
+    public string $trackCode = '';
+    public ?string $trackError = null;
+    public ?int $trackedApplicationId = null;
 
     // Contributor Registration Form
     public string $regName = '';
@@ -90,6 +98,56 @@ class HubIndex extends Component
         if (request()->boolean('register') || request()->query('action') === 'register' || request()->boolean('registerModal')) {
             $this->openRegisterModal();
         }
+
+        $trackQuery = trim((string) request()->query('track', ''));
+        if ($trackQuery !== '') {
+            $this->trackCode = $trackQuery;
+            $this->showTrackModal = true;
+            $this->lookupApplication();
+        }
+    }
+
+    public function openTrackModal(): void
+    {
+        $this->trackError = null;
+        $this->showTrackModal = true;
+    }
+
+    public function closeTrackModal(): void
+    {
+        $this->showTrackModal = false;
+    }
+
+    public function resetTrackedApplication(): void
+    {
+        $this->trackCode = '';
+        $this->trackError = null;
+        $this->trackedApplicationId = null;
+    }
+
+    public function lookupApplication(): void
+    {
+        $this->trackError = null;
+        $this->trackedApplicationId = null;
+
+        $normalizedCode = Str::upper(trim($this->trackCode));
+        if ($normalizedCode === '') {
+            $this->trackError = 'Please enter your application reference code (e.g. TH-2026-XXXXXX).';
+            return;
+        }
+
+        $this->trackCode = $normalizedCode;
+
+        $application = HubOpportunityApplication::query()
+            ->whereRaw('UPPER(reference_code) = ?', [$normalizedCode])
+            ->first();
+
+        if (! $application) {
+            $this->trackError = "No application found for code \"{$normalizedCode}\". Please check your confirmation email and try again.";
+            return;
+        }
+
+        $this->trackedApplicationId = $application->id;
     }
 
 
@@ -637,6 +695,8 @@ class HubIndex extends Component
     {
         $posts = HubPost::query()
             ->with(['author', 'media'])
+            ->withAvg('ratings', 'rating')
+            ->withCount(['reactions', 'ratings'])
             ->published()
             ->search($this->search)
             ->type($this->type)
@@ -647,11 +707,15 @@ class HubIndex extends Component
 
         $categories = HubPost::categoryOptions();
         $activeVideo = $this->activeVideoId ? HubPost::with('media')->find($this->activeVideoId) : null;
+        $trackedApplication = $this->trackedApplicationId
+            ? HubOpportunityApplication::with('post')->find($this->trackedApplicationId)
+            : null;
 
         return view('livewire.public.hub-index', [
             'posts' => $posts,
             'categories' => $categories,
             'activeVideo' => $activeVideo,
+            'trackedApplication' => $trackedApplication,
         ])->layout('layouts.public', [
             'title' => 'Knowledge & Opportunities Hub',
         ]);

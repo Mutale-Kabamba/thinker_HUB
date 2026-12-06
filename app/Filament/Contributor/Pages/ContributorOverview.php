@@ -2,6 +2,7 @@
 
 namespace App\Filament\Contributor\Pages;
 
+use App\Models\HubOpportunityApplication;
 use App\Models\HubPost;
 use Filament\Pages\Page;
 
@@ -49,6 +50,8 @@ class ContributorOverview extends Page
 
     public int $totalViews = 0;
 
+    public int $totalApplications = 0;
+
     public array $recentPosts = [];
 
     public string $roleTitle = 'Contributor';
@@ -88,8 +91,14 @@ class ContributorOverview extends Page
         $this->publishedPosts = (clone $postsQuery)->published()->count();
         $this->pendingPosts = (clone $postsQuery)->where('is_published', false)->count();
         $this->totalViews = (int) (clone $postsQuery)->sum('views_count');
+        $this->totalApplications = $user->isEmployer()
+            ? HubOpportunityApplication::query()
+                ->whereHas('post', fn ($q) => $q->where('author_id', $user->id))
+                ->count()
+            : 0;
 
         $this->recentPosts = (clone $postsQuery)
+            ->withCount('applications')
             ->latest()
             ->limit(10)
             ->get(['id', 'title', 'slug', 'type', 'category', 'is_published', 'views_count', 'published_at', 'created_at'])
@@ -101,6 +110,7 @@ class ContributorOverview extends Page
                 'category' => $post->category,
                 'is_published' => $post->is_published,
                 'views_count' => $post->views_count,
+                'applications_count' => (int) ($post->applications_count ?? 0),
                 'created_at' => $post->created_at?->format('M d, Y') ?? 'N/A',
             ])
             ->toArray();

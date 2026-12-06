@@ -36,14 +36,14 @@
     @include('partials.public-header')
 
     <main class="overflow-x-clip">
-        {{-- Full-Bleed Page Hero --}}
-        <section class="w-full py-10 sm:py-14 border-b border-purple-100 text-center" style="background: radial-gradient(650px 260px at 50% 0%, rgba(139, 92, 246, 0.08), transparent 70%), #ffffff;">
+        {{-- Full-Bleed Dark Purple Page Hero --}}
+        <section class="hub-dark-hero w-full py-12 sm:py-16 text-center text-white">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #f97316;">Curated Catalog</p>
-                <h1 class="et-serif mt-3 text-3xl font-extrabold text-slate-900 sm:text-5xl">
-                    Explore Our <span style="color: #7c3aed;">Popular Courses</span>
+                <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #fb923c;">Curated Catalog</p>
+                <h1 class="mt-3 text-3xl font-extrabold text-white sm:text-5xl">
+                    Explore Our <span style="color: #fb923c;">Popular Courses</span>
                 </h1>
-                <p class="mx-auto mt-3.5 max-w-2xl text-xs sm:text-sm text-slate-500 leading-relaxed">
+                <p class="mx-auto mt-3.5 max-w-2xl text-xs sm:text-sm text-purple-100/85 leading-relaxed">
                     Find tutor-created courses and interactive SCORM tracks, choose what fits your goals, and enroll with confidence.
                 </p>
             </div>
@@ -53,7 +53,7 @@
         <section id="courses-catalog" class="w-full py-10 sm:py-14" style="background-color: #f9f8fe;">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     @if (! empty($activePromoFilter))
-                        <div class="mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl p-4 sm:px-6 border" style="background: linear-gradient(135deg, #5b21b6 0%, #7c3aed 100%); color: #ffffff; border-color: rgba(255,255,255,0.2);">
+                        <div class="mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-2xl p-4 sm:px-6 border" style="background: linear-gradient(135deg, #2e1065 0%, #3b0764 100%); color: #ffffff; border-color: rgba(255,255,255,0.2);">
                             <div class="flex flex-wrap items-center gap-3">
                                 <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-black uppercase tracking-wider" style="background-color: #f97316; color: #ffffff;">
                                     <i class="fa-solid fa-tag text-[10px]"></i>
@@ -164,23 +164,23 @@
                                 </div>
 
                                 <div class="grid grid-cols-4 sm:flex items-center gap-0.5 sm:gap-1.5 bg-[#efecfb] sm:bg-transparent p-1 sm:p-0 rounded-xl sm:rounded-none">
-                                    <button type="button" @click="filter = 'all'" :class="filter === 'all' ? 'bg-white sm:bg-[#7c3aed] text-[#7c3aed] sm:text-white shadow-2xs sm:border-[#7c3aed]' : 'text-slate-600 sm:bg-slate-50 sm:text-slate-700 sm:border-slate-200 sm:hover:border-purple-300'" class="px-1.5 sm:px-3 py-1.5 sm:py-1.5 rounded-lg sm:rounded-full sm:border text-[11px] sm:text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1">
+                                    <button type="button" @click="filter = 'all'" :class="filter === 'all' ? 'bg-white sm:bg-[#3b0764] text-[#3b0764] sm:text-white sm:border-[#3b0764]' : 'text-slate-600 sm:bg-slate-50 sm:text-slate-700 sm:border-slate-200 sm:hover:border-purple-300'" class="px-1.5 sm:px-3 py-1.5 sm:py-1.5 rounded-lg sm:rounded-full sm:border text-[11px] sm:text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1">
                                         <span>All</span> <span class="opacity-65 font-semibold tabular-nums" x-text="meta.length"></span>
                                     </button>
-                                    <button type="button" @click="filter = 'free'" :class="filter === 'free' ? 'bg-white sm:bg-[#7c3aed] text-[#7c3aed] sm:text-white shadow-2xs sm:border-[#7c3aed]' : 'text-slate-600 sm:bg-slate-50 sm:text-slate-700 sm:border-slate-200 sm:hover:border-purple-300'" class="px-1.5 sm:px-3 py-1.5 sm:py-1.5 rounded-lg sm:rounded-full sm:border text-[11px] sm:text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1">
+                                    <button type="button" @click="filter = 'free'" :class="filter === 'free' ? 'bg-white sm:bg-[#3b0764] text-[#3b0764] sm:text-white sm:border-[#3b0764]' : 'text-slate-600 sm:bg-slate-50 sm:text-slate-700 sm:border-slate-200 sm:hover:border-purple-300'" class="px-1.5 sm:px-3 py-1.5 sm:py-1.5 rounded-lg sm:rounded-full sm:border text-[11px] sm:text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1">
                                         <span>Free</span> <span class="opacity-65 font-semibold tabular-nums" x-text="meta.filter(m => m.free).length"></span>
                                     </button>
-                                    <button type="button" @click="filter = 'paid'" :class="filter === 'paid' ? 'bg-white sm:bg-[#7c3aed] text-[#7c3aed] sm:text-white shadow-2xs sm:border-[#7c3aed]' : 'text-slate-600 sm:bg-slate-50 sm:text-slate-700 sm:border-slate-200 sm:hover:border-purple-300'" class="px-1.5 sm:px-3 py-1.5 sm:py-1.5 rounded-lg sm:rounded-full sm:border text-[11px] sm:text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1">
+                                    <button type="button" @click="filter = 'paid'" :class="filter === 'paid' ? 'bg-white sm:bg-[#3b0764] text-[#3b0764] sm:text-white sm:border-[#3b0764]' : 'text-slate-600 sm:bg-slate-50 sm:text-slate-700 sm:border-slate-200 sm:hover:border-purple-300'" class="px-1.5 sm:px-3 py-1.5 sm:py-1.5 rounded-lg sm:rounded-full sm:border text-[11px] sm:text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1">
                                         <span>Paid</span> <span class="opacity-65 font-semibold tabular-nums" x-text="meta.filter(m => !m.free).length"></span>
                                     </button>
-                                    <button type="button" @click="filter = 'open'" :class="filter === 'open' ? 'bg-white sm:bg-[#f97316] text-[#f97316] sm:text-white shadow-2xs sm:border-[#f97316]' : 'text-slate-600 sm:bg-slate-50 sm:text-slate-700 sm:border-slate-200 sm:hover:border-orange-300'" class="px-1.5 sm:px-3 py-1.5 sm:py-1.5 rounded-lg sm:rounded-full sm:border text-[11px] sm:text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1">
+                                    <button type="button" @click="filter = 'open'" :class="filter === 'open' ? 'bg-white sm:bg-[#f97316] text-[#f97316] sm:text-white sm:border-[#f97316]' : 'text-slate-600 sm:bg-slate-50 sm:text-slate-700 sm:border-slate-200 sm:hover:border-orange-300'" class="px-1.5 sm:px-3 py-1.5 sm:py-1.5 rounded-lg sm:rounded-full sm:border text-[11px] sm:text-xs font-bold transition cursor-pointer inline-flex items-center justify-center gap-1">
                                         <span>Open</span> <span class="opacity-65 font-semibold tabular-nums" x-text="meta.filter(m => m.open).length"></span>
                                     </button>
                                 </div>
                             </div>
                         @endif
 
-                        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
                             @forelse ($courses as $course)
                                 <div x-show="matchesCourse({{ (int) $course->id }})" :style="'order:' + orderOfCourse({{ (int) $course->id }})" class="flex flex-col">
                                     @include('partials.edtech-course-card', [
@@ -193,7 +193,7 @@
                                 </div>
                             @empty
                                 <div class="col-span-full py-20 text-center border-2 border-dashed border-purple-200 rounded-3xl bg-white">
-                                    <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3" style="background-color: #f5f3ff; color: #7c3aed;">
+                                    <div class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3" style="background-color: #f3e8ff; color: #3b0764;">
                                         <i class="fa-solid fa-book-open text-xl"></i>
                                     </div>
                                     <p class="text-slate-500 font-semibold text-sm">No active courses available yet.</p>
@@ -203,7 +203,7 @@
                             @if ($courses->isNotEmpty())
                                 <div x-show="filteredCount === 0" x-cloak class="col-span-full py-12 text-center border-2 border-dashed border-purple-200 rounded-3xl bg-white space-y-3">
                                     <p class="text-slate-700 font-bold text-sm">No courses match your search or selected filter.</p>
-                                    <button type="button" @click="resetCatalog()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#7c3aed] text-white text-xs font-bold cursor-pointer">
+                                    <button type="button" @click="resetCatalog()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#3b0764] text-white text-xs font-bold cursor-pointer">
                                         Reset Filters
                                     </button>
                                 </div>
@@ -232,8 +232,8 @@
         <section class="w-full py-12 lg:py-16 border-t border-purple-100" style="background-color: #f9f8fe;">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-6 text-center lg:text-left">
                 <div class="max-w-xl">
-                    <h2 class="et-serif text-2xl lg:text-3xl font-extrabold leading-tight text-slate-900">
-                        Learn new skills or launch the <span style="color: #7c3aed;">course you want to teach.</span>
+                    <h2 class="text-2xl lg:text-3xl font-extrabold leading-tight text-slate-900">
+                        Learn new skills or launch the <span style="color: #3b0764;">course you want to teach.</span>
                     </h2>
                     <p class="mt-2.5 text-xs sm:text-sm text-slate-500">Choose a curated course to upskill, or apply as an instructor to publish and manage your own course.</p>
                 </div>

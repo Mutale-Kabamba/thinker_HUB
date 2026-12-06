@@ -59,11 +59,11 @@
     ]);
 
     $palettes = [
-        ['playBg' => '#10b981', 'pillBg' => '#7c3aed', 'pillText' => '#ffffff'],
+        ['playBg' => '#10b981', 'pillBg' => '#3b0764', 'pillText' => '#ffffff'],
         ['playBg' => '#06b6d4', 'pillBg' => '#f97316', 'pillText' => '#ffffff'],
-        ['playBg' => '#8b5cf6', 'pillBg' => '#7c3aed', 'pillText' => '#ffffff'],
-        ['playBg' => '#a855f7', 'pillBg' => '#f97316', 'pillText' => '#ffffff'],
-        ['playBg' => '#f97316', 'pillBg' => '#7c3aed', 'pillText' => '#ffffff'],
+        ['playBg' => '#4c1d95', 'pillBg' => '#3b0764', 'pillText' => '#ffffff'],
+        ['playBg' => '#4c1d95', 'pillBg' => '#f97316', 'pillText' => '#ffffff'],
+        ['playBg' => '#f97316', 'pillBg' => '#3b0764', 'pillText' => '#ffffff'],
         ['playBg' => '#3b82f6', 'pillBg' => '#f97316', 'pillText' => '#ffffff'],
     ];
     $accent = $palettes[$cardIndex % count($palettes)];
@@ -74,7 +74,7 @@
     $instructorRoleLabel = $course->code ?: 'Instructor';
 @endphp
 
-<article class="group bg-white rounded-3xl p-4 border border-slate-100 hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between" style="box-shadow: 0 12px 32px -14px rgba(30, 27, 75, 0.08);">
+<article class="group bg-white rounded-3xl p-5 border border-slate-200/85 hover:border-[#4c1d95] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between">
     <div>
         {{-- Course Thumbnail --}}
         <div class="relative h-44 sm:h-48 overflow-hidden rounded-2xl bg-purple-50">
@@ -82,16 +82,16 @@
                 <img src="{{ $courseImage }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="{{ $course->title }} image">
             </a>
 
-            <div class="absolute top-2.5 left-2.5 flex flex-wrap items-center gap-1.5 max-w-[65%]">
+            <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 max-w-[65%]">
                 @if ($promoBadge)
-                    <a href="{{ $courseShowUrl }}?promo={{ urlencode($promoBadge['code']) }}" class="inline-flex items-center gap-1 text-[10px] font-black px-2.5 py-0.5 rounded-full border shadow-xs" style="background-color: #f97316; color: #ffffff; border-color: #ea580c;" title="Use promo code {{ $promoBadge['code'] }} for {{ $promoBadge['discount'] }}">
+                    <a href="{{ $courseShowUrl }}?promo={{ urlencode($promoBadge['code']) }}" class="inline-flex items-center gap-1 text-[10px] font-black px-2.5 py-1 rounded-full border" style="background-color: #f97316; color: #ffffff; border-color: #ea580c;" title="Use promo code {{ $promoBadge['code'] }} for {{ $promoBadge['discount'] }}">
                         <i class="{{ $promoBadge['icon'] }} text-[9px]" style="color: #fef08a;"></i>
                         <span>{{ $promoBadge['label'] }}</span>
                     </a>
                 @elseif (! empty($badge['label']))
-                    <span class="inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-xs px-2.5 py-0.5 text-[10px] font-extrabold text-slate-800 shadow-xs">
+                    <span class="inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-xs px-2.5 py-1 text-[10px] font-extrabold text-slate-800">
                         @if (! empty($badge['icon']))
-                            <i class="{{ $badge['icon'] }} text-[9px]" style="color: #7c3aed;"></i>
+                            <i class="{{ $badge['icon'] }} text-[9px]" style="color: #3b0764;"></i>
                         @endif
                         <span>{{ $badge['label'] }}</span>
                     </span>
@@ -99,32 +99,21 @@
             </div>
 
             {{-- High-Contrast Top-Right Price Pill --}}
-            <div class="absolute top-2.5 right-2.5">
+            <div class="absolute top-3 right-3">
                 @if ($startingFee > 0)
-                    <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold tabular-nums shadow-sm" style="background-color: #ffffff; color: #5b21b6; border: 1.5px solid #ddd6fe;">
+                    <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold tabular-nums" style="background-color: #ffffff; color: #3b0764; border: 1px solid #e9d5ff;">
                         {{ $hasMultipleOptions ? 'From ' : '' }}K{{ number_format($startingFee, 0) }}
                     </span>
                 @elseif ($isFreeCourse || $isOpenEnrollment)
-                    <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold shadow-sm" style="background-color: #ecfdf5; color: #047857; border: 1.5px solid #a7f3d0;">
+                    <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-extrabold" style="background-color: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">
                         Free
                     </span>
                 @endif
             </div>
-
-            @if ($promoBadge)
-                <a href="{{ $courseShowUrl }}?promo={{ urlencode($promoBadge['code']) }}" class="hub-promo-strip absolute bottom-2 left-2.5 right-2.5 flex items-center justify-between gap-2 rounded-xl px-2.5 py-1 text-[10px] text-white" style="background: rgba(76, 29, 149, 0.92);">
-                    <span class="font-bold flex items-center gap-1 truncate" style="color: #fde047;">
-                        <i class="fa-solid fa-bolt text-[9px]"></i> {{ $promoBadge['discount'] }}
-                    </span>
-                    <span class="font-mono font-extrabold tracking-wider px-1.5 py-0.5 rounded text-[9px] shrink-0" style="background-color: rgba(255,255,255,0.16); color: #fde047;">
-                        CODE: {{ $promoBadge['code'] }}
-                    </span>
-                </a>
-            @endif
         </div>
 
         {{-- Lesson Pill + Star Rating Row --}}
-        <div class="px-1 pt-4 pb-1">
+        <div class="pt-4 pb-1">
             <div class="flex items-center justify-between gap-2">
                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500">
                     <span class="inline-flex h-5 w-5 items-center justify-center rounded-full text-white text-[8px]" style="background-color: {{ $accent['playBg'] }};">
@@ -141,14 +130,14 @@
             </div>
 
             {{-- Course Title --}}
-            <h3 class="et-serif mt-3 text-base sm:text-[17px] font-bold text-slate-900 group-hover:text-purple-700 transition-colors leading-snug line-clamp-2" title="{{ $fullTitle }}">
+            <h3 class="mt-3 text-[17px] font-bold text-slate-900 group-hover:text-[#3b0764] transition-colors leading-[1.35] min-h-[2.95rem] line-clamp-2" title="{{ $fullTitle }}">
                 <a href="{{ $courseShowUrl }}">
                     {{ $displayTitle }}
                 </a>
             </h3>
 
             @if ($course->isOngoing() && $course->activeIntake)
-                <p class="mt-1.5 text-[11px] font-semibold" style="color: #7c3aed;">
+                <p class="mt-1.5 text-[11px] font-semibold" style="color: #4c1d95;">
                     <i class="fa-regular fa-calendar-check mr-1 text-[10px]"></i>
                     Intake: {{ $course->activeIntake->name }}
                 </p>
@@ -156,16 +145,16 @@
 
             {{-- Instructor Mini Row --}}
             <div class="mt-3 flex items-center gap-2 min-w-0">
-                <div class="h-7 w-7 shrink-0 rounded-full overflow-hidden bg-purple-100 flex items-center justify-center border border-purple-200/60">
+                <div class="h-7 w-7 shrink-0 rounded-full overflow-hidden flex items-center justify-center border border-purple-200/70" style="background-color: #f3e8ff;">
                     @if ($instructorAvatar)
                         <img src="{{ $instructorAvatar }}" loading="lazy" decoding="async" alt="{{ $instructorName }}" class="h-full w-full object-cover" onerror="this.style.display='none'">
                     @else
-                        <span class="text-[10px] font-extrabold" style="color: #6d28d9;">{{ strtoupper(substr((string) $instructorName, 0, 2)) }}</span>
+                        <span class="text-[10px] font-extrabold" style="color: #3b0764;">{{ strtoupper(substr((string) $instructorName, 0, 2)) }}</span>
                     @endif
                 </div>
-                <div class="min-w-0 text-[11px] text-slate-500 truncate">
+                <div class="min-w-0 text-[12px] text-slate-500 truncate">
                     @if ($primaryInstructor)
-                        <a href="{{ route('landing.instructors.show', ['instructor' => $primaryInstructor->id, 'slug' => \Illuminate\Support\Str::slug($primaryInstructor->name ?: (string) $primaryInstructor->id)]) }}" class="font-bold text-slate-700 hover:text-purple-700 transition">
+                        <a href="{{ route('landing.instructors.show', ['instructor' => $primaryInstructor->id, 'slug' => \Illuminate\Support\Str::slug($primaryInstructor->name ?: (string) $primaryInstructor->id)]) }}" class="font-bold text-slate-700 hover:text-[#3b0764] transition">
                             {{ $instructorName }}
                         </a>
                     @else
@@ -179,26 +168,26 @@
     </div>
 
     {{-- Prominent Amount + Enroll Footer Bar --}}
-    <div class="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 px-1">
+    <div class="mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
         <div class="min-w-0">
             @if ($startingFee > 0)
                 <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 leading-none">
                     {{ $hasMultipleOptions ? 'Starting From' : 'Course Fee' }}
                 </span>
-                <span class="mt-1 inline-block text-lg sm:text-xl font-extrabold tabular-nums leading-none" style="color: #7c3aed;">
+                <span class="mt-1 inline-block text-lg sm:text-xl font-extrabold tabular-nums leading-none" style="color: #3b0764;">
                     K{{ number_format($startingFee, 0) }}
                 </span>
             @else
                 <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 leading-none">Course Fee</span>
-                <span class="mt-1 inline-block text-lg font-extrabold leading-none" style="color: #10b981;">Free</span>
+                <span class="mt-1 inline-block text-lg font-extrabold leading-none" style="color: #059669;">Free</span>
             @endif
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
             <a
                 href="{{ $courseShowUrl }}"
-                class="inline-flex items-center justify-center rounded-full border border-purple-200 bg-purple-50/50 px-3 py-1.5 text-[11px] font-bold hover:bg-purple-100 transition"
-                style="color: #6d28d9;"
+                class="inline-flex items-center justify-center rounded-full border border-purple-200 bg-purple-50/60 px-3 py-1.5 text-[11px] font-bold hover:bg-purple-100 transition"
+                style="color: #3b0764;"
             >
                 Details
             </a>
@@ -208,7 +197,7 @@
                         type="button"
                         onclick="window.openCourseOptionModal(@js($courseModalData))"
                         @click.prevent="window.openCourseOptionModal(@js($courseModalData))"
-                        class="inline-flex items-center justify-center rounded-full px-4 py-1.5 text-[11px] font-bold transition hover:opacity-90 cursor-pointer shadow-xs"
+                        class="inline-flex items-center justify-center rounded-full px-4 py-1.5 text-[11px] font-bold transition hover:opacity-90 cursor-pointer"
                         style="background-color: {{ $accent['pillBg'] }}; color: {{ $accent['pillText'] }};"
                     >
                         Enroll
@@ -216,7 +205,7 @@
                 @else
                     <a
                         href="{{ $startingFee > 0 ? route('checkout.show', $singleOptionParams) : route('register', ['course' => $course->id]) }}"
-                        class="inline-flex items-center justify-center rounded-full px-4 py-1.5 text-[11px] font-bold transition hover:opacity-90 shadow-xs"
+                        class="inline-flex items-center justify-center rounded-full px-4 py-1.5 text-[11px] font-bold transition hover:opacity-90"
                         style="background-color: {{ $accent['pillBg'] }}; color: {{ $accent['pillText'] }};"
                     >
                         {{ $startingFee > 0 ? 'Enroll' : 'Enroll Free' }}

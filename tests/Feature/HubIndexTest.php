@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Livewire\Public\HubIndex;
 use App\Livewire\Public\HubShow;
+use App\Models\HubOpportunityApplication;
 use App\Models\HubPost;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -438,5 +439,152 @@ class HubIndexTest extends TestCase
         $user = User::where('email', 'custom@pro.com')->first();
         $this->assertNotNull($user);
         $this->assertEquals('Quantum Computing Architecture', $user->specialty);
+    }
+
+    public function test_cards_render_images_without_key_takeaway_and_differentiate_types(): void
+    {
+        $author = User::factory()->create(['name' => 'Mutale Author']);
+
+        $blog = HubPost::create([
+            'title' => 'Scaling Laravel Queues in Production',
+            'slug' => 'scaling-laravel-queues',
+            'type' => 'blog',
+            'category' => 'Technology',
+            'excerpt' => 'Practical queue worker sizing notes.',
+            'content' => '<p>Keep workers fast and predictable with Horizon metrics.</p>',
+            'is_published' => true,
+            'author_id' => $author->id,
+        ]);
+
+        $tip = HubPost::create([
+            'title' => 'Prevent N+1 Queries With Eager Loading',
+            'slug' => 'prevent-n-plus-one',
+            'type' => 'tip_trick',
+            'category' => 'Programming',
+            'excerpt' => 'Load relations upfront.',
+            'code_snippet' => 'HubPost::with([\'author\', \'media\'])->get();',
+            'is_published' => true,
+            'author_id' => $author->id,
+        ]);
+
+        $opportunity = HubPost::create([
+            'title' => 'Junior Cloud Support Specialist',
+            'slug' => 'junior-cloud-support',
+            'type' => 'opportunity',
+            'category' => 'Career',
+            'excerpt' => 'Support African engineering teams.',
+            'extra' => [
+                'opportunity_type' => 'Job Opening',
+                'provider' => 'ZedCloud Systems',
+                'work_mode' => 'Hybrid',
+                'location' => 'Lusaka, Zambia',
+                'compensation' => 'ZMW 18,000/mo',
+                'application_mode' => 'platform_form',
+            ],
+            'is_published' => true,
+            'author_id' => $author->id,
+        ]);
+
+        $this->assertNotEmpty($blog->card_image_url);
+        $this->assertNotEmpty($tip->card_image_url);
+        $this->assertNotEmpty($opportunity->card_image_url);
+
+        Livewire::test(HubIndex::class)
+            ->assertDontSee('Key Takeaway:')
+            ->assertSee($blog->card_image_url)
+            ->assertSee($tip->card_image_url)
+            ->assertSee($opportunity->card_image_url)
+            ->assertSee('Read Article')
+            ->assertSee('View Tip')
+            ->assertSee('Includes Code')
+            ->assertSee('View & Apply')
+            ->assertSee('ZedCloud Systems')
+            ->assertSee('ZMW 18,000/mo');
+    }
+
+    public function test_applicant_can_track_application_by_reference_code(): void
+    {
+        $employer = User::factory()->create(['role' => 'employer', 'is_active' => true]);
+
+        $job = HubPost::create([
+            'title' => 'Graduate Laravel Developer',
+            'slug' => 'graduate-laravel-developer',
+            'type' => 'opportunity',
+            'category' => 'Career',
+            'is_published' => true,
+            'author_id' => $employer->id,
+            'extra' => [
+                'opportunity_type' => 'Graduate Program',
+                'provider' => 'ZedCloud Systems',
+                'location' => 'Lusaka, Zambia',
+                'work_mode' => 'Hybrid',
+                'application_mode' => 'platform_form',
+                'form_fields' => [
+                    ['label' => 'GitHub Profile', 'type' => 'url', 'required' => true],
+                ],
+            ],
+        ]);
+
+        $application = HubOpportunityApplication::create([
+            'hub_post_id' => $job->id,
+            'reference_code' => 'TH-2026-TRACK1',
+            'applicant_name' => 'Mutale Kabamba',
+            'applicant_email' => 'mutale@example.com',
+            'applicant_phone' => '+260977112233',
+            'answers' => [
+                'github_profile' => 'https://github.com/mutale-dev',
+            ],
+            'documents' => [
+                [
+                    'label' => 'CV / Resume',
+                    'key' => 'cv_resume',
+                    'original_name' => 'Mutale_CV.pdf',
+                    'size' => 102400,
+                    'path' => 'hub-applications/Mutale_CV.pdf',
+                ],
+            ],
+            'status' => 'shortlisted',
+            'reviewer_notes' => 'Confidential internal interview panel note',
+            'reviewed_at' => now(),
+        ]);
+
+        Livewire::test(HubIndex::class)
+            ->assertSee('Track Application')
+            ->call('openTrackModal')
+            ->assertSet('showTrackModal', true)
+            ->set('trackCode', ' th-2026-track1 ')
+            ->call('lookupApplication')
+            ->assertSet('trackedApplicationId', $application->id)
+            ->assertSet('trackCode', 'TH-2026-TRACK1')
+            ->assertSee('Graduate Laravel Developer')
+            ->assertSee('ZedCloud Systems')
+            ->assertSee('Mutale Kabamba')
+            ->assertSee('Shortlisted')
+            ->assertSee('GitHub Profile')
+            ->assertSee('https://github.com/mutale-dev')
+            ->assertSee('CV / Resume')
+            ->assertSee('Mutale_CV.pdf')
+            ->assertDontSee('Confidential internal interview panel note');
+
+        // Direct query param support (?track=CODE)
+        $this->get('/hub?track=TH-2026-TRACK1')
+            ->assertOk()
+            ->assertSee('TH-2026-TRACK1')
+            ->assertSee('Shortlisted')
+            ->assertSee('Graduate Laravel Developer');
+    }
+
+    public function test_track_application_handles_missing_and_invalid_reference_codes(): void
+    {
+        Livewire::test(HubIndex::class)
+            ->call('openTrackModal')
+            ->set('trackCode', '   ')
+            ->call('lookupApplication')
+            ->assertSet('trackedApplicationId', null)
+            ->assertSee('Please enter your application reference code')
+            ->set('trackCode', 'TH-2026-NOTFND')
+            ->call('lookupApplication')
+            ->assertSet('trackedApplicationId', null)
+            ->assertSee('No application found for code');
     }
 }

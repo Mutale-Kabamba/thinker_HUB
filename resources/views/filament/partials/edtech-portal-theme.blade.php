@@ -1233,4 +1233,22 @@
             line-height: 1.3 !important;
         }
     }
+
+    /* System-wide flat UI across portals: kill all shadows cleanly */
+    :root,
+    .dark {
+        --tw-shadow: 0 0 #0000 !important;
+        --tw-shadow-colored: 0 0 #0000 !important;
+        --tw-drop-shadow: drop-shadow(0 0 #0000) !important;
+    }
+
+    body.fi-body *,
+    body.fi-body *::before,
+    body.fi-body *::after {
+        --tw-shadow: 0 0 #0000 !important;
+        --tw-shadow-colored: 0 0 #0000 !important;
+        --tw-drop-shadow: drop-shadow(0 0 #0000) !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
 </style>

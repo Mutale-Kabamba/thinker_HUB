@@ -36,9 +36,9 @@
 @endphp
 
 <div class="relative mt-16 sm:mt-20">
-    {{-- Floating Overlapping 4-Stat Card Strip (Reference Layout) --}}
+    {{-- Floating Overlapping 4-Stat Card Strip --}}
     <div class="relative z-20 mx-auto max-w-6xl px-3 sm:px-6 lg:px-8 -mb-14 sm:-mb-12">
-        <div class="rounded-2xl sm:rounded-3xl bg-white p-4 sm:p-7 border border-purple-100" style="box-shadow: 0 20px 45px -15px rgba(91, 33, 182, 0.22);">
+        <div class="rounded-2xl sm:rounded-3xl bg-white p-4 sm:p-7 border border-purple-200/80">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
                 <div class="flex items-center gap-3.5">
                     <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white shadow-sm" style="background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);">
@@ -71,7 +71,7 @@
                 </div>
 
                 <div class="flex items-center gap-3.5">
-                    <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white shadow-sm" style="background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%);">
+                    <span class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-white" style="background: linear-gradient(135deg, #4c1d95 0%, #2e1065 100%);">
                         <i class="fa-solid fa-star text-base"></i>
                     </span>
                     <div>
@@ -83,14 +83,14 @@
         </div>
     </div>
 
-    {{-- Rich Vibrant Purple Footer --}}
-    <footer class="pt-24 sm:pt-24 pb-10 text-white" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 55%, #5b21b6 100%);">
+    {{-- Deep Regal Purple Footer --}}
+    <footer class="pt-24 sm:pt-24 pb-10 text-white" style="background: linear-gradient(135deg, #2e1065 0%, #3b0764 52%, #1a0738 100%);">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.35fr_0.9fr_1.15fr] text-center md:text-left">
                 {{-- Brand Column --}}
                 <div>
                     <a href="{{ route('home') }}" class="inline-flex items-center justify-center md:justify-start gap-2.5">
-                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-bold shadow-sm" style="color: #7c3aed;">
+                        <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-sm font-bold" style="color: #3b0764;">
                             <i class="fa-solid fa-book-open-reader"></i>
                         </span>
                         <span class="text-xl font-extrabold tracking-tight text-white">think.er HUB.</span>
@@ -105,7 +105,7 @@
                     <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">Quick Links</h3>
                     <div class="mt-4 grid grid-cols-2 gap-2 text-xs sm:text-sm text-purple-100/90 max-w-xs mx-auto md:mx-0">
                         <a href="{{ route('home') }}" class="transition hover:text-white hover:underline">Home</a>
-                        <a href="{{ route('hub.index') }}" class="transition hover:text-white hover:underline">Knowledge Hub</a>
+                        <a href="{{ route('hub.index') }}" class="transition hover:text-white hover:underline">Jobs &amp; Insights</a>
                         <a href="{{ route('landing.courses') }}" class="transition hover:text-white hover:underline">Courses</a>
                         <a href="{{ route('landing.contact') }}" class="transition hover:text-white hover:underline">Contact</a>
                         <a href="{{ route('landing.instructors') }}" class="transition hover:text-white hover:underline">Network</a>

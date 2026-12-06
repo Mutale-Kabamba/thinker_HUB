@@ -17,11 +17,11 @@
     @include('partials.public-header')
 
     <main>
-        <section class="bg-[#0a2d27] py-14 lg:py-16">
+        <section class="hub-dark-hero py-14 lg:py-16 text-white">
             <div class="mx-auto max-w-4xl px-6 lg:px-8">
-                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-yellow-400">Legal</p>
+                <p class="text-xs font-semibold uppercase tracking-[0.2em]" style="color: #fb923c;">Legal</p>
                 <h1 class="mt-3 text-3xl font-black text-white sm:text-4xl">Privacy Policy</h1>
-                <p class="mt-3 text-sm text-slate-300">Last updated: {{ now()->format('F j, Y') }}</p>
+                <p class="mt-3 text-sm text-purple-100/85">Last updated: {{ now()->format('F j, Y') }}</p>
             </div>
         </section>
 

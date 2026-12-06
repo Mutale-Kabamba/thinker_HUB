@@ -41,27 +41,27 @@
             }
         }"
     >
-        <section class="w-full py-10 sm:py-14 border-b border-purple-100 text-center" style="background: radial-gradient(650px 260px at 50% 0%, rgba(139, 92, 246, 0.08), transparent 70%), #ffffff;">
+        <section class="hub-dark-hero w-full py-12 sm:py-16 text-center text-white">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #f97316;">Thinker Hub Network</p>
-                <h1 class="et-serif mt-3 text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 leading-tight">
-                    Knowledge &amp; <span style="color: #7c3aed;">Talent Network</span>
+                <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #fb923c;">Thinker Hub Network</p>
+                <h1 class="mt-3 text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight">
+                    Knowledge &amp; <span style="color: #fb923c;">Talent Network</span>
                 </h1>
-                <p class="mx-auto mt-3 max-w-2xl text-slate-500 text-xs sm:text-sm leading-relaxed">
+                <p class="mx-auto mt-3.5 max-w-2xl text-purple-100/85 text-xs sm:text-sm leading-relaxed">
                     Connect with course instructors, tech researchers, article bloggers, and hiring employers.
                 </p>
 
                 {{-- Instant Member Search --}}
                 @if ($instructors->isNotEmpty())
-                    <div class="mx-auto mt-6 max-w-md relative">
-                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs pointer-events-none absolute left-4 top-1/2 -translate-y-1/2"></i>
+                    <div class="mx-auto mt-7 max-w-md relative">
+                        <i class="fa-solid fa-magnifying-glass text-xs pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" style="color: #3b0764;"></i>
                         <input
                             type="text"
                             x-model="search"
                             placeholder="Search members by name, skill, or company..."
-                            class="w-full rounded-full border border-purple-200 bg-[#f9f8fe] pl-10 pr-16 py-2.5 text-xs sm:text-sm font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 focus:outline-none transition"
+                            class="w-full rounded-full border border-white/20 bg-white/95 pl-10 pr-16 py-2.5 text-xs sm:text-sm font-medium text-slate-900 placeholder-slate-400 focus:bg-white focus:border-orange-400 focus:outline-none transition"
                         >
-                        <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400 tabular-nums" x-show="search.length === 0">
+                        <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-500 tabular-nums" x-show="search.length === 0">
                             <span x-text="meta.length"></span>
                         </span>
                         <button type="button" x-show="search.length > 0" x-cloak @click="search = ''" aria-label="Clear search" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer">
@@ -75,35 +75,35 @@
                     <a
                         href="{{ route('landing.instructors', ['role' => 'all']) }}"
                         class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border"
-                        style="{{ $activeRole === 'all' ? 'background-color: #7c3aed; color: #ffffff; border-color: #7c3aed;' : 'background-color: #f9f8fe; color: #475569; border-color: #e2e8f0;' }}"
+                        style="{{ $activeRole === 'all' ? 'background-color: #ffffff; color: #3b0764; border-color: #ffffff;' : 'background-color: rgba(255,255,255,0.1); color: #f3e8ff; border-color: rgba(255,255,255,0.2);' }}"
                     >
                         All Members
                     </a>
                     <a
                         href="{{ route('landing.instructors', ['role' => 'instructor']) }}"
                         class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border"
-                        style="{{ $activeRole === 'instructor' ? 'background-color: #f97316; color: #ffffff; border-color: #f97316;' : 'background-color: #f9f8fe; color: #475569; border-color: #e2e8f0;' }}"
+                        style="{{ $activeRole === 'instructor' ? 'background-color: #f97316; color: #ffffff; border-color: #f97316;' : 'background-color: rgba(255,255,255,0.1); color: #f3e8ff; border-color: rgba(255,255,255,0.2);' }}"
                     >
                         <i class="fa-solid fa-chalkboard-user mr-1 text-[11px]"></i> Instructors
                     </a>
                     <a
                         href="{{ route('landing.instructors', ['role' => 'researcher']) }}"
                         class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border"
-                        style="{{ $activeRole === 'researcher' ? 'background-color: #06b6d4; color: #ffffff; border-color: #06b6d4;' : 'background-color: #f9f8fe; color: #475569; border-color: #e2e8f0;' }}"
+                        style="{{ $activeRole === 'researcher' ? 'background-color: #0d9488; color: #ffffff; border-color: #0d9488;' : 'background-color: rgba(255,255,255,0.1); color: #f3e8ff; border-color: rgba(255,255,255,0.2);' }}"
                     >
                         <i class="fa-solid fa-wand-magic-sparkles mr-1 text-[11px]"></i> Researchers
                     </a>
                     <a
                         href="{{ route('landing.instructors', ['role' => 'blogger']) }}"
                         class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border"
-                        style="{{ $activeRole === 'blogger' ? 'background-color: #6366f1; color: #ffffff; border-color: #6366f1;' : 'background-color: #f9f8fe; color: #475569; border-color: #e2e8f0;' }}"
+                        style="{{ $activeRole === 'blogger' ? 'background-color: #4f46e5; color: #ffffff; border-color: #4f46e5;' : 'background-color: rgba(255,255,255,0.1); color: #f3e8ff; border-color: rgba(255,255,255,0.2);' }}"
                     >
                         <i class="fa-solid fa-newspaper mr-1 text-[11px]"></i> Bloggers
                     </a>
                     <a
                         href="{{ route('landing.instructors', ['role' => 'employer']) }}"
                         class="px-4 py-1.5 rounded-full text-xs font-bold transition-all border"
-                        style="{{ $activeRole === 'employer' ? 'background-color: #10b981; color: #ffffff; border-color: #10b981;' : 'background-color: #f9f8fe; color: #475569; border-color: #e2e8f0;' }}"
+                        style="{{ $activeRole === 'employer' ? 'background-color: #059669; color: #ffffff; border-color: #059669;' : 'background-color: rgba(255,255,255,0.1); color: #f3e8ff; border-color: rgba(255,255,255,0.2);' }}"
                     >
                         <i class="fa-solid fa-briefcase mr-1 text-[11px]"></i> Employers
                     </a>
@@ -249,7 +249,7 @@
                         @endforeach
                         <div x-show="filteredCount === 0" x-cloak class="col-span-full py-12 text-center bg-white rounded-3xl border border-dashed border-purple-200 space-y-2">
                             <p class="text-sm font-bold text-slate-700">No members match your search.</p>
-                            <button type="button" @click="search = ''" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#7c3aed] text-white text-xs font-bold cursor-pointer">Clear Search</button>
+                            <button type="button" @click="search = ''" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#3b0764] text-white text-xs font-bold cursor-pointer">Clear Search</button>
                         </div>
                     </div>
                 @else
@@ -269,8 +269,8 @@
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-6 text-center lg:text-left">
                 <div class="max-w-xl">
                     <p class="text-xs font-extrabold uppercase tracking-[0.2em] mb-2" style="color: #f97316;">JOIN THE NETWORK</p>
-                    <h2 class="et-serif text-2xl lg:text-3xl font-extrabold leading-tight text-slate-900">
-                        Share your knowledge &amp; <span style="color: #7c3aed;">post opportunities.</span>
+                    <h2 class="text-2xl lg:text-3xl font-extrabold leading-tight text-slate-900">
+                        Share your knowledge &amp; <span style="color: #3b0764;">post opportunities.</span>
                     </h2>
                     <p class="mt-2.5 text-slate-500 text-xs sm:text-sm leading-relaxed">Join as an Instructor, Researcher, Blogger, or Employer to connect with tech enthusiasts and upskill our community.</p>
                 </div>

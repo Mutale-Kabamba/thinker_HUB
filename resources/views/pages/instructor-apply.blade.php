@@ -18,13 +18,13 @@
     @include('partials.public-header')
 
     <main class="overflow-x-clip">
-        <section class="w-full py-10 sm:py-14 border-b border-purple-100 text-center" style="background-color: #f9f8fe;">
+        <section class="hub-dark-hero w-full py-12 sm:py-16 text-center text-white">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #f97316;">Teach on think.er HUB</p>
-                <h1 class="et-serif mt-3 text-3xl font-extrabold text-slate-900 sm:text-4xl">
-                    Join as an <span style="color: #7c3aed;">Instructor</span>
+                <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #fb923c;">Teach on think.er HUB</p>
+                <h1 class="mt-3 text-3xl font-extrabold text-white sm:text-5xl">
+                    Join as an <span style="color: #fb923c;">Instructor</span>
                 </h1>
-                <p class="mx-auto mt-3 max-w-2xl text-slate-500 text-xs sm:text-sm">Share your expertise, launch your course, and manage learners who enroll to upskill.</p>
+                <p class="mx-auto mt-3.5 max-w-2xl text-purple-100/85 text-xs sm:text-sm leading-relaxed">Share your expertise, launch your course, and manage learners who enroll to upskill.</p>
             </div>
         </section>
 

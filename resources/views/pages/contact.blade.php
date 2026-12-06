@@ -18,13 +18,13 @@
     @include('partials.public-header')
 
     <main class="overflow-x-clip">
-        <section class="w-full py-10 sm:py-14 border-b border-purple-100 text-center" style="background: radial-gradient(650px 260px at 50% 0%, rgba(139, 92, 246, 0.08), transparent 70%), #ffffff;">
+        <section class="hub-dark-hero w-full py-12 sm:py-16 text-center text-white">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #f97316;">Get In Touch</p>
-                <h1 class="et-serif mt-3 text-3xl font-extrabold text-slate-900 sm:text-5xl">
-                    Contact <span style="color: #7c3aed;">think.er HUB</span>
+                <p class="text-xs font-extrabold uppercase tracking-[0.2em]" style="color: #fb923c;">Get In Touch</p>
+                <h1 class="mt-3 text-3xl font-extrabold text-white sm:text-5xl">
+                    Contact <span style="color: #fb923c;">think.er HUB</span>
                 </h1>
-                <p class="mx-auto mt-3.5 max-w-2xl text-xs sm:text-sm text-slate-500 leading-relaxed">
+                <p class="mx-auto mt-3.5 max-w-2xl text-xs sm:text-sm text-purple-100/85 leading-relaxed">
                     Questions about enrollment, tracks, or platform access? Send us a message and we will reply quickly.
                 </p>
             </div>
@@ -32,7 +32,7 @@
 
         <section class="py-10 sm:py-14">
             <div class="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-                <div class="rounded-3xl border border-purple-100 bg-white p-6 sm:p-8" style="box-shadow: 0 12px 32px -14px rgba(30, 27, 75, 0.08);">
+                <div class="rounded-3xl border border-purple-200/80 bg-white p-6 sm:p-8">
                     <h2 class="et-serif text-xl sm:text-2xl font-extrabold text-slate-900">Send a Message</h2>
                     <p class="mt-1.5 text-xs sm:text-sm text-slate-500">Our team usually responds within one business day.</p>
                     @if (session('contact_success'))
@@ -109,11 +109,11 @@
                         <div class="mt-4 space-y-3 text-sm text-slate-600">
                             <p class="flex items-center gap-2.5">
                                 <span class="inline-flex h-8 w-8 items-center justify-center rounded-full text-white text-xs" style="background-color: #f97316;"><i class="fa-solid fa-phone"></i></span>
-                                <span><strong class="text-slate-800">Phone:</strong> <button type="button" @click="$dispatch('open-contact')" class="ml-1 font-bold underline-offset-2 hover:underline cursor-pointer" style="color: #7c3aed;">+260 772 640 546</button></span>
+                                <span><strong class="text-slate-800">Phone:</strong> <button type="button" @click="$dispatch('open-contact')" class="ml-1 font-bold underline-offset-2 hover:underline cursor-pointer" style="color: #3b0764;">+260 772 640 546</button></span>
                             </p>
                             <p class="flex items-center gap-2.5">
-                                <span class="inline-flex h-8 w-8 items-center justify-center rounded-full text-white text-xs" style="background-color: #7c3aed;"><i class="fa-solid fa-envelope"></i></span>
-                                <span><strong class="text-slate-800">Email:</strong> <a href="mailto:thinker.learn@gmail.com" class="font-bold underline-offset-2 hover:underline" style="color: #7c3aed;">thinker.learn@gmail.com</a></span>
+                                <span class="inline-flex h-8 w-8 items-center justify-center rounded-full text-white text-xs" style="background-color: #3b0764;"><i class="fa-solid fa-envelope"></i></span>
+                                <span><strong class="text-slate-800">Email:</strong> <a href="mailto:thinker.learn@gmail.com" class="font-bold underline-offset-2 hover:underline" style="color: #3b0764;">thinker.learn@gmail.com</a></span>
                             </p>
                             <p class="flex items-start gap-2.5">
                                 <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white text-xs mt-0.5" style="background-color: #10b981;"><i class="fa-solid fa-location-dot"></i></span>
@@ -121,9 +121,9 @@
                             </p>
                         </div>
                         <div class="mt-5 flex items-center justify-start gap-3">
-                            <a href="#" class="h-9 w-9 rounded-full border border-purple-200 bg-white flex items-center justify-center transition hover:bg-purple-600 hover:text-white" style="color: #7c3aed;" aria-label="Facebook"><i class="fa-brands fa-facebook-f text-xs"></i></a>
-                            <a href="#" class="h-9 w-9 rounded-full border border-purple-200 bg-white flex items-center justify-center transition hover:bg-purple-600 hover:text-white" style="color: #7c3aed;" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in text-xs"></i></a>
-                            <a href="#" class="h-9 w-9 rounded-full border border-purple-200 bg-white flex items-center justify-center transition hover:bg-purple-600 hover:text-white" style="color: #7c3aed;" aria-label="YouTube"><i class="fa-brands fa-youtube text-xs"></i></a>
+                            <a href="#" class="h-9 w-9 rounded-full border border-purple-200 bg-white flex items-center justify-center transition hover:bg-[#3b0764] hover:text-white" style="color: #3b0764;" aria-label="Facebook"><i class="fa-brands fa-facebook-f text-xs"></i></a>
+                            <a href="#" class="h-9 w-9 rounded-full border border-purple-200 bg-white flex items-center justify-center transition hover:bg-[#3b0764] hover:text-white" style="color: #3b0764;" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in text-xs"></i></a>
+                            <a href="#" class="h-9 w-9 rounded-full border border-purple-200 bg-white flex items-center justify-center transition hover:bg-[#3b0764] hover:text-white" style="color: #3b0764;" aria-label="YouTube"><i class="fa-brands fa-youtube text-xs"></i></a>
                         </div>
                     </div>
 
@@ -143,7 +143,7 @@
                         </div>
                         <div class="mt-2.5 flex items-center justify-between text-xs text-slate-500">
                             <span class="inline-flex items-center gap-1.5 text-slate-600">
-                                <i class="fa-solid fa-location-dot text-xs" style="color: #7c3aed;"></i>
+                                <i class="fa-solid fa-location-dot text-xs" style="color: #3b0764;"></i>
                                 Livingstone, Zambia
                             </span>
                             <a
@@ -151,7 +151,7 @@
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 class="inline-flex items-center gap-1 font-bold transition underline-offset-2 hover:underline"
-                                style="color: #7c3aed;"
+                                style="color: #3b0764;"
                             >
                                 <span>Open in Google Maps</span>
                                 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
@@ -165,8 +165,8 @@
         <section class="w-full py-12 lg:py-16 border-t border-purple-100" style="background-color: #f9f8fe;">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-6 text-center lg:text-left">
                 <div class="max-w-xl">
-                    <h2 class="et-serif text-2xl lg:text-3xl font-extrabold leading-tight text-slate-900">
-                        Upskill with curated courses or <span style="color: #7c3aed;">teach your expertise.</span>
+                    <h2 class="text-2xl lg:text-3xl font-extrabold leading-tight text-slate-900">
+                        Upskill with curated courses or <span style="color: #3b0764;">teach your expertise.</span>
                     </h2>
                     <p class="mt-2.5 text-xs sm:text-sm text-slate-500">Enroll in a course that fits your goals, or join as an instructor and manage your learners.</p>
                 </div>

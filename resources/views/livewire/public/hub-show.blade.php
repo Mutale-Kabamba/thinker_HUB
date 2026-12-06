@@ -11,7 +11,7 @@
 
     <main>
         {{-- Post Header Hero --}}
-        <section class="bg-[#6d28d9] relative overflow-hidden py-12 lg:py-16 text-white">
+        <section class="hub-dark-hero relative overflow-hidden py-12 lg:py-16 text-white">
             <div class="mx-auto max-w-4xl px-6 lg:px-8 relative z-10">
                 <a
                     href="{{ route('hub.index') }}"
@@ -192,29 +192,45 @@
                     </div>
                 @endif
 
-                {{-- Opportunity Structured Data Table Header --}}
+                {{-- Opportunity Structured Summary Strip --}}
                 @if ($post->type === 'opportunity')
-                    <div class="mb-10 bg-white rounded-[2rem] p-6 border border-emerald-100 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Host / Organization</p>
-                            <p class="text-sm font-bold text-emerald-800 mt-1">
-                                {{ $post->extra['provider'] ?? ($post->author->name ?? 'Thinker HUB') }}
-                            </p>
+                    @php
+                        $oppProvider = $opportunityExtra['provider'] ?? ($post->author?->company ?: ($post->author->name ?? 'Thinker HUB'));
+                        $oppWorkMode = $opportunityExtra['work_mode'] ?? null;
+                        $oppLocation = $opportunityExtra['location'] ?? 'Remote';
+                        $oppLocationDisplay = $oppWorkMode ? ($oppWorkMode . ' · ' . $oppLocation) : $oppLocation;
+                    @endphp
+                    <div class="mb-8 rounded-2xl bg-white border border-slate-200/90 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1">
+                            <div>
+                                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Organization</p>
+                                <p class="text-sm font-bold text-slate-900 mt-0.5">{{ $oppProvider }}</p>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Mode &amp; Location</p>
+                                <p class="text-sm font-bold text-slate-800 mt-0.5">
+                                    <i class="fa-solid fa-location-dot text-emerald-600 mr-1"></i>
+                                    {{ $oppLocationDisplay }}
+                                </p>
+                            </div>
+                            <div>
+                                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Compensation / Award</p>
+                                <p class="text-sm font-bold text-slate-800 mt-0.5">
+                                    <i class="fa-solid fa-coins text-amber-500 mr-1"></i>
+                                    {{ $opportunityExtra['compensation'] ?? 'Competitive' }}
+                                </p>
+                            </div>
                         </div>
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Location</p>
-                            <p class="text-sm font-bold text-slate-800 mt-1">
-                                <i class="fa-solid fa-location-dot text-emerald-600 mr-1"></i>
-                                {{ $post->extra['location'] ?? 'Remote' }}
-                            </p>
-                        </div>
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
-                            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Compensation / Prize</p>
-                            <p class="text-sm font-bold text-slate-800 mt-1">
-                                <i class="fa-solid fa-coins text-amber-500 mr-1"></i>
-                                {{ $post->extra['compensation'] ?? 'Competitive' }}
-                            </p>
-                        </div>
+
+                        <a
+                            href="#sec-apply"
+                            data-hub-jump="sec-apply"
+                            class="inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-white transition shrink-0"
+                            style="background-color: {{ $isOpportunityExpired ? '#64748b' : '#059669' }};"
+                        >
+                            <span>{{ $isOpportunityExpired ? 'Applications Closed' : 'Apply Now' }}</span>
+                            <i class="fa-solid fa-arrow-down text-[10px]"></i>
+                        </a>
                     </div>
                 @endif
 
@@ -347,39 +363,372 @@
                     </div>
                 @endif
 
-                {{-- Opportunity Action Container --}}
+                {{-- Opportunity Application Section (Email, External Link, or Custom In-System Form) --}}
                 @if ($post->type === 'opportunity')
-                    <div class="mt-12 p-8 rounded-[2.5rem] bg-gradient-to-br from-emerald-900 to-[#6d28d9] text-white flex flex-col sm:flex-row items-center justify-between gap-6 border border-emerald-800">
-                        <div>
-                            <span class="inline-block bg-emerald-500/20 text-emerald-300 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2 border border-emerald-400/20">
-                                Opportunity Action
-                            </span>
-                            <h3 class="text-xl font-bold text-white">Ready to apply for this opportunity?</h3>
-                            @if ($post->opportunity_deadline)
-                                <p class="text-xs text-slate-300 mt-1">
-                                    <i class="fa-regular fa-calendar-check text-yellow-400 mr-1"></i>
-                                    Application Deadline: <strong class="text-white">{{ $post->opportunity_deadline->format('F j, Y') }}</strong>
-                                </p>
-                            @endif
-                        </div>
+                    <section id="sec-apply" data-hub-section="1" class="mt-12 rounded-3xl bg-white border border-slate-200/90 p-6 sm:p-8 shadow-xs">
+                        <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-slate-100">
+                            <div>
+                                <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
+                                    <i class="fa-solid fa-briefcase text-[10px]"></i>
+                                    {{ $opportunityExtra['opportunity_type'] ?? 'Opportunity' }} Application
+                                </span>
+                                <h3 class="mt-2.5 text-xl sm:text-2xl font-extrabold text-slate-900">
+                                    How to Apply
+                                </h3>
+                                @if ($post->opportunity_deadline)
+                                    <p class="mt-1 text-xs text-slate-500">
+                                        <i class="fa-regular fa-calendar text-amber-500 mr-1"></i>
+                                        Deadline: <strong class="text-slate-800">{{ $post->opportunity_deadline->format('F j, Y') }}</strong>
+                                    </p>
+                                @endif
+                            </div>
 
-                        <div>
-                            @if ($post->opportunity_link)
-                                <a
-                                    href="{{ $post->opportunity_link }}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="inline-flex items-center gap-2 rounded-full bg-yellow-400 px-8 py-3.5 text-sm font-bold text-[#6d28d9] hover:bg-white transition-all transform hover:-translate-y-0.5 shrink-0"
-                                >
-                                    Apply / Access Opportunity <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-                                </a>
-                            @else
-                                <span class="inline-flex items-center gap-2 rounded-full bg-emerald-800/80 px-6 py-3 text-xs font-semibold text-emerald-200">
-                                    <i class="fa-solid fa-building-columns"></i> Thinker HUB Opportunity
+                            @if (! $isOpportunityExpired && $applicationMode === 'platform_form')
+                                <span class="inline-flex items-center gap-1.5 rounded-full bg-purple-50 text-[#6d28d9] border border-purple-200/80 px-3 py-1 text-[11px] font-bold">
+                                    <i class="fa-solid fa-user-check text-[10px]"></i> No account required
                                 </span>
                             @endif
                         </div>
-                    </div>
+
+                        @if ($isOpportunityExpired)
+                            <div class="mt-6 rounded-2xl bg-slate-50 border border-slate-200 p-6 text-center">
+                                <p class="text-sm font-bold text-slate-800">Applications for this opportunity have closed.</p>
+                                <p class="text-xs text-slate-500 mt-1">
+                                    Closing date was {{ $post->opportunity_deadline?->format('F j, Y') }}.
+                                    Explore open roles in the <a href="{{ route('hub.index', ['type' => 'opportunity']) }}" class="text-[#6d28d9] font-semibold underline">Knowledge Hub</a>.
+                                </p>
+                            </div>
+                        @elseif ($applicationMode === 'email')
+                            @php
+                                $appEmail = trim((string) ($opportunityExtra['application_email'] ?? ($post->author?->email ?? '')));
+                                $emailSubject = trim((string) ($opportunityExtra['application_email_subject'] ?? ('Application: ' . $post->title)));
+                                $appInstructions = trim((string) ($opportunityExtra['application_instructions'] ?? ''));
+                                $docChecklist = is_array($opportunityExtra['required_documents_checklist'] ?? null)
+                                    ? array_values(array_filter(array_map('trim', $opportunityExtra['required_documents_checklist'])))
+                                    : [];
+                                $mailtoHref = $appEmail !== ''
+                                    ? ('mailto:' . $appEmail . '?subject=' . rawurlencode($emailSubject))
+                                    : null;
+                            @endphp
+                            <div class="mt-6 space-y-5">
+                                @if ($appInstructions !== '')
+                                    <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                                        {{ $appInstructions }}
+                                    </div>
+                                @endif
+
+                                @if (! empty($docChecklist))
+                                    <div>
+                                        <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">
+                                            Required Documents to Attach
+                                        </p>
+                                        <ul class="grid gap-2 sm:grid-cols-2">
+                                            @foreach ($docChecklist as $docName)
+                                                <li class="flex items-center gap-2 rounded-xl bg-emerald-50/70 border border-emerald-200/70 px-3.5 py-2.5 text-xs font-semibold text-emerald-900">
+                                                    <i class="fa-solid fa-circle-check text-emerald-600 shrink-0"></i>
+                                                    <span>{{ $docName }}</span>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                @endif
+
+                                @if ($appEmail !== '')
+                                    <div
+                                        x-data="{ copiedEmail: false }"
+                                        class="rounded-2xl bg-slate-900 text-white p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                    >
+                                        <div class="min-w-0">
+                                            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Send Application Documents To</p>
+                                            <p class="text-sm sm:text-base font-bold text-white truncate mt-0.5">{{ $appEmail }}</p>
+                                            <p class="text-xs text-slate-400 truncate mt-0.5">Subject: {{ $emailSubject }}</p>
+                                        </div>
+
+                                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                            <button
+                                                type="button"
+                                                @click="navigator.clipboard?.writeText(@js($appEmail)); copiedEmail = true; setTimeout(() => copiedEmail = false, 2000)"
+                                                class="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 px-4 py-2 text-xs font-bold text-white transition cursor-pointer"
+                                            >
+                                                <i class="fa-regular fa-copy"></i>
+                                                <span x-text="copiedEmail ? 'Copied!' : 'Copy Email'">Copy Email</span>
+                                            </button>
+
+                                            <a
+                                                href="{{ $mailtoHref }}"
+                                                class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 hover:bg-emerald-400 px-5 py-2 text-xs font-bold text-slate-950 transition"
+                                            >
+                                                <i class="fa-solid fa-envelope"></i>
+                                                <span>Apply via Email</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
+                        @elseif ($applicationMode === 'external_link')
+                            @php
+                                $extInstructions = trim((string) ($opportunityExtra['application_instructions'] ?? ''));
+                            @endphp
+                            <div class="mt-6 space-y-5">
+                                @if ($extInstructions !== '')
+                                    <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+                                        {{ $extInstructions }}
+                                    </div>
+                                @endif
+
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-emerald-900 to-[#6d28d9] p-6 text-white">
+                                    <div>
+                                        <p class="text-sm font-bold">Submit directly on the employer's application portal</p>
+                                        <p class="text-xs text-white/75 mt-0.5">Opens securely in a new browser tab.</p>
+                                    </div>
+                                    @if ($post->opportunity_link)
+                                        <a
+                                            href="{{ $post->opportunity_link }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="inline-flex items-center justify-center gap-2 rounded-full bg-yellow-400 px-7 py-3 text-xs sm:text-sm font-bold text-[#6d28d9] hover:bg-white transition shrink-0"
+                                        >
+                                            <span>Apply / Access Opportunity</span>
+                                            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        @else
+                            {{-- Mode C: Customizable In-Platform Form (Guest or Authenticated) --}}
+                            @if ($submittedReferenceCode)
+                                <div class="mt-6 rounded-2xl bg-emerald-50 border border-emerald-200 p-6 sm:p-7">
+                                    <div class="flex items-start gap-4">
+                                        <span class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white">
+                                            <i class="fa-solid fa-check text-lg"></i>
+                                        </span>
+                                        <div class="min-w-0 flex-1">
+                                            <h4 class="text-base sm:text-lg font-extrabold text-emerald-950">Application Submitted Successfully</h4>
+                                            <p class="text-xs sm:text-sm text-emerald-900 mt-1">
+                                                Reference Code: <strong class="font-mono bg-white px-2 py-0.5 rounded border border-emerald-200">{{ $submittedReferenceCode }}</strong>
+                                            </p>
+                                            <p class="text-xs text-emerald-800 mt-2">
+                                                @if ($applicantEmailSent)
+                                                    We sent a confirmation email to <strong>{{ $applicantEmail }}</strong> and notified the employer directly.
+                                                @else
+                                                    Your submission has been recorded for the employer under <strong>{{ $applicantEmail }}</strong>. Keep your reference code above for follow-ups.
+                                                @endif
+                                            </p>
+                                            <button
+                                                type="button"
+                                                wire:click="$set('submittedReferenceCode', null)"
+                                                class="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white border border-emerald-300 px-4 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition cursor-pointer"
+                                            >
+                                                Submit another application
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            @else
+                                <form wire:submit="submitApplication" class="mt-6 space-y-5">
+                                    @if ($applicationError)
+                                        <div class="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs font-semibold text-rose-700">
+                                            {{ $applicationError }}
+                                        </div>
+                                    @endif
+
+                                    <div class="grid gap-4 sm:grid-cols-2">
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                                                Full Name <span class="text-rose-500">*</span>
+                                            </label>
+                                            <input
+                                                type="text"
+                                                wire:model="applicantName"
+                                                required
+                                                placeholder="Enter your full name"
+                                                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#6d28d9] focus:bg-white focus:outline-none"
+                                            >
+                                            @error('applicantName') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                                                Email Address <span class="text-rose-500">*</span>
+                                            </label>
+                                            <input
+                                                type="email"
+                                                wire:model="applicantEmail"
+                                                required
+                                                placeholder="you@example.com"
+                                                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#6d28d9] focus:bg-white focus:outline-none"
+                                            >
+                                            @error('applicantEmail') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                                        </div>
+
+                                        <div class="sm:col-span-2">
+                                            <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                                                Phone / WhatsApp Number (Optional)
+                                            </label>
+                                            <input
+                                                type="text"
+                                                wire:model="applicantPhone"
+                                                placeholder="+260 ..."
+                                                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#6d28d9] focus:bg-white focus:outline-none"
+                                            >
+                                            @error('applicantPhone') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                                        </div>
+                                    </div>
+
+                                    {{-- Dynamic Employer Questions --}}
+                                    @if (! empty($formFields))
+                                        <div class="pt-4 border-t border-slate-100 space-y-4">
+                                            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                                                Application Questions
+                                            </p>
+
+                                            @foreach ($formFields as $field)
+                                                @php
+                                                    $fKey = $field['key'];
+                                                    $modelPath = 'applicationAnswers.' . $fKey;
+                                                @endphp
+                                                <div>
+                                                    @if ($field['type'] === 'checkbox')
+                                                        <label class="inline-flex items-start gap-2.5 text-sm font-medium text-slate-700 cursor-pointer">
+                                                            <input
+                                                                type="checkbox"
+                                                                wire:model="{{ $modelPath }}"
+                                                                class="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#6d28d9] focus:ring-[#6d28d9]"
+                                                            >
+                                                            <span>
+                                                                {{ $field['label'] }}
+                                                                @if ($field['required']) <span class="text-rose-500">*</span> @endif
+                                                            </span>
+                                                        </label>
+                                                    @else
+                                                        <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                                                            {{ $field['label'] }}
+                                                            @if ($field['required']) <span class="text-rose-500">*</span> @endif
+                                                        </label>
+
+                                                        @if ($field['type'] === 'textarea')
+                                                            <textarea
+                                                                rows="3"
+                                                                wire:model="{{ $modelPath }}"
+                                                                @if ($field['required']) required @endif
+                                                                placeholder="{{ $field['placeholder'] }}"
+                                                                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#6d28d9] focus:bg-white focus:outline-none"
+                                                            ></textarea>
+                                                        @elseif ($field['type'] === 'select')
+                                                            <select
+                                                                wire:model="{{ $modelPath }}"
+                                                                @if ($field['required']) required @endif
+                                                                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#6d28d9] focus:bg-white focus:outline-none"
+                                                            >
+                                                                <option value="">-- Select an option --</option>
+                                                                @foreach ($field['options'] as $opt)
+                                                                    <option value="{{ $opt }}">{{ $opt }}</option>
+                                                                @endforeach
+                                                            </select>
+                                                        @else
+                                                            @php
+                                                                $htmlType = match ($field['type']) {
+                                                                    'email' => 'email',
+                                                                    'url' => 'url',
+                                                                    'number' => 'number',
+                                                                    'phone' => 'tel',
+                                                                    default => 'text',
+                                                                };
+                                                            @endphp
+                                                            <input
+                                                                type="{{ $htmlType }}"
+                                                                wire:model="{{ $modelPath }}"
+                                                                @if ($field['required']) required @endif
+                                                                placeholder="{{ $field['placeholder'] }}"
+                                                                class="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#6d28d9] focus:bg-white focus:outline-none"
+                                                            >
+                                                        @endif
+                                                    @endif
+
+                                                    @error($modelPath)
+                                                        <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+                                                    @enderror
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @endif
+
+                                    {{-- Dynamic Requested Document Uploads --}}
+                                    @if (! empty($documentRequests))
+                                        <div class="pt-4 border-t border-slate-100 space-y-3.5">
+                                            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                                                Required &amp; Supporting Documents
+                                            </p>
+
+                                            <div class="grid gap-3.5 sm:grid-cols-2">
+                                                @foreach ($documentRequests as $doc)
+                                                    @php
+                                                        $dKey = $doc['key'];
+                                                        $filePath = 'applicationFiles.' . $dKey;
+                                                        $selectedFile = $applicationFiles[$dKey] ?? null;
+                                                    @endphp
+                                                    <div class="rounded-2xl border border-dashed border-slate-300 bg-slate-50/60 p-4">
+                                                        <div class="flex items-start justify-between gap-2 mb-2">
+                                                            <label class="text-xs font-bold text-slate-800">
+                                                                {{ $doc['label'] }}
+                                                                @if ($doc['required']) <span class="text-rose-500">*</span> @endif
+                                                            </label>
+                                                            <span class="rounded-full bg-white border border-slate-200 px-2 py-0.5 text-[10px] font-bold text-slate-500 shrink-0">
+                                                                Max {{ $doc['max_size_mb'] }} MB
+                                                            </span>
+                                                        </div>
+
+                                                        <input
+                                                            type="file"
+                                                            wire:model="{{ $filePath }}"
+                                                            accept="{{ $doc['accept'] }}"
+                                                            class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-[#6d28d9] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-[#5b21b6] cursor-pointer"
+                                                        >
+
+                                                        <p class="mt-1.5 text-[11px] text-slate-400">
+                                                            {{ $doc['types_label'] }}
+                                                        </p>
+
+                                                        <div wire:loading wire:target="{{ $filePath }}" class="mt-1.5 text-[11px] font-semibold text-[#6d28d9]">
+                                                            Uploading file...
+                                                        </div>
+
+                                                        @if ($selectedFile)
+                                                            <p class="mt-1.5 text-[11px] font-semibold text-emerald-700 truncate">
+                                                                <i class="fa-solid fa-file-circle-check mr-1"></i>
+                                                                {{ method_exists($selectedFile, 'getClientOriginalName') ? $selectedFile->getClientOriginalName() : 'File attached' }}
+                                                            </p>
+                                                        @endif
+
+                                                        @error($filePath)
+                                                            <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+                                                        @enderror
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
+
+                                    <div class="pt-3 flex flex-wrap items-center justify-between gap-4">
+                                        <p class="text-[11px] text-slate-400">
+                                            Confirmation email &amp; reference code sent automatically upon submit.
+                                        </p>
+
+                                        <button
+                                            type="submit"
+                                            wire:loading.attr="disabled"
+                                            class="inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:opacity-90 cursor-pointer disabled:opacity-60"
+                                            style="background-color: #6d28d9;"
+                                        >
+                                            <span wire:loading.remove wire:target="submitApplication">Submit Application</span>
+                                            <span wire:loading wire:target="submitApplication">Submitting...</span>
+                                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                                        </button>
+                                    </div>
+                                </form>
+                            @endif
+                        @endif
+                    </section>
                 @endif
 
                 {{-- Minimalist Icon-Triggered Reaction, Rate & Share Popover Bar --}}
