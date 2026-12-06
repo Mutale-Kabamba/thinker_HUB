@@ -49,6 +49,13 @@ class HubPostsTable
                     ->boolean()
                     ->sortable(),
 
+                TextColumn::make('applications_count')
+                    ->label('Applicants')
+                    ->counts('applications')
+                    ->badge()
+                    ->color(fn (int $state): string => $state > 0 ? 'success' : 'gray')
+                    ->visibleFrom('sm'),
+
                 TextColumn::make('created_at')
                     ->label('Created')
                     ->dateTime('M j, Y')
@@ -86,6 +93,19 @@ class HubPostsTable
                         ->action(function (HubPost $record): void {
                             abort_unless(auth()->user()?->isAdmin() ?? false, 403);
                             $record->update(['is_published' => false]);
+                        }),
+
+                    \Filament\Actions\Action::make('applications')
+                        ->label('Applicants')
+                        ->icon('heroicon-m-users')
+                        ->color('info')
+                        ->visible(fn (HubPost $record): bool => $record->type === 'opportunity')
+                        ->url(function (HubPost $record): string {
+                            $resource = filament()->getId() === 'admin'
+                                ? \App\Filament\Resources\HubPosts\HubPostResource::class
+                                : \App\Filament\Contributor\Resources\HubPostResource::class;
+
+                            return $resource::getUrl('applications', ['record' => $record]);
                         }),
 
                     EditAction::make()->icon('heroicon-m-pencil-square'),

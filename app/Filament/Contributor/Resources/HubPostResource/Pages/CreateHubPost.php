@@ -14,14 +14,14 @@ class CreateHubPost extends BaseCreateRecord
         $user = auth()->user();
         $data['author_id'] = $user?->id;
 
-        // Automatically default type if missing based on role
-        if (empty($data['type'])) {
+        // Employers strictly create Opportunity listings; default other roles cleanly
+        if ($user?->isEmployer()) {
+            $data['type'] = 'opportunity';
+        } elseif (empty($data['type'])) {
             if ($user?->isBlogger()) {
                 $data['type'] = 'blog';
             } elseif ($user?->isResearcher()) {
                 $data['type'] = 'tip_trick';
-            } elseif ($user?->isEmployer()) {
-                $data['type'] = 'opportunity';
             }
         }
 

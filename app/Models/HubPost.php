@@ -57,6 +57,36 @@ class HubPost extends Model
         'General',
     ];
 
+    public const OPPORTUNITY_SUBTYPES = [
+        'Job' => 'Job Opening',
+        'Internship' => 'Internship',
+        'Graduate Program' => 'Graduate Program',
+        'Fellowship' => 'Fellowship',
+        'Scholarship' => 'Scholarship / Bursary',
+        'Grant' => 'Grant / Funding',
+        'Event' => 'Hackathon / Event',
+        'Consultancy' => 'Consultancy / Contract',
+    ];
+
+    public const WORK_MODES = [
+        'On-site' => 'On-site',
+        'Hybrid' => 'Hybrid',
+        'Remote' => 'Remote',
+    ];
+
+    public const APPLICATION_MODES = [
+        'platform_form' => 'Collect Applications & Documents Here (Custom Form)',
+        'email' => 'Email Submission & Document Checklist',
+        'external_link' => 'External Website / ATS Link',
+    ];
+
+    public const DOCUMENT_TYPE_RULES = [
+        'pdf' => ['label' => 'PDF (.pdf)', 'mimes' => ['pdf'], 'accept' => '.pdf'],
+        'pdf_doc' => ['label' => 'PDF or Word (.pdf, .doc, .docx)', 'mimes' => ['pdf', 'doc', 'docx'], 'accept' => '.pdf,.doc,.docx'],
+        'image' => ['label' => 'Image (.png, .jpg, .jpeg, .webp)', 'mimes' => ['png', 'jpg', 'jpeg', 'webp'], 'accept' => '.png,.jpg,.jpeg,.webp'],
+        'any_archive' => ['label' => 'PDF, Office, Image, or ZIP', 'mimes' => ['pdf', 'doc', 'docx', 'png', 'jpg', 'jpeg', 'zip'], 'accept' => '.pdf,.doc,.docx,.png,.jpg,.jpeg,.zip'],
+    ];
+
     protected static function boot(): void
     {
         parent::boot();
@@ -92,6 +122,137 @@ class HubPost extends Model
     public function ratings(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(HubPostRating::class, 'hub_post_id');
+    }
+
+    public function applications(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(HubOpportunityApplication::class, 'hub_post_id');
+    }
+
+    public function effectiveApplicationMode(): string
+    {
+        $extra = is_array($this->extra) ? $this->extra : [];
+        $mode = (string) ($extra['application_mode'] ?? '');
+
+        if (array_key_exists($mode, static::APPLICATION_MODES)) {
+            return $mode;
+        }
+
+        if (filled($extra['application_email'] ?? null)) {
+            return 'email';
+        }
+
+        if (filled($this->opportunity_link)) {
+            return 'external_link';
+        }
+
+        return 'platform_form';
+    }
+
+    public function isOpportunityExpired(): bool
+    {
+        return $this->opportunity_deadline !== null
+            && $this->opportunity_deadline->isPast()
+            && ! $this->opportunity_deadline->isToday();
+    }
+
+    /**
+     * @return array<int, array{key: string, label: string, type: string, options: array<int, string>, placeholder: string, required: bool}>
+     */
+    public function normalizedFormFields(): array
+    {
+        $extra = is_array($this->extra) ? $this->extra : [];
+        $rawFields = is_array($extra['form_fields'] ?? null) ? $extra['form_fields'] : [];
+        $fields = [];
+        $usedKeys = [];
+
+        foreach ($rawFields as $index => $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $label = trim((string) ($item['label'] ?? ''));
+            if ($label === '') {
+                continue;
+            }
+
+            $baseKey = Str::snake(Str::slug($label, '_')) ?: ('field_' . $index);
+            $key = $baseKey;
+            $suffix = 2;
+            while (isset($usedKeys[$key])) {
+                $key = $baseKey . '_' . $suffix++;
+            }
+            $usedKeys[$key] = true;
+
+            $type = (string) ($item['type'] ?? 'text');
+            if (! in_array($type, ['text', 'email', 'phone', 'url', 'number', 'textarea', 'select', 'checkbox'], true)) {
+                $type = 'text';
+            }
+
+            $rawOptions = (string) ($item['options'] ?? '');
+            $options = array_values(array_filter(array_map('trim', explode(',', $rawOptions)), fn ($v) => $v !== ''));
+
+            $fields[] = [
+                'key' => $key,
+                'label' => $label,
+                'type' => $type,
+                'options' => $options,
+                'placeholder' => trim((string) ($item['placeholder'] ?? '')),
+                'required' => (bool) ($item['required'] ?? false),
+            ];
+        }
+
+        return $fields;
+    }
+
+    /**
+     * @return array<int, array{key: string, label: string, accepted_types: string, accept: string, mimes: array<int, string>, types_label: string, max_size_mb: int, required: bool}>
+     */
+    public function normalizedDocumentRequests(): array
+    {
+        $extra = is_array($this->extra) ? $this->extra : [];
+        $rawDocs = is_array($extra['document_requests'] ?? null) ? $extra['document_requests'] : [];
+        $docs = [];
+        $usedKeys = [];
+
+        foreach ($rawDocs as $index => $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $label = trim((string) ($item['label'] ?? ''));
+            if ($label === '') {
+                continue;
+            }
+
+            $baseKey = Str::snake(Str::slug($label, '_')) ?: ('doc_' . $index);
+            $key = $baseKey;
+            $suffix = 2;
+            while (isset($usedKeys[$key])) {
+                $key = $baseKey . '_' . $suffix++;
+            }
+            $usedKeys[$key] = true;
+
+            $ruleKey = (string) ($item['accepted_types'] ?? 'pdf_doc');
+            if (! array_key_exists($ruleKey, static::DOCUMENT_TYPE_RULES)) {
+                $ruleKey = 'pdf_doc';
+            }
+            $rule = static::DOCUMENT_TYPE_RULES[$ruleKey];
+            $maxMb = max(1, min(20, (int) ($item['max_size_mb'] ?? 5)));
+
+            $docs[] = [
+                'key' => $key,
+                'label' => $label,
+                'accepted_types' => $ruleKey,
+                'accept' => $rule['accept'],
+                'mimes' => $rule['mimes'],
+                'types_label' => $rule['label'],
+                'max_size_mb' => $maxMb,
+                'required' => (bool) ($item['required'] ?? false),
+            ];
+        }
+
+        return $docs;
     }
 
     public static function extractYoutubeId(?string $url): ?string

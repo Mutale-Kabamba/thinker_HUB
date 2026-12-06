@@ -5,6 +5,7 @@ namespace App\Filament\Contributor\Resources;
 use App\Filament\Contributor\Resources\HubPostResource\Pages\CreateHubPost;
 use App\Filament\Contributor\Resources\HubPostResource\Pages\EditHubPost;
 use App\Filament\Contributor\Resources\HubPostResource\Pages\ListHubPosts;
+use App\Filament\Contributor\Resources\HubPostResource\Pages\ManageHubApplications;
 use App\Filament\Resources\HubPosts\Schemas\HubPostForm;
 use App\Filament\Resources\HubPosts\Tables\HubPostsTable;
 use App\Models\HubPost;
@@ -80,6 +81,7 @@ class HubPostResource extends Resource
             'index' => ListHubPosts::route('/'),
             'create' => CreateHubPost::route('/create'),
             'edit' => EditHubPost::route('/{record}/edit'),
+            'applications' => ManageHubApplications::route('/{record}/applications'),
         ];
     }
 }

@@ -3,17 +3,26 @@
 namespace App\Livewire\Public;
 
 use App\Filament\RichEditor\Blocks\HubVideoBlock;
+use App\Mail\HubApplicationSubmittedMail;
+use App\Mail\NewHubApplicationAlertMail;
+use App\Models\HubOpportunityApplication;
 use App\Models\HubPost;
 use App\Models\HubPostRating;
 use App\Models\HubPostReaction;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 class HubShow extends Component
 {
+    use WithFileUploads;
+
     public HubPost $post;
 
     public string $renderedContent = '';
@@ -29,6 +38,22 @@ class HubShow extends Component
 
     public ?string $ratingNotice = null;
 
+    public string $applicantName = '';
+
+    public string $applicantEmail = '';
+
+    public string $applicantPhone = '';
+
+    public array $applicationAnswers = [];
+
+    public array $applicationFiles = [];
+
+    public ?string $submittedReferenceCode = null;
+
+    public bool $applicantEmailSent = false;
+
+    public ?string $applicationError = null;
+
     public function mount(HubPost $post): void
     {
         if (! app()->runningInConsole()) {
@@ -39,9 +64,17 @@ class HubShow extends Component
             abort(404);
         }
 
-        $this->post = $post->load(['author:id,name,profile_photo_path', 'media']);
+        $this->post = $post->load(['author:id,name,email,company,role,profile_photo_path', 'media']);
 
         $this->visitorToken = $this->resolveOrCreateVisitorToken();
+
+        if ($user = Auth::user()) {
+            $this->applicantName = (string) ($user->name ?? '');
+            $this->applicantEmail = (string) ($user->email ?? '');
+            $this->applicantPhone = (string) ($user->whatsapp_number ?: ($user->phone ?? ''));
+        }
+
+        $this->initializeApplicationAnswers();
 
         $rawRendered = '';
         if (filled($this->post->content)) {
@@ -53,6 +86,240 @@ class HubShow extends Component
         }
 
         [$this->renderedContent, $this->sections] = $this->extractSectionsAndInjectAnchors($rawRendered);
+    }
+
+    protected function initializeApplicationAnswers(): void
+    {
+        $this->applicationAnswers = [];
+        foreach ($this->post->normalizedFormFields() as $field) {
+            $this->applicationAnswers[$field['key']] = $field['type'] === 'checkbox' ? false : '';
+        }
+    }
+
+    public function submitApplication(): void
+    {
+        $this->applicationError = null;
+
+        if ($this->post->type !== 'opportunity' || $this->post->effectiveApplicationMode() !== 'platform_form') {
+            $this->applicationError = 'In-platform applications are not enabled for this listing.';
+
+            return;
+        }
+
+        if ($this->post->isOpportunityExpired()) {
+            $this->applicationError = 'Applications for this opportunity have closed.';
+
+            return;
+        }
+
+        $rateKey = 'hub-apply:' . $this->post->id . ':' . (request()->ip() ?? '127.0.0.1');
+        if (RateLimiter::tooManyAttempts($rateKey, 5)) {
+            $this->applicationError = 'Too many application attempts from your network. Please wait a few minutes and try again.';
+
+            return;
+        }
+
+        $formFields = $this->post->normalizedFormFields();
+        $docRequests = $this->post->normalizedDocumentRequests();
+
+        $rules = [
+            'applicantName' => ['required', 'string', 'max:160'],
+            'applicantEmail' => ['required', 'email:rfc', 'max:190'],
+            'applicantPhone' => ['nullable', 'string', 'max:60'],
+        ];
+
+        $attributes = [
+            'applicantName' => 'Full Name',
+            'applicantEmail' => 'Email Address',
+            'applicantPhone' => 'Phone Number',
+        ];
+
+        foreach ($formFields as $field) {
+            $fieldPath = 'applicationAnswers.' . $field['key'];
+            $attributes[$fieldPath] = $field['label'];
+            $req = $field['required'];
+
+            if ($field['type'] === 'checkbox') {
+                $rules[$fieldPath] = [$req ? 'accepted' : 'boolean'];
+
+                continue;
+            }
+
+            $fieldRules = [$req ? 'required' : 'nullable'];
+            match ($field['type']) {
+                'url' => $fieldRules = array_merge($fieldRules, ['url', 'max:500']),
+                'email' => $fieldRules = array_merge($fieldRules, ['email:rfc', 'max:190']),
+                'number' => $fieldRules = array_merge($fieldRules, ['numeric']),
+                'select' => $fieldRules = array_merge($fieldRules, ['string', Rule::in($field['options'])]),
+                'textarea' => $fieldRules = array_merge($fieldRules, ['string', 'max:5000']),
+                default => $fieldRules = array_merge($fieldRules, ['string', 'max:500']),
+            };
+            $rules[$fieldPath] = $fieldRules;
+        }
+
+        foreach ($docRequests as $doc) {
+            $docPath = 'applicationFiles.' . $doc['key'];
+            $attributes[$docPath] = $doc['label'];
+            $rules[$docPath] = [
+                $doc['required'] ? 'required' : 'nullable',
+                'file',
+                'mimes:' . implode(',', $doc['mimes']),
+                'max:' . ($doc['max_size_mb'] * 1024),
+            ];
+        }
+
+        $validated = $this->validate($rules, [], $attributes);
+        RateLimiter::hit($rateKey, 600);
+
+        $storedDocuments = [];
+        foreach ($docRequests as $doc) {
+            $file = $this->applicationFiles[$doc['key']] ?? null;
+            if (! $file) {
+                continue;
+            }
+
+            // Read temporary file metadata before storeAs() moves/removes the livewire-tmp file.
+            $ext = strtolower((string) ($file->getClientOriginalExtension() ?: $file->guessExtension() ?: 'bin'));
+            $originalName = (string) ($file->getClientOriginalName() ?: ('document.' . $ext));
+            $mimeType = (string) ($file->getMimeType() ?: 'application/octet-stream');
+            try {
+                $fileSize = (int) ($file->getSize() ?: 0);
+            } catch (\Throwable) {
+                $fileSize = 0;
+            }
+
+            $filename = Str::uuid() . '.' . $ext;
+            $storedPath = $file->storeAs('hub-applications/' . $this->post->id, $filename, 'local');
+
+            if ($storedPath) {
+                if ($fileSize <= 0) {
+                    try {
+                        $fileSize = (int) \Illuminate\Support\Facades\Storage::disk('local')->size($storedPath);
+                    } catch (\Throwable) {
+                        $fileSize = 0;
+                    }
+                }
+
+                $storedDocuments[] = [
+                    'key' => $doc['key'],
+                    'label' => $doc['label'],
+                    'disk' => 'local',
+                    'path' => $storedPath,
+                    'original_name' => $originalName,
+                    'mime_type' => $mimeType,
+                    'size' => $fileSize,
+                ];
+            }
+        }
+
+        $structuredAnswers = [];
+        foreach ($formFields as $field) {
+            $val = $validated['applicationAnswers'][$field['key']] ?? ($field['type'] === 'checkbox' ? false : '');
+            $structuredAnswers[] = [
+                'key' => $field['key'],
+                'label' => $field['label'],
+                'type' => $field['type'],
+                'value' => $val,
+            ];
+        }
+
+        $application = HubOpportunityApplication::create([
+            'hub_post_id' => $this->post->id,
+            'user_id' => Auth::id(),
+            'applicant_name' => trim($validated['applicantName']),
+            'applicant_email' => trim($validated['applicantEmail']),
+            'applicant_phone' => filled($validated['applicantPhone'] ?? null) ? trim((string) $validated['applicantPhone']) : null,
+            'answers' => $structuredAnswers,
+            'documents' => $storedDocuments,
+            'status' => 'submitted',
+        ]);
+
+        // 1. Send confirmation email to Applicant
+        $this->applicantEmailSent = $this->sendApplicationMail(
+            $application->applicant_email,
+            new HubApplicationSubmittedMail($application, $this->post),
+            'applicant-confirmation',
+            $application->reference_code,
+        );
+
+        // Space rapid Resend API calls to avoid 2 req/sec bursts
+        if (
+            config('mail.default') === 'resend'
+            && ! app()->runningUnitTests()
+            && ! (Mail::getFacadeRoot() instanceof \Illuminate\Support\Testing\Fakes\MailFake)
+        ) {
+            usleep(550000);
+        }
+
+        // 2. Send instant alert email to Employer
+        $extra = is_array($this->post->extra) ? $this->post->extra : [];
+        $employerEmail = trim((string) ($extra['notification_email'] ?? ''))
+            ?: trim((string) ($this->post->author?->email ?? ''));
+
+        if ($employerEmail !== '') {
+            $inboxRouteName = ($this->post->author?->isAdmin() ?? false)
+                ? 'filament.admin.resources.hub-posts.applications'
+                : 'filament.contributor.resources.hub-posts.applications';
+            $inboxUrl = \Illuminate\Support\Facades\Route::has($inboxRouteName)
+                ? route($inboxRouteName, ['record' => $this->post->id])
+                : route('hub.show', $this->post->slug);
+
+            $this->sendApplicationMail(
+                $employerEmail,
+                new NewHubApplicationAlertMail($application, $this->post, $inboxUrl),
+                'employer-alert',
+                $application->reference_code,
+            );
+        }
+
+        $this->applicationFiles = [];
+        $this->initializeApplicationAnswers();
+        $this->submittedReferenceCode = $application->reference_code;
+    }
+
+    protected function sendApplicationMail(string $toEmail, \Illuminate\Mail\Mailable $mailable, string $context, string $referenceCode): bool
+    {
+        $toEmail = trim($toEmail);
+        if ($toEmail === '') {
+            return false;
+        }
+
+        try {
+            Mail::to($toEmail)->send($mailable);
+            \Illuminate\Support\Facades\Log::info("Hub application email sent [{$context}]", [
+                'to' => $toEmail,
+                'reference' => $referenceCode,
+                'mailer' => config('mail.default'),
+            ]);
+
+            return true;
+        } catch (\Throwable $primaryException) {
+            \Illuminate\Support\Facades\Log::warning("Primary mailer failed for [{$context}] ({$referenceCode}): {$primaryException->getMessage()}", [
+                'to' => $toEmail,
+                'mailer' => config('mail.default'),
+            ]);
+
+            $isFake = Mail::getFacadeRoot() instanceof \Illuminate\Support\Testing\Fakes\MailFake;
+            $smtpHost = trim((string) config('mail.mailers.smtp.host', ''));
+
+            if (! $isFake && config('mail.default') !== 'smtp' && $smtpHost !== '') {
+                try {
+                    Mail::mailer('smtp')->to($toEmail)->send($mailable);
+                    \Illuminate\Support\Facades\Log::info("Hub application email sent via SMTP failover [{$context}]", [
+                        'to' => $toEmail,
+                        'reference' => $referenceCode,
+                    ]);
+
+                    return true;
+                } catch (\Throwable $fallbackException) {
+                    \Illuminate\Support\Facades\Log::error("SMTP failover also failed for [{$context}] ({$referenceCode}): {$fallbackException->getMessage()}", [
+                        'to' => $toEmail,
+                    ]);
+                }
+            }
+
+            return false;
+        }
     }
 
     public function toggleReaction(string $reaction): void
@@ -258,6 +525,14 @@ class HubShow extends Component
             ];
         }
 
+        if ($this->post->type === 'opportunity') {
+            $sections[] = [
+                'id' => 'sec-apply',
+                'label' => 'How to Apply',
+                'level' => 2,
+            ];
+        }
+
         $sections[] = [
             'id' => 'sec-engage',
             'label' => 'React, Share & Rate',
@@ -332,6 +607,11 @@ class HubShow extends Component
             'averageRating' => $averageRating,
             'myRating' => $myRating ? (int) $myRating : null,
             'sharesCount' => (int) ($this->post->shares_count ?? 0),
+            'opportunityExtra' => $extra,
+            'applicationMode' => $this->post->effectiveApplicationMode(),
+            'formFields' => $this->post->normalizedFormFields(),
+            'documentRequests' => $this->post->normalizedDocumentRequests(),
+            'isOpportunityExpired' => $this->post->isOpportunityExpired(),
         ])->layout('layouts.public', [
             'title' => $this->post->title,
             'description' => $postDescription,

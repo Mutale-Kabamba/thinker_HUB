@@ -5965,4 +5965,98 @@
     }
 </style>
 @include('filament.partials.edtech-portal-theme')
+<script>
+    (function () {
+        if (window.__hubDocLightboxInitialized) return;
+        window.__hubDocLightboxInitialized = true;
+
+        window.__closeHubDocPreview = function () {
+            const overlay = document.getElementById('hub-doc-preview-overlay');
+            if (overlay) {
+                const stage = overlay.querySelector('[data-stage]');
+                if (stage) stage.innerHTML = '';
+                overlay.style.display = 'none';
+            }
+        };
+
+        window.__openHubDocPreview = function (btn) {
+            if (!btn) return;
+            const label = btn.getAttribute('data-doc-label') || 'Document';
+            const name = btn.getAttribute('data-doc-name') || '';
+            const kind = btn.getAttribute('data-doc-kind') || 'pdf';
+            const viewUrl = btn.getAttribute('data-doc-view-url') || '#';
+            const downloadUrl = btn.getAttribute('data-doc-download-url') || '#';
+
+            let overlay = document.getElementById('hub-doc-preview-overlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.id = 'hub-doc-preview-overlay';
+                overlay.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(15,23,42,0.86);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:1rem;';
+                overlay.innerHTML = `
+                    <div data-panel style="width:100%;max-width:1280px;height:92vh;background:#ffffff;border-radius:1rem;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0.85rem 1.25rem;background:#0f172a;color:#ffffff;border-bottom:1px solid #1e293b;">
+                            <div style="min-width:0;flex:1;">
+                                <div data-title style="font-size:0.95rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                                <div data-subtitle style="font-size:0.75rem;color:#94a3b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:0.5rem;flex-shrink:0;">
+                                <a data-open-tab href="#" target="_blank" rel="noopener noreferrer" style="background:#334155;color:#ffffff;padding:0.45rem 0.85rem;border-radius:0.5rem;font-size:0.75rem;font-weight:700;text-decoration:none;">Open Tab</a>
+                                <a data-download href="#" style="background:#059669;color:#ffffff;padding:0.45rem 0.85rem;border-radius:0.5rem;font-size:0.75rem;font-weight:700;text-decoration:none;">Download</a>
+                                <button type="button" data-close style="background:#dc2626;color:#ffffff;padding:0.45rem 0.85rem;border-radius:0.5rem;font-size:0.75rem;font-weight:700;border:0;cursor:pointer;">Close ✕</button>
+                            </div>
+                        </div>
+                        <div data-stage style="flex:1;background:#f1f5f9;overflow:auto;display:flex;align-items:center;justify-content:center;"></div>
+                    </div>
+                `;
+                document.body.appendChild(overlay);
+
+                overlay.addEventListener('click', function (e) {
+                    if (e.target === overlay) {
+                        window.__closeHubDocPreview();
+                    }
+                });
+                overlay.querySelector('[data-close]').addEventListener('click', window.__closeHubDocPreview);
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape' && overlay.style.display === 'flex') {
+                        e.stopImmediatePropagation();
+                        window.__closeHubDocPreview();
+                    }
+                }, true);
+            }
+
+            overlay.querySelector('[data-title]').textContent = label;
+            overlay.querySelector('[data-subtitle]').textContent = name;
+            overlay.querySelector('[data-open-tab]').setAttribute('href', viewUrl);
+            overlay.querySelector('[data-download]').setAttribute('href', downloadUrl);
+
+            const stage = overlay.querySelector('[data-stage]');
+            stage.innerHTML = '';
+
+            if (kind === 'image') {
+                const img = document.createElement('img');
+                img.src = viewUrl;
+                img.alt = name;
+                img.style.cssText = 'max-width:96%;max-height:96%;object-fit:contain;border-radius:0.5rem;box-shadow:0 10px 25px rgba(0,0,0,0.18);';
+                stage.appendChild(img);
+            } else {
+                const iframe = document.createElement('iframe');
+                iframe.src = viewUrl;
+                iframe.title = label;
+                iframe.style.cssText = 'width:100%;height:100%;border:0;background:#ffffff;';
+                stage.appendChild(iframe);
+            }
+
+            overlay.style.display = 'flex';
+        };
+
+        document.addEventListener('click', function (e) {
+            const btn = e.target.closest && e.target.closest('[data-hub-doc-view="1"]');
+            if (btn) {
+                e.preventDefault();
+                e.stopPropagation();
+                window.__openHubDocPreview(btn);
+            }
+        });
+    })();
+</script>
 

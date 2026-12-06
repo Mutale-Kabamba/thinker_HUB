@@ -105,7 +105,7 @@
                     <h3 class="text-xs font-extrabold uppercase tracking-wider text-white">Quick Links</h3>
                     <div class="mt-4 grid grid-cols-2 gap-2 text-xs sm:text-sm text-purple-100/90 max-w-xs mx-auto md:mx-0">
                         <a href="{{ route('home') }}" class="transition hover:text-white hover:underline">Home</a>
-                        <a href="{{ route('hub.index') }}" class="transition hover:text-white hover:underline">Knowledge Hub</a>
+                        <a href="{{ route('hub.index') }}" class="transition hover:text-white hover:underline">Jobs &amp; Insights</a>
                         <a href="{{ route('landing.courses') }}" class="transition hover:text-white hover:underline">Courses</a>
                         <a href="{{ route('landing.contact') }}" class="transition hover:text-white hover:underline">Contact</a>
                         <a href="{{ route('landing.instructors') }}" class="transition hover:text-white hover:underline">Network</a>

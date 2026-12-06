@@ -1511,6 +1511,48 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/lessons/{lesson}/resources/{index}/download', [\App\Http\Controllers\ScormRuntimeController::class, 'downloadLessonResource'])
         ->name('lessons.resource.download');
 
+    // Authorized Employer / Admin view, download, or ZIP export for Hub Opportunity candidate documents
+    Route::get('/hub-applications/{application}/documents/{index}', function (\Illuminate\Http\Request $request, \App\Models\HubOpportunityApplication $application, int $index) {
+        $user = auth()->user();
+        $application->loadMissing('post:id,author_id');
+
+        abort_unless(
+            $user && ($user->isAdmin() || (int) $application->post?->author_id === (int) $user->id),
+            403
+        );
+
+        $documents = is_array($application->documents) ? $application->documents : [];
+        $doc = $documents[$index] ?? null;
+
+        abort_if(! is_array($doc) || empty($doc['path']), 404);
+
+        return \App\Support\DocumentResponse::serve(
+            rawPath: (string) $doc['path'],
+            downloadName: (string) ($doc['original_name'] ?? basename((string) $doc['path'])),
+            isDownload: ! $request->boolean('inline'),
+            preferredDisk: (string) ($doc['disk'] ?? 'local'),
+        );
+    })->whereNumber('index')->name('hub.applications.document');
+
+    Route::get('/hub-applications/{application}/documents-zip', function (\App\Models\HubOpportunityApplication $application) {
+        $user = auth()->user();
+        $application->loadMissing('post:id,author_id');
+
+        abort_unless(
+            $user && ($user->isAdmin() || (int) $application->post?->author_id === (int) $user->id),
+            403
+        );
+
+        $response = \App\Services\HubApplicationDocumentService::downloadZip(
+            collect([$application]),
+            $application->reference_code . '_' . $application->applicant_name,
+        );
+
+        abort_if(! $response, 404, 'No uploaded documents were found for this application.');
+
+        return $response;
+    })->name('hub.applications.documents-zip');
+
     // Offline Learning Mode (Course Bundles and Sync Queue)
     Route::get('/offline/courses/{course}/bundle', [\App\Http\Controllers\OfflineLearningController::class, 'courseBundle'])
         ->name('offline.course.bundle');

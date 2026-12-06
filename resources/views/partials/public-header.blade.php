@@ -3,7 +3,7 @@
         ['label' => 'Home', 'route' => 'home', 'match' => 'home'],
         ['label' => 'Courses', 'route' => 'landing.courses', 'match' => 'landing.courses*'],
         ['label' => 'Network', 'route' => 'landing.instructors', 'match' => 'landing.instructors*'],
-        ['label' => 'Knowledge Hub', 'route' => 'hub.index', 'match' => 'hub.*'],
+        ['label' => 'Jobs & Insights', 'route' => 'hub.index', 'match' => 'hub.*'],
         ['label' => 'Contact', 'route' => 'landing.contact', 'match' => 'landing.contact*'],
     ];
 

@@ -68,9 +68,14 @@
                 <p class="hub-copy">Drafts or in queue</p>
             </section>
             <section class="hub-card">
-                <p class="hub-eyebrow">Total Views</p>
-                <p class="hub-metric" style="color:#0284c7;">{{ number_format($totalViews) }}</p>
-                <p class="hub-copy">Community reads</p>
+                <p class="hub-eyebrow">{{ auth()->user()?->isEmployer() ? 'Received Applications' : 'Total Views' }}</p>
+                @if (auth()->user()?->isEmployer())
+                    <p class="hub-metric" style="color:#0284c7;">{{ number_format($totalApplications) }}</p>
+                    <a href="{{ route('filament.contributor.resources.received-applications.index') }}" class="hub-copy" style="color:#6d28d9; font-weight:700; text-decoration:underline;">Open Applications Manager &rarr;</a>
+                @else
+                    <p class="hub-metric" style="color:#0284c7;">{{ number_format($totalViews) }}</p>
+                    <p class="hub-copy">Community reads</p>
+                @endif
             </section>
         </div>
 
@@ -127,7 +132,12 @@
                                     <td style="color:var(--hub-muted);">
                                         {{ $post['created_at'] }}
                                     </td>
-                                    <td style="text-align:right;">
+                                    <td style="text-align:right; white-space:nowrap;">
+                                        @if ($post['type'] === 'opportunity')
+                                            <a href="{{ route('filament.contributor.resources.hub-posts.applications', ['record' => $post['id']]) }}" class="hub-btn hub-btn-muted" style="font-size:0.7rem; padding:0.2rem 0.45rem; text-decoration:none; margin-right:0.25rem;">
+                                                <i class="fa-solid fa-users"></i> Applicants ({{ $post['applications_count'] ?? 0 }})
+                                            </a>
+                                        @endif
                                         <a href="{{ route('filament.contributor.resources.hub-posts.edit', ['record' => $post['id']]) }}" class="hub-btn hub-btn-muted" style="font-size:0.7rem; padding:0.2rem 0.4rem; text-decoration:none;">
                                             <i class="fa-solid fa-pen-to-square"></i> Edit
                                         </a>
