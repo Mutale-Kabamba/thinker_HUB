@@ -587,4 +587,169 @@ class HubIndexTest extends TestCase
             ->assertSet('trackedApplicationId', null)
             ->assertSee('No application found for code');
     }
+
+    public function test_tracker_renders_structured_answers_cleanly_and_swaps_to_interview_details_at_interview_stage(): void
+    {
+        $employer = User::factory()->create(['role' => 'employer', 'is_active' => true]);
+
+        $job = HubPost::create([
+            'title' => 'Senior Laravel Engineer',
+            'slug' => 'senior-laravel-engineer-tracker-test',
+            'excerpt' => 'Build core platform APIs.',
+            'body' => 'Detailed role overview.',
+            'type' => 'opportunity',
+            'category' => 'Career',
+            'is_published' => true,
+            'published_at' => now(),
+            'author_id' => $employer->id,
+            'extra' => [
+                'opportunity_type' => 'Full-Time',
+                'provider' => 'ZamPay Digital Ltd',
+                'location' => 'Lusaka, Zambia',
+                'application_mode' => 'platform_form',
+            ],
+        ]);
+
+        $application = HubOpportunityApplication::create([
+            'hub_post_id' => $job->id,
+            'reference_code' => 'TH-2026-NRGQZS',
+            'applicant_name' => 'Mutale Kabamba',
+            'applicant_email' => 'mutale@example.com',
+            'answers' => [
+                [
+                    'key' => 'github_or_portfolio_url',
+                    'label' => 'GitHub or Portfolio URL',
+                    'type' => 'url',
+                    'value' => 'https://github.com/Mutale-Kabamba',
+                ],
+                [
+                    'key' => 'years_of_production_php_laravel_experience',
+                    'label' => 'Years of Production PHP / Laravel Experience',
+                    'type' => 'number',
+                    'value' => '4',
+                ],
+                [
+                    'key' => 'preferred_work_arrangement',
+                    'label' => 'Preferred Work Arrangement',
+                    'type' => 'select',
+                    'value' => 'Fully On-site',
+                ],
+                [
+                    'key' => 'i_confirm_i_am_eligible_to_work_in_zambia',
+                    'label' => 'I confirm I am eligible to work in Zambia',
+                    'type' => 'checkbox',
+                    'value' => '1',
+                ],
+            ],
+            'documents' => [
+                [
+                    'label' => 'CV / Resume',
+                    'key' => 'cv_resume',
+                    'original_name' => 'Mutale_CV.pdf',
+                    'size' => 102400,
+                    'path' => 'hub-applications/Mutale_CV.pdf',
+                ],
+            ],
+            'status' => 'under_review',
+        ]);
+
+        // Pre-interview stages show cleanly formatted Submitted Application Details & Attached Documents
+        Livewire::test(HubIndex::class)
+            ->call('openTrackModal')
+            ->set('trackCode', 'TH-2026-NRGQZS')
+            ->call('lookupApplication')
+            ->assertSee('Submitted Application Details')
+            ->assertSee('GitHub or Portfolio URL')
+            ->assertSee('https://github.com/Mutale-Kabamba')
+            ->assertSee('Years of Production PHP / Laravel Experience')
+            ->assertSee('Preferred Work Arrangement')
+            ->assertSee('Fully On-site')
+            ->assertSee('I confirm I am eligible to work in Zambia')
+            ->assertSee('Yes')
+            ->assertSee('Attached Documents')
+            ->assertSee('Mutale_CV.pdf')
+            ->assertDontSee('years_of_production_php_laravel_experience, Years of Production');
+
+        $this->assertSame(['physical' => 'Physical', 'online' => 'Online'], HubOpportunityApplication::INTERVIEW_FORMATS);
+        $this->assertSame([
+            'standard_oral' => 'Standard Oral',
+            'practical' => 'Practical',
+            'presentation' => 'Presentation',
+            'live_demonstration' => 'Live Demonstration',
+            'standard_test_written' => 'Standard Test (Written)',
+        ], HubOpportunityApplication::INTERVIEW_TYPES);
+
+        // At Interview stage, multi-round Interview Details are shown and Submitted Details / Documents are hidden
+        $application->update([
+            'status' => 'interview',
+            'interview_details' => [
+                'rounds_count' => 2,
+                'rounds' => [
+                    [
+                        'round_number' => 1,
+                        'title' => 'Technical Screening',
+                        'interview_type' => 'standard_test_written',
+                        'format' => 'online',
+                        'platform' => 'google_meet',
+                        'meeting_link' => 'https://meet.google.com/abc-defg-hij',
+                        'date' => '2026-12-10',
+                        'time' => '10:00 AM, CAT',
+                        'contact' => 'Jane Banda · Engineering Lead',
+                        'contact_details' => '+260977123456',
+                        'instructions' => 'Prepare a 10-minute walkthrough of a recent Laravel project.',
+                    ],
+                    [
+                        'round_number' => 2,
+                        'title' => 'Practical Panel',
+                        'interview_type' => 'live_demonstration',
+                        'format' => 'physical',
+                        'location' => '42 Kabompo Road, Livingstone',
+                        'map_url' => 'https://maps.google.com/?q=-17.8419,25.8542',
+                        'date' => '2026-12-17',
+                        'time' => '02:00 PM, CAT',
+                        'contact' => 'Rabecca Banda',
+                        'contact_details' => 'rabecca@zampay.zm',
+                        'instructions' => 'Bring your laptop for the live demonstration.',
+                    ],
+                ],
+            ],
+        ]);
+
+        $roundOneCalUrl = $application->fresh()->googleCalendarUrl(1);
+        $roundTwoCalUrl = $application->fresh()->googleCalendarUrl(2);
+        $this->assertNotNull($roundOneCalUrl);
+        $this->assertNotNull($roundTwoCalUrl);
+        $this->assertStringContainsString('dates=20261210T080000Z%2F20261210T090000Z', $roundOneCalUrl);
+        $this->assertStringContainsString('dates=20261217T120000Z%2F20261217T130000Z', $roundTwoCalUrl);
+        $this->assertStringContainsString('ctz=Africa%2FLusaka', $roundOneCalUrl);
+
+        Livewire::test(HubIndex::class)
+            ->call('openTrackModal')
+            ->set('trackCode', 'TH-2026-NRGQZS')
+            ->call('lookupApplication')
+            ->assertSee('Interview Details & Schedule')
+            ->assertSee('2 Interview Rounds')
+            ->assertSee('Round 1 of 2')
+            ->assertSee('Technical Screening')
+            ->assertSee('Standard Test (Written)')
+            ->assertSee('Google Meet')
+            ->assertSee('https://meet.google.com/abc-defg-hij')
+            ->assertSee('Round 2 of 2')
+            ->assertSee('Practical Panel')
+            ->assertSee('Live Demonstration')
+            ->assertSee('Physical')
+            ->assertSee('42 Kabompo Road, Livingstone')
+            ->assertSee('Open in Google Maps')
+            ->assertSee('https://maps.google.com/?q=-17.8419,25.8542')
+            ->assertSee('Rabecca Banda')
+            ->assertSee('rabecca@zampay.zm')
+            ->assertSee('Sync Round 1 to Google Calendar')
+            ->assertSee('Sync Round 2 to Google Calendar')
+            ->assertSee($roundOneCalUrl)
+            ->assertSee($roundTwoCalUrl)
+            ->assertDontSee('Submitted Application Details')
+            ->assertDontSee('Attached Documents')
+            ->assertDontSee('Years of Production PHP / Laravel Experience')
+            ->assertDontSee('Mutale_CV.pdf');
+    }
 }

@@ -1,6 +1,7 @@
 @php
-    $answers = is_array($application->answers) ? $application->answers : [];
+    $normalizedAnswers = $application->normalizedAnswers();
     $documents = is_array($application->documents) ? $application->documents : [];
+    $interviewSchedule = $application->formattedInterviewSchedule();
     $statusKey = (string) ($application->status ?? 'submitted');
     $statusLabel = \App\Models\HubOpportunityApplication::STATUSES[$statusKey] ?? ucfirst($statusKey);
 
@@ -46,19 +47,8 @@
         return $out;
     };
 
-    $shortAnswers = [];
-    $longAnswers = [];
-    foreach ($answers as $ans) {
-        $rawVal = $ans['value'] ?? '';
-        $valStr = is_bool($rawVal) ? ($rawVal ? 'Yes' : 'No') : trim((string) $rawVal);
-        $isLong = ($ans['type'] ?? '') === 'textarea' || str_contains($valStr, "\n") || mb_strlen($valStr) > 65;
-
-        if ($isLong) {
-            $longAnswers[] = $ans;
-        } else {
-            $shortAnswers[] = $ans;
-        }
-    }
+    $shortAnswers = array_values(array_filter($normalizedAnswers, fn (array $item): bool => ! $item['is_long']));
+    $longAnswers = array_values(array_filter($normalizedAnswers, fn (array $item): bool => $item['is_long']));
 @endphp
 
 <style>
@@ -263,8 +253,132 @@
         </div>
     </div>
 
+    {{-- Interview Details Section --}}
+    @if ($interviewSchedule && ! empty($interviewSchedule['rounds']))
+        <div style="border:1px solid #ddd6fe; background:#faf5ff; border-radius:10px; padding:12px 14px;">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+                <p class="hub-app-section-label" style="margin:0; color:#3b0764;">Interview Schedule</p>
+                <span style="display:inline-block; font-size:10.5px; font-weight:700; color:#ffffff; background:#3b0764; padding:2px 9px; border-radius:9999px;">
+                    {{ $interviewSchedule['rounds_count'] }} {{ \Illuminate\Support\Str::plural('Round', $interviewSchedule['rounds_count']) }}
+                </span>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                @foreach ($interviewSchedule['rounds'] as $round)
+                    @php
+                        $roundNum = (int) ($round['round_number'] ?? ($loop->index + 1));
+                        $totalRounds = (int) ($interviewSchedule['rounds_count'] ?? count($interviewSchedule['rounds']));
+                        $isOnline = ($round['format_key'] ?? null) === 'online';
+                    @endphp
+                    <div style="border:1px solid #e9d5ff; background:#ffffff; border-radius:8px; padding:10px 12px;">
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px;">
+                            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                                <span style="display:inline-block; font-size:10.5px; font-weight:700; color:#ffffff; background:#3b0764; padding:2px 8px; border-radius:6px;">
+                                    Round {{ $roundNum }} of {{ $totalRounds }}
+                                </span>
+                                @if (! empty($round['title']))
+                                    <span style="font-size:12px; font-weight:700; color:#0f172a;">{{ $round['title'] }}</span>
+                                @endif
+                            </div>
+
+                            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                                @if (! empty($round['interview_type_label']))
+                                    <span style="display:inline-block; font-size:10.5px; font-weight:700; color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; padding:2px 8px; border-radius:9999px;">
+                                        {{ $round['interview_type_label'] }}
+                                    </span>
+                                @endif
+                                @if (! empty($round['format_label']))
+                                    <span style="display:inline-block; font-size:10.5px; font-weight:700; color:#3b0764; background:#ede9fe; border:1px solid #ddd6fe; padding:2px 8px; border-radius:9999px;">
+                                        {{ $round['format_label'] }}@if ($isOnline && ! empty($round['platform_label'])) &middot; {{ $round['platform_label'] }}@endif
+                                    </span>
+                                @endif
+                                @if (! empty($round['google_calendar_url']))
+                                    <a
+                                        href="{{ $round['google_calendar_url'] }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="hub-app-btn"
+                                        style="background-color:#3b0764; color:#ffffff; text-decoration:none;"
+                                    >
+                                        <span>Sync to Google Calendar</span>
+                                        <span aria-hidden="true">&#8599;</span>
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="hub-app-kv-grid" style="border-top-color:#f3e8ff; border-bottom-color:#f3e8ff;">
+                            @if (! empty($round['date_formatted']))
+                                <div>
+                                    <div class="hub-app-q-label">Interview Date</div>
+                                    <div class="hub-app-q-val">{{ $round['date_formatted'] }}</div>
+                                </div>
+                            @endif
+                            @if (! empty($round['time']))
+                                <div>
+                                    <div class="hub-app-q-label">Time &amp; Timezone</div>
+                                    <div class="hub-app-q-val">{{ $round['time'] }}</div>
+                                </div>
+                            @endif
+                            @if ($isOnline)
+                                @if (! empty($round['platform_label']))
+                                    <div>
+                                        <div class="hub-app-q-label">Platform</div>
+                                        <div class="hub-app-q-val">{{ $round['platform_label'] }}</div>
+                                    </div>
+                                @endif
+                                @if (! empty($round['meeting_link']))
+                                    <div>
+                                        <div class="hub-app-q-label">Meeting Link</div>
+                                        <div class="hub-app-q-val">{!! $linkifyValue($round['meeting_link']) !!}</div>
+                                    </div>
+                                @endif
+                            @else
+                                @if (! empty($round['location']))
+                                    <div>
+                                        <div class="hub-app-q-label">Location Address</div>
+                                        <div class="hub-app-q-val">{{ $round['location'] }}</div>
+                                    </div>
+                                @endif
+                                @if (! empty($round['map_url']))
+                                    <div>
+                                        <div class="hub-app-q-label">Google Maps Location Link</div>
+                                        <div class="hub-app-q-val">
+                                            <a href="{{ $round['map_url'] }}" target="_blank" rel="noopener noreferrer" class="hub-app-link">
+                                                Open in Google Maps <span aria-hidden="true">&#8599;</span>
+                                            </a>
+                                        </div>
+                                    </div>
+                                @endif
+                            @endif
+                            @if (! empty($round['contact']))
+                                <div>
+                                    <div class="hub-app-q-label">Interviewer / Contact Person</div>
+                                    <div class="hub-app-q-val">{{ $round['contact'] }}</div>
+                                </div>
+                            @endif
+                            @if (! empty($round['contact_details']))
+                                <div>
+                                    <div class="hub-app-q-label">Contact Details</div>
+                                    <div class="hub-app-q-val">{{ $round['contact_details'] }}</div>
+                                </div>
+                            @endif
+                        </div>
+
+                        @if (! empty($round['instructions']))
+                            <div class="hub-app-narrative" style="border-left-color:#3b0764; margin-top:8px;">
+                                <div class="hub-app-q-label" style="margin-bottom:4px;">Preparation &amp; Instructions</div>
+                                <div style="font-weight:500;">{!! $linkifyValue($round['instructions']) !!}</div>
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
     {{-- Responses Section --}}
-    @if (! empty($answers))
+    @if (! empty($normalizedAnswers))
         <div>
             <p class="hub-app-section-label">Applicant Responses</p>
 
@@ -273,7 +387,7 @@
                     @foreach ($shortAnswers as $ans)
                         <div>
                             <div class="hub-app-q-label">{{ $ans['label'] ?? 'Field' }}</div>
-                            <div class="hub-app-q-val">{!! $linkifyValue($ans['value'] ?? '') !!}</div>
+                            <div class="hub-app-q-val">{!! $linkifyValue($ans['display'] ?? '') !!}</div>
                         </div>
                     @endforeach
                 </div>
@@ -282,7 +396,7 @@
             @foreach ($longAnswers as $ans)
                 <div class="hub-app-narrative">
                     <div class="hub-app-q-label" style="margin-bottom:4px;">{{ $ans['label'] ?? 'Response' }}</div>
-                    <div style="font-weight:500;">{!! $linkifyValue($ans['value'] ?? '') !!}</div>
+                    <div style="font-weight:500;">{!! $linkifyValue($ans['display'] ?? '') !!}</div>
                 </div>
             @endforeach
         </div>
