@@ -44,12 +44,12 @@
         >
             <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-purple-50 text-[#6d28d9] flex items-center justify-center font-bold">
-                        <i class="fa-solid fa-phone-flip text-[#6d28d9] text-base"></i>
+                    <div class="w-10 h-10 rounded-full bg-purple-50 text-[#3b0764] flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-phone-flip text-[#3b0764] text-base"></i>
                     </div>
                     <div>
                         <h3 class="text-base font-bold text-slate-900">Contact Thinker HUB</h3>
-                        <p class="text-xs font-semibold text-purple-700">+260 772 640 546</p>
+                        <p class="text-xs font-semibold text-[#3b0764]">+260 772 640 546</p>
                     </div>
                 </div>
                 <button type="button" @click="contactModal = false" class="rounded-lg p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
@@ -79,7 +79,7 @@
                 {{-- Phone Call Button --}}
                 <a
                     href="tel:+260772640546"
-                    class="flex items-center justify-between w-full rounded-xl bg-[#6d28d9] px-4 py-3.5 text-sm font-bold text-white hover:bg-[#11443c] transition"
+                    class="flex items-center justify-between w-full rounded-xl bg-[#3b0764] px-4 py-3.5 text-sm font-bold text-white hover:bg-[#2e1065] transition"
                 >
                     <span class="flex items-center gap-3">
                         <i class="fa-solid fa-phone text-lg"></i>
@@ -336,7 +336,7 @@
 
             {{-- Modal footer --}}
             <div class="border-t border-slate-200 px-6 py-4 flex justify-end">
-                <button type="button" @click="legalModal = null" class="rounded-xl bg-[#6d28d9] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#11443c]">Close</button>
+                <button type="button" @click="legalModal = null" class="rounded-xl bg-[#3b0764] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#2e1065]">Close</button>
             </div>
         </div>
     </div>

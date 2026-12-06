@@ -3,7 +3,7 @@
         {{-- ============================================================ --}}
         {{-- 1. TOP HERO GREETING BANNER CARD                             --}}
         {{-- ============================================================ --}}
-        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#7c3aed] via-[#6d28d9] to-[#4c1d95] text-white p-4 sm:p-7 shadow-md border border-purple-500/30">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#1b083b] via-[#2e1065] to-[#130529] text-white p-4 sm:p-7 border border-purple-900/50">
             {{-- Decorative ambient background blur circles --}}
             <div class="absolute -right-10 -bottom-10 w-60 h-60 bg-orange-500/20 rounded-full blur-3xl pointer-events-none"></div>
             <div class="absolute right-1/3 -top-10 w-48 h-48 bg-purple-400/20 rounded-full blur-2xl pointer-events-none"></div>

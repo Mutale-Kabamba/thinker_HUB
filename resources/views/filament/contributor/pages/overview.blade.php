@@ -2,7 +2,7 @@
     <div class="hub-shell">
 
         {{-- Welcome Header Banner --}}
-        <section class="hub-card hub-card-dark" style="padding:1.5rem; background:linear-gradient(135deg, #4c1d95 0%, #6d28d9 60%, #7c3aed 100%); border-color:#5b21b6; border-radius:1.5rem;">
+        <section class="hub-card hub-card-dark" style="padding:1.5rem; background:linear-gradient(135deg, #1b083b 0%, #2e1065 55%, #130529 100%); border-color:#2e1065; border-radius:1.5rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
                 <div>
                     <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">

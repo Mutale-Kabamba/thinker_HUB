@@ -46,7 +46,7 @@
         x-transition:leave-end="opacity-0 translate-y-4 scale-98"
     >
         {{-- Top Gradient Header --}}
-        <div class="px-5 py-3.5 text-white relative overflow-hidden" style="background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);">
+        <div class="px-5 py-3.5 text-white relative overflow-hidden" style="background: linear-gradient(135deg, #1b083b 0%, #2e1065 55%, #130529 100%);">
             <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-purple-400/20 blur-xl pointer-events-none"></div>
             <div class="flex items-center justify-between gap-3 relative z-10">
                 <div class="min-w-0 flex-1">
@@ -147,7 +147,7 @@
                         <span
                             class="text-[9px] font-semibold px-1.5 py-0.2 rounded inline-block"
                             :class="selectedOption && selectedOption.id === opt.id
-                                ? 'text-purple-700 font-bold'
+                                ? 'text-[#3b0764] font-bold'
                                 : 'text-slate-400'"
                             x-text="selectedOption && selectedOption.id === opt.id ? 'Selected' : (opt.mode_badge || '')"
                         >
@@ -165,7 +165,7 @@
                         <span class="text-slate-400 text-[11px] shrink-0">Selected:</span>
                         <strong class="text-slate-800 text-xs truncate" :title="selectedOption.level" x-text="selectedOption.level"></strong>
                         <span class="text-slate-300 shrink-0">&bull;</span>
-                        <strong class="text-purple-700 text-xs tabular-nums shrink-0 whitespace-nowrap" x-text="selectedOption.formatted_amount"></strong>
+                        <strong class="text-[#3b0764] text-xs tabular-nums shrink-0 whitespace-nowrap" x-text="selectedOption.formatted_amount"></strong>
                     </div>
                 </template>
             </div>

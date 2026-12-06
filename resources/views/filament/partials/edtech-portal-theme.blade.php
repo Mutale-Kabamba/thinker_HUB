@@ -10,8 +10,8 @@
         --color-text-main: #18181b !important;
         --color-text-muted: #64748b !important;
 
-        --color-brand-primary: #7c3aed !important;
-        --color-brand-primary-hover: #6d28d9 !important;
+        --color-brand-primary: #3b0764 !important;
+        --color-brand-primary-hover: #2e1065 !important;
         --color-brand-secondary: #f97316 !important;
 
         --hub-bg: #f9f8fe !important;
@@ -21,8 +21,9 @@
         --hub-border: #ede9fe !important;
         --hub-ink: #18181b !important;
         --hub-muted: #64748b !important;
-        --hub-primary: #7c3aed !important;
-        --hub-primary-soft: #f5f3ff !important;
+        --hub-primary: #3b0764 !important;
+        --hub-primary-ring: #7c3aed;
+        --hub-primary-soft: #f3e8ff !important;
         --hub-accent: #f97316 !important;
 
         font-family: 'Plus Jakarta Sans', 'Sora', 'Segoe UI', sans-serif !important;
@@ -683,7 +684,7 @@
         box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.5) !important;
     }
 
-    /* Purple Primary Buttons & Orange Accent Buttons */
+    /* Deep Dark Purple Primary Buttons & Orange Accent Buttons */
     body.fi-body .fi-btn-color-primary,
     body.fi-body .fi-color-primary.fi-btn,
     body.fi-body .fi-btn.fi-color-primary,
@@ -692,10 +693,9 @@
     body.fi-body .et-btn-purple,
     body.fi-body :is(.fi-form-actions, .fi-sc-actions, #content\.form-actions) button[type="submit"]:not(.fi-btn-color-gray):not(.fi-btn-color-danger),
     body.fi-body .fi-modal-footer-actions button[type="submit"]:not(.fi-btn-color-gray):not(.fi-btn-color-danger) {
-        background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%) !important;
+        background: linear-gradient(135deg, #3b0764 0%, #2e1065 100%) !important;
         color: #ffffff !important;
-        border-color: #7c3aed !important;
-        box-shadow: 0 8px 20px -6px rgba(124, 58, 237, 0.45) !important;
+        border-color: #2e1065 !important;
     }
 
     body.fi-body .fi-btn-color-primary:hover,
@@ -704,9 +704,20 @@
     body.fi-body [data-color="primary"].fi-btn:hover,
     body.fi-body .hub-btn-primary:hover,
     body.fi-body .et-btn-purple:hover {
-        background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important;
+        background: linear-gradient(135deg, #2e1065 0%, #1b083b 100%) !important;
         transform: translateY(-1px) !important;
-        box-shadow: 0 12px 24px -6px rgba(124, 58, 237, 0.52) !important;
+    }
+
+    body.fi-body .bg-\[\#7C3AED\],
+    body.fi-body .bg-\[\#7c3aed\],
+    body.fi-body .bg-\[\#6d28d9\],
+    body.fi-body .bg-purple-600,
+    body.fi-body .bg-purple-700 {
+        background-color: #3b0764 !important;
+    }
+
+    body.fi-body .fi-modal-header {
+        border-bottom-color: rgba(59, 7, 100, 0.14) !important;
     }
 
     body.fi-body .et-btn-orange {
@@ -744,7 +755,7 @@
 
     /* Pagination & NProgress */
     body.fi-body #nprogress .bar {
-        background: linear-gradient(90deg, #7c3aed, #8b5cf6, #f97316) !important;
+        background: linear-gradient(90deg, #3b0764, #4c1d95, #f97316) !important;
     }
 
     /* =========================================================================

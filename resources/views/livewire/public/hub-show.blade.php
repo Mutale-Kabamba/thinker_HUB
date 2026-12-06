@@ -682,7 +682,7 @@
                                                             type="file"
                                                             wire:model="{{ $filePath }}"
                                                             accept="{{ $doc['accept'] }}"
-                                                            class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-[#6d28d9] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-[#5b21b6] cursor-pointer"
+                                                            class="block w-full text-xs text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-[#3b0764] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-[#2e1065] cursor-pointer"
                                                         >
 
                                                         <p class="mt-1.5 text-[11px] text-slate-400">
@@ -717,8 +717,8 @@
                                         <button
                                             type="submit"
                                             wire:loading.attr="disabled"
-                                            class="inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:opacity-90 cursor-pointer disabled:opacity-60"
-                                            style="background-color: #6d28d9;"
+                                            class="inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 text-xs sm:text-sm font-bold text-white transition hover:opacity-90 cursor-pointer disabled:opacity-60"
+                                            style="background-color: #3b0764;"
                                         >
                                             <span wire:loading.remove wire:target="submitApplication">Submit Application</span>
                                             <span wire:loading wire:target="submitApplication">Submitting...</span>
@@ -880,7 +880,7 @@
                                     wire:click="recordShare('copy')"
                                     @click="openPopover = null"
                                     title="Copy article link"
-                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#6d28d9] hover:bg-[#5b21b6] text-white transition cursor-pointer"
+                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#3b0764] hover:bg-[#2e1065] text-white transition cursor-pointer"
                                 >
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
