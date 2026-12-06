@@ -15,7 +15,11 @@
     <style>
         body {
             background-color: #f1f5f9; /* Soft grayish-blue background */
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
         }
 
         .receipt-container {

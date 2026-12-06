@@ -143,7 +143,7 @@ button[role="switch"].fi-toggle-on> :first-child,
 html,
 body {
 	min-height: 100dvh;
-	font-family: 'Sora', 'Segoe UI', sans-serif;
+	font-family: 'Plus Jakarta Sans', 'Sora', 'Segoe UI', sans-serif;
 	color: #0f172a;
 	background-color: #f8fafc;
 	background-image: none !important;
@@ -365,14 +365,31 @@ h6,
 	min-height: 2.5rem;
 }
 
+.public-layout,
+.hub-public {
+	font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+}
+
 .hub-public {
 	background: #ffffff;
 	color: #18181b;
-	font-family: 'Plus Jakarta Sans', 'Sora', 'Segoe UI', sans-serif;
 }
 
+.public-layout h1,
+.public-layout h2,
+.public-layout h3,
+.public-layout h4,
+.public-layout h5,
+.public-layout h6,
+.public-layout .et-serif,
+.hub-public h1,
+.hub-public h2,
+.hub-public h3,
+.hub-public h4,
+.hub-public h5,
+.hub-public h6,
 .hub-public .et-serif {
-	font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+	font-family: 'Space Grotesk', 'Segoe UI', sans-serif;
 	letter-spacing: -0.02em;
 }
 

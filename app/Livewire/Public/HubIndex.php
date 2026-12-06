@@ -637,6 +637,8 @@ class HubIndex extends Component
     {
         $posts = HubPost::query()
             ->with(['author', 'media'])
+            ->withAvg('ratings', 'rating')
+            ->withCount(['reactions', 'ratings'])
             ->published()
             ->search($this->search)
             ->type($this->type)

@@ -439,4 +439,65 @@ class HubIndexTest extends TestCase
         $this->assertNotNull($user);
         $this->assertEquals('Quantum Computing Architecture', $user->specialty);
     }
+
+    public function test_cards_render_images_without_key_takeaway_and_differentiate_types(): void
+    {
+        $author = User::factory()->create(['name' => 'Mutale Author']);
+
+        $blog = HubPost::create([
+            'title' => 'Scaling Laravel Queues in Production',
+            'slug' => 'scaling-laravel-queues',
+            'type' => 'blog',
+            'category' => 'Technology',
+            'excerpt' => 'Practical queue worker sizing notes.',
+            'content' => '<p>Keep workers fast and predictable with Horizon metrics.</p>',
+            'is_published' => true,
+            'author_id' => $author->id,
+        ]);
+
+        $tip = HubPost::create([
+            'title' => 'Prevent N+1 Queries With Eager Loading',
+            'slug' => 'prevent-n-plus-one',
+            'type' => 'tip_trick',
+            'category' => 'Programming',
+            'excerpt' => 'Load relations upfront.',
+            'code_snippet' => 'HubPost::with([\'author\', \'media\'])->get();',
+            'is_published' => true,
+            'author_id' => $author->id,
+        ]);
+
+        $opportunity = HubPost::create([
+            'title' => 'Junior Cloud Support Specialist',
+            'slug' => 'junior-cloud-support',
+            'type' => 'opportunity',
+            'category' => 'Career',
+            'excerpt' => 'Support African engineering teams.',
+            'extra' => [
+                'opportunity_type' => 'Job Opening',
+                'provider' => 'ZedCloud Systems',
+                'work_mode' => 'Hybrid',
+                'location' => 'Lusaka, Zambia',
+                'compensation' => 'ZMW 18,000/mo',
+                'application_mode' => 'platform_form',
+            ],
+            'is_published' => true,
+            'author_id' => $author->id,
+        ]);
+
+        $this->assertNotEmpty($blog->card_image_url);
+        $this->assertNotEmpty($tip->card_image_url);
+        $this->assertNotEmpty($opportunity->card_image_url);
+
+        Livewire::test(HubIndex::class)
+            ->assertDontSee('Key Takeaway:')
+            ->assertSee($blog->card_image_url)
+            ->assertSee($tip->card_image_url)
+            ->assertSee($opportunity->card_image_url)
+            ->assertSee('Read Article')
+            ->assertSee('View Tip')
+            ->assertSee('Includes Code')
+            ->assertSee('View & Apply')
+            ->assertSee('ZedCloud Systems')
+            ->assertSee('ZMW 18,000/mo');
+    }
 }

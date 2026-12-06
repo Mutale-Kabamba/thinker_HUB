@@ -298,6 +298,17 @@ class HubPost extends Model
 
     public function getCoverImageUrlAttribute(): ?string
     {
+        $extra = is_array($this->extra) ? $this->extra : [];
+        $extraCover = $extra['cover_image'] ?? null;
+
+        if (is_string($extraCover) && trim($extraCover) !== '') {
+            if (Str::startsWith($extraCover, ['http://', 'https://', '/'])) {
+                return $extraCover;
+            }
+
+            return \App\Support\PublicDiskPath::url($extraCover);
+        }
+
         if (! $this->relationLoaded('media')) {
             $this->load('media');
         }
@@ -308,7 +319,89 @@ class HubPost extends Model
             return \App\Support\PublicDiskPath::url($imageMedia->path);
         }
 
+        if (! empty($this->video_id)) {
+            return "https://img.youtube.com/vi/{$this->video_id}/hqdefault.jpg";
+        }
+
+        if (! empty($this->content) && preg_match('/<img[^>]+src=["\']([^"\']+)["\']/i', (string) $this->content, $matches)) {
+            $src = trim($matches[1]);
+            if (Str::startsWith($src, ['http://', 'https://', '/'])) {
+                return $src;
+            }
+        }
+
         return null;
+    }
+
+    /**
+     * Resolve the image displayed at the top of public resource cards,
+     * preferring an uploaded/embedded cover image and falling back to
+     * curated topic artwork matched by resource type and keywords.
+     */
+    public function getCardImageUrlAttribute(): string
+    {
+        if ($this->cover_image_url) {
+            return $this->cover_image_url;
+        }
+
+        $extra = is_array($this->extra) ? $this->extra : [];
+        $searchText = strtolower(trim(implode(' ', array_filter([
+            (string) $this->title,
+            (string) $this->category,
+            (string) ($extra['provider'] ?? ''),
+            (string) ($extra['opportunity_type'] ?? ''),
+        ]))));
+
+        $keywordAssets = [
+            'images/hero/data.png' => ['data', 'analytics', 'sql', 'database', 'python', 'machine learning', 'algorithm', 'backend', 'api'],
+            'images/hero/design.png' => ['design', 'ui', 'ux', 'figma', 'frontend', 'css', 'tailwind', 'creative', 'portfolio'],
+            'images/hero/media_ai.png' => ['ai', 'llm', 'prompt', 'marketing', 'content', 'media', 'cloud', 'devops', 'video'],
+            'images/hero/office.png' => ['office', 'career', 'job', 'intern', 'fellowship', 'scholarship', 'grant', 'business', 'finance', 'management'],
+            'images/courses/computer.png' => ['laravel', 'php', 'code', 'software', 'programming', 'web', 'engineering', 'developer', 'tech'],
+            'images/hero/student_mentor_3d.jpg' => ['mentor', 'interview', 'growth', 'guide', 'resume', 'cv', 'graduate'],
+        ];
+
+        foreach ($keywordAssets as $assetPath => $keywords) {
+            foreach ($keywords as $keyword) {
+                if (str_contains($searchText, $keyword)) {
+                    return asset($assetPath);
+                }
+            }
+        }
+
+        $typePools = [
+            'blog' => [
+                'images/hero/media_ai.png',
+                'images/hero/design.png',
+                'images/hero/student_mentor_3d.jpg',
+            ],
+            'tip_trick' => [
+                'images/courses/computer.png',
+                'images/hero/data.png',
+                'images/courses/design.png',
+            ],
+            'opportunity' => [
+                'images/hero/office.png',
+                'images/hero/student_mentor_3d.jpg',
+                'images/courses/office.png',
+            ],
+            'video' => [
+                'images/hero/media_ai.png',
+                'images/courses/computer.png',
+                'images/courses/data.png',
+            ],
+        ];
+
+        $pool = $typePools[$this->type] ?? [
+            'images/courses/computer.png',
+            'images/courses/data.png',
+            'images/courses/design.png',
+            'images/courses/office.png',
+        ];
+
+        $seed = $this->id ?? (crc32(($this->slug ?: $this->title) . ':' . $this->type) & 0x7FFFFFFF);
+
+        return asset($pool[abs((int) $seed) % count($pool)]);
     }
 
     public function scopePublished(Builder $query): Builder
