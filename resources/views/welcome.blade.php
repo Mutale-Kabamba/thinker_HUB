@@ -36,8 +36,7 @@
                     {{-- Left Column: Headline, Subtitle & CTAs --}}
                     <div class="lg:col-span-7 pt-10 pb-4 sm:pt-14 sm:pb-8 lg:py-20 text-center lg:text-left self-center">
                         <h1 class="et-serif text-3xl sm:text-5xl lg:text-[3.35rem] font-extrabold leading-[1.15] tracking-tight text-white">
-                            Teaching in the Internet age<br class="hidden sm:inline">
-                            means we must teach <span style="color: #fb923c;">tomorrow's</span><br class="hidden sm:inline">
+                            Teaching &amp; Learning <span style="color: #fb923c;">tomorrow's</span><br class="hidden sm:inline">
                             <span style="color: #ddd6fe;">skills today</span>
                         </h1>
 
@@ -217,86 +216,91 @@
                             Featured <span style="color: #7c3aed;">Opportunities, Articles &amp; Blogs</span>
                         </h2>
                         <p class="mt-2 text-xs sm:text-sm text-slate-500">
-                            One handpicked opportunity, technical article, and community blog from the Knowledge Hub
+                            One handpicked opportunity, technical article, and community blog from Jobs &amp; Insights
                         </p>
                     </div>
                     <a href="{{ route('hub.index') }}" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-slate-800 underline underline-offset-4 hover:text-purple-700 transition shrink-0">
-                        <span>Explore Knowledge Hub</span>
+                        <span>Explore Jobs &amp; Insights</span>
                         <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                     </a>
                 </div>
 
                 @if (! empty($hubSpotlights))
-                    @php
-                        $accentStyles = [
-                            'emerald' => ['pillBg' => '#ecfdf5', 'pillText' => '#047857', 'icon' => 'fa-solid fa-briefcase', 'btn' => '#059669'],
-                            'teal' => ['pillBg' => '#f0fdfa', 'pillText' => '#0f766e', 'icon' => 'fa-solid fa-book-open-reader', 'btn' => '#0d9488'],
-                            'purple' => ['pillBg' => '#f5f3ff', 'pillText' => '#6d28d9', 'icon' => 'fa-solid fa-pen-nib', 'btn' => '#7c3aed'],
-                        ];
-                    @endphp
                     <div class="grid gap-6 md:grid-cols-3">
                         @foreach ($hubSpotlights as $spot)
-                            @php
-                                $theme = $accentStyles[$spot['accent'] ?? 'purple'] ?? $accentStyles['purple'];
-                            @endphp
-                            <article
-                                class="group rounded-3xl bg-white border border-slate-200/80 p-6 flex flex-col justify-between transition-all duration-200 hover:-translate-y-1 hover:border-purple-200"
-                                style="box-shadow: 0 12px 32px -14px rgba(30, 27, 75, 0.08);"
-                            >
-                                <div>
-                                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                                        <span
-                                            class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wider"
-                                            style="background-color: {{ $theme['pillBg'] }}; color: {{ $theme['pillText'] }};"
-                                        >
-                                            <i class="{{ $theme['icon'] }} text-[10px]"></i>
-                                            {{ $spot['slot'] }}
-                                        </span>
-                                        <span class="text-[11px] font-semibold text-slate-400">
-                                            {{ $spot['category'] }}
-                                        </span>
-                                    </div>
-
-                                    <h3 class="et-serif text-lg sm:text-xl font-extrabold text-slate-900 leading-snug line-clamp-2 group-hover:text-purple-700 transition-colors">
+                            @if (! empty($spot['post']))
+                                @include('partials.hub-post-card', [
+                                    'post' => $spot['post'],
+                                    'spotlightSlot' => $spot['slot'],
+                                    'openVideoDirect' => false,
+                                ])
+                            @else
+                                {{-- Legacy standalone Opportunity model fallback matching Jobs & Insights card layout --}}
+                                <article class="group bg-white rounded-3xl p-4 border border-emerald-200/80 hover:border-emerald-400 transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between">
+                                    <div>
                                         <a
                                             href="{{ $spot['url'] }}"
                                             @if (! empty($spot['external'])) target="_blank" rel="noopener noreferrer" @endif
+                                            class="relative block h-44 sm:h-48 overflow-hidden rounded-2xl bg-emerald-950"
                                         >
-                                            {{ $spot['title'] }}
+                                            <img
+                                                src="{{ asset('images/hero/office.png') }}"
+                                                alt="{{ $spot['title'] }}"
+                                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                            >
+                                            <div class="absolute inset-0 bg-gradient-to-t from-emerald-950/85 via-slate-900/20 to-transparent"></div>
+
+                                            <span class="absolute top-2.5 left-2.5 bg-emerald-700 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
+                                                <i class="fa-solid fa-briefcase mr-1"></i> {{ $spot['badge'] }}
+                                            </span>
+                                            <span class="absolute top-2.5 right-2.5 bg-amber-400 text-slate-950 text-[10px] font-extrabold px-2.5 py-1 rounded-full">
+                                                {{ $spot['meta'] }}
+                                            </span>
+                                            <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+                                                <span class="bg-white/95 text-slate-900 text-[11px] font-extrabold px-2.5 py-1 rounded-lg truncate max-w-[75%] flex items-center gap-1.5">
+                                                    <i class="fa-solid fa-building text-emerald-600 text-[10px] shrink-0"></i>
+                                                    <span class="truncate">{{ $spot['author'] }}</span>
+                                                </span>
+                                            </div>
                                         </a>
-                                    </h3>
 
-                                    @if (! empty($spot['excerpt']))
-                                        <p class="mt-2.5 text-xs sm:text-sm text-slate-500 leading-relaxed line-clamp-3">
-                                            {{ $spot['excerpt'] }}
-                                        </p>
-                                    @endif
-                                </div>
-
-                                <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                                    <div class="min-w-0">
-                                        <p class="text-xs font-bold text-slate-800 truncate">{{ $spot['author'] }}</p>
-                                        <p class="text-[11px] text-slate-400 truncate">{{ $spot['meta'] }}</p>
+                                        <div class="pt-3.5 px-1">
+                                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 mb-1">
+                                                {{ $spot['slot'] }}
+                                            </p>
+                                            <h3 class="text-base sm:text-[17px] font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors leading-snug line-clamp-2">
+                                                <a href="{{ $spot['url'] }}" @if (! empty($spot['external'])) target="_blank" rel="noopener noreferrer" @endif>
+                                                    {{ $spot['title'] }}
+                                                </a>
+                                            </h3>
+                                            @if (! empty($spot['excerpt']))
+                                                <p class="mt-2.5 text-xs text-slate-600 leading-relaxed line-clamp-2">
+                                                    {{ $spot['excerpt'] }}
+                                                </p>
+                                            @endif
+                                        </div>
                                     </div>
 
-                                    <a
-                                        href="{{ $spot['url'] }}"
-                                        @if (! empty($spot['external'])) target="_blank" rel="noopener noreferrer" @endif
-                                        class="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-white transition hover:opacity-90 shrink-0"
-                                        style="background-color: {{ $theme['btn'] }};"
-                                    >
-                                        <span>{{ $spot['cta'] }}</span>
-                                        <i class="fa-solid {{ ! empty($spot['external']) ? 'fa-arrow-up-right-from-square' : 'fa-arrow-right' }} text-[10px]"></i>
-                                    </a>
-                                </div>
-                            </article>
+                                    <div class="mt-4 pt-3 px-1 border-t border-emerald-50 flex items-center justify-between gap-2">
+                                        <span class="text-xs text-slate-400 font-medium">{{ $spot['category'] }}</span>
+                                        <a
+                                            href="{{ $spot['url'] }}"
+                                            @if (! empty($spot['external'])) target="_blank" rel="noopener noreferrer" @endif
+                                            class="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 transition-colors shrink-0"
+                                        >
+                                            <span>{{ $spot['cta'] }}</span>
+                                            <i class="fa-solid {{ ! empty($spot['external']) ? 'fa-arrow-up-right-from-square' : 'fa-arrow-right' }} text-[10px]"></i>
+                                        </a>
+                                    </div>
+                                </article>
+                            @endif
                         @endforeach
                     </div>
                 @else
                     <div class="rounded-3xl border-2 border-dashed border-purple-200 bg-white py-12 px-6 text-center">
-                        <p class="text-sm font-semibold text-slate-600">Fresh opportunities, articles, and blogs are published regularly in the Knowledge Hub.</p>
+                        <p class="text-sm font-semibold text-slate-600">Fresh opportunities, articles, and blogs are published regularly in Jobs &amp; Insights.</p>
                         <a href="{{ route('hub.index') }}" class="mt-4 inline-flex items-center gap-2 rounded-full bg-[#7c3aed] px-6 py-2.5 text-xs font-bold text-white hover:opacity-90 transition">
-                            Browse Knowledge Hub <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                            Browse Jobs &amp; Insights <i class="fa-solid fa-arrow-right text-[10px]"></i>
                         </a>
                     </div>
                 @endif

@@ -36,7 +36,7 @@ class ModernEdtechThemeSmokeTest extends TestCase
         // 1. Homepage (/)
         $this->get('/')
             ->assertOk()
-            ->assertSee('Teaching in the Internet age')
+            ->assertSee('Teaching & Learning')
             ->assertSee('Join as Instructor')
             ->assertSee('Join as Student')
             ->assertSee('Popular Courses')
@@ -502,7 +502,7 @@ class ModernEdtechThemeSmokeTest extends TestCase
         $researcher = User::factory()->create(['name' => 'Research Analyst', 'role' => 'researcher']);
         $employer = User::factory()->create(['name' => 'Tech Employer', 'role' => 'employer']);
 
-        \App\Models\HubPost::create([
+        $opportunityPost = \App\Models\HubPost::create([
             'author_id' => $employer->id,
             'title' => 'Zambia AI Graduate Fellowship 2026',
             'slug' => 'zambia-ai-graduate-fellowship-2026',
@@ -513,7 +513,7 @@ class ModernEdtechThemeSmokeTest extends TestCase
             'is_published' => true,
         ]);
 
-        \App\Models\HubPost::create([
+        $tipPost = \App\Models\HubPost::create([
             'author_id' => $researcher->id,
             'title' => 'Practical Tip: Zero-Copy Queries',
             'slug' => 'practical-tip-zero-copy-queries',
@@ -524,7 +524,7 @@ class ModernEdtechThemeSmokeTest extends TestCase
             'is_published' => true,
         ]);
 
-        \App\Models\HubPost::create([
+        $blogPost = \App\Models\HubPost::create([
             'author_id' => $blogger->id,
             'title' => 'Inside Lusaka Fintech Innovation',
             'slug' => 'inside-lusaka-fintech-innovation',
@@ -553,6 +553,10 @@ class ModernEdtechThemeSmokeTest extends TestCase
             ->assertSee('Featured Opportunity')
             ->assertSee('Featured Article')
             ->assertSee('Featured Blog')
+            ->assertSee($opportunityPost->card_image_url)
+            ->assertSee($tipPost->card_image_url)
+            ->assertSee($blogPost->card_image_url)
+            ->assertDontSee('Key Takeaway:')
             ->assertSee('Zambia AI Graduate Fellowship 2026')
             ->assertSee('Practical Tip: Zero-Copy Queries')
             ->assertSee('Inside Lusaka Fintech Innovation')
