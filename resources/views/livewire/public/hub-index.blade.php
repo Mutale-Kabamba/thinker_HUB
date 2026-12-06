@@ -984,10 +984,12 @@
                                     'note' => 'Great news! You have been shortlisted for the next stage.',
                                 ],
                                 'interview' => [
-                                    'card' => 'border-indigo-200 bg-indigo-50/70',
-                                    'badge' => 'bg-indigo-700 text-white border-indigo-800',
+                                    'card' => 'border-purple-200 bg-purple-50/70',
+                                    'badge' => 'bg-[#3b0764] text-white border-[#3b0764]',
                                     'icon' => 'fa-solid fa-calendar-check',
-                                    'note' => 'Interview stage active. Watch your email or phone for scheduling updates.',
+                                    'note' => $trackedApplication->formattedInterviewSchedule()
+                                        ? 'You have been invited to an interview! Review your schedule, round details, and preparation notes below.'
+                                        : 'You have reached the interview stage. Interview schedule details will appear here once finalized.',
                                 ],
                                 'accepted' => [
                                     'card' => 'border-emerald-200 bg-emerald-50/70',
@@ -1010,14 +1012,11 @@
                             };
                             $stepsOrder = ['submitted', 'under_review', 'shortlisted', 'interview', 'accepted'];
                             $currentStepIndex = array_search($statusKey, $stepsOrder, true);
-                            $fieldLabels = [];
-                            if ($trackedApplication->post) {
-                                foreach ($trackedApplication->post->normalizedFormFields() as $f) {
-                                    $fieldLabels[$f['key']] = $f['label'];
-                                }
-                            }
-                            $answers = is_array($trackedApplication->answers) ? $trackedApplication->answers : [];
+                            $normalizedAnswers = $trackedApplication->normalizedAnswers();
+                            $shortAnswers = array_values(array_filter($normalizedAnswers, fn (array $item): bool => ! $item['is_long']));
+                            $longAnswers = array_values(array_filter($normalizedAnswers, fn (array $item): bool => $item['is_long']));
                             $documents = is_array($trackedApplication->documents) ? $trackedApplication->documents : [];
+                            $interviewSchedule = $trackedApplication->formattedInterviewSchedule();
                         @endphp
 
                         <div class="space-y-4">
@@ -1145,68 +1144,318 @@
                                 </div>
                             </div>
 
-                            {{-- Submitted Answers --}}
-                            @if (count($answers) > 0)
-                                <div class="bg-white rounded-2xl border border-indigo-100 overflow-hidden">
-                                    <div class="px-4 py-2.5 border-b border-indigo-100 bg-indigo-50/70 flex items-center gap-2">
-                                        <i class="fa-solid fa-list-check text-indigo-600 text-xs"></i>
-                                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-900">Submitted Application Details</span>
-                                    </div>
-                                    <div class="divide-y divide-slate-100">
-                                        @foreach ($answers as $key => $val)
-                                            @php
-                                                $labelText = $fieldLabels[$key] ?? \Illuminate\Support\Str::headline((string) $key);
-                                                $displayVal = is_array($val) ? implode(', ', $val) : (string) $val;
-                                            @endphp
-                                            <div class="px-4 py-3 text-xs">
-                                                <p class="font-bold text-slate-500 text-[11px]">{{ $labelText }}</p>
-                                                @if (filter_var(trim($displayVal), FILTER_VALIDATE_URL))
-                                                    <a href="{{ trim($displayVal) }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-flex items-center gap-1.5 rounded-lg bg-purple-50 border border-purple-200 px-2.5 py-1 text-purple-800 hover:bg-purple-100 font-bold break-all transition">
-                                                        <span>{{ trim($displayVal) }}</span>
-                                                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px] shrink-0"></i>
-                                                    </a>
-                                                @else
-                                                    <p class="mt-1 text-slate-800 whitespace-pre-line font-medium">{{ $displayVal !== '' ? $displayVal : '—' }}</p>
-                                                @endif
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                </div>
-                            @endif
+                            @if ($statusKey === 'interview')
+                                {{-- Interview Details Panel (replaces Submitted Details & Attached Documents at Interview stage) --}}
+                                <div class="bg-white rounded-2xl border border-purple-200 overflow-hidden">
+                                    <div class="px-4 py-3 border-b border-purple-200/80 bg-[#3b0764]/5 flex flex-wrap items-center justify-between gap-2">
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-6 h-6 rounded-lg bg-[#3b0764] text-white flex items-center justify-center text-[11px] shrink-0">
+                                                <i class="fa-solid fa-calendar-check"></i>
+                                            </span>
+                                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#2e1065]">
+                                                Interview Details &amp; Schedule
+                                            </span>
+                                        </div>
 
-                            {{-- Uploaded Documents Grid --}}
-                            @if (count($documents) > 0)
-                                <div class="bg-white rounded-2xl border border-emerald-200/80 overflow-hidden">
-                                    <div class="px-4 py-2.5 border-b border-emerald-100 bg-emerald-50/70 flex items-center justify-between gap-2">
-                                        <span class="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-emerald-900">
-                                            <i class="fa-solid fa-paperclip text-emerald-600"></i>
-                                            Attached Documents ({{ count($documents) }})
-                                        </span>
+                                        @if ($interviewSchedule)
+                                            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#3b0764] px-3 py-0.5 text-[10px] font-extrabold text-white">
+                                                <i class="fa-solid fa-layer-group text-[9px]"></i>
+                                                {{ $interviewSchedule['rounds_count'] }} {{ \Illuminate\Support\Str::plural('Interview Round', $interviewSchedule['rounds_count']) }}
+                                            </span>
+                                        @endif
                                     </div>
-                                    <div class="p-3 grid sm:grid-cols-2 gap-2.5">
-                                        @foreach ($documents as $doc)
-                                            <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 flex items-center justify-between gap-2.5 text-xs">
-                                                <div class="flex items-center gap-2.5 min-w-0">
-                                                    <span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center shrink-0">
-                                                        <i class="fa-regular fa-file-lines text-xs"></i>
-                                                    </span>
-                                                    <div class="min-w-0">
-                                                        <p class="font-bold text-slate-900 truncate">{{ $doc['label'] ?? 'Document' }}</p>
-                                                        <p class="text-[11px] text-slate-500 truncate">
-                                                            {{ $doc['original_name'] ?? basename((string) ($doc['path'] ?? 'file')) }}
-                                                            @if (!empty($doc['size']))
-                                                                &middot; {{ number_format(((int) $doc['size']) / 1024, 1) }} KB
+
+                                    @if ($interviewSchedule && !empty($interviewSchedule['rounds']))
+                                        <div class="p-4 space-y-4">
+                                            @foreach ($interviewSchedule['rounds'] as $round)
+                                                @php
+                                                    $roundNum = (int) ($round['round_number'] ?? ($loop->index + 1));
+                                                    $totalRounds = (int) ($interviewSchedule['rounds_count'] ?? count($interviewSchedule['rounds']));
+                                                    $isOnline = ($round['format_key'] ?? null) === 'online';
+                                                    $isPhysical = ($round['format_key'] ?? null) === 'physical';
+                                                    $roundCalendarUrl = $round['google_calendar_url'] ?? null;
+                                                @endphp
+                                                <div class="rounded-2xl border border-purple-200/90 bg-slate-50/40 overflow-hidden">
+                                                    {{-- Round Header --}}
+                                                    <div class="px-3.5 py-2.5 bg-purple-50/70 border-b border-purple-100 flex flex-wrap items-center justify-between gap-2">
+                                                        <div class="flex flex-wrap items-center gap-2 min-w-0">
+                                                            <span class="inline-flex items-center gap-1 rounded-lg bg-[#3b0764] px-2.5 py-0.5 text-[10px] font-extrabold text-white shrink-0">
+                                                                Round {{ $roundNum }} of {{ $totalRounds }}
+                                                            </span>
+                                                            @if (!empty($round['title']))
+                                                                <span class="text-xs font-extrabold text-slate-900 truncate">
+                                                                    {{ $round['title'] }}
+                                                                </span>
                                                             @endif
-                                                        </p>
+                                                        </div>
+
+                                                        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                                                            @if (!empty($round['interview_type_label']))
+                                                                <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-800">
+                                                                    <i class="fa-solid fa-clipboard-check text-[9px]"></i>
+                                                                    {{ $round['interview_type_label'] }}
+                                                                </span>
+                                                            @endif
+                                                            @if (!empty($round['format_label']))
+                                                                <span class="inline-flex items-center gap-1 rounded-full bg-purple-100 border border-purple-200 px-2.5 py-0.5 text-[10px] font-extrabold text-[#3b0764]">
+                                                                    <i class="fa-solid {{ $isOnline ? 'fa-video' : 'fa-building' }} text-[9px]"></i>
+                                                                    {{ $round['format_label'] }}@if ($isOnline && !empty($round['platform_label'])) &middot; {{ $round['platform_label'] }}@endif
+                                                                </span>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="p-3.5 space-y-3 bg-white">
+                                                        <div class="grid sm:grid-cols-2 gap-3">
+                                                            @if (!empty($round['date_formatted']))
+                                                                <div class="rounded-xl border border-purple-100 bg-purple-50/40 px-3.5 py-2.5">
+                                                                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-purple-700">Interview Date</p>
+                                                                    <p class="mt-1 text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                                                                        <i class="fa-regular fa-calendar text-[#3b0764] text-xs"></i>
+                                                                        <span>{{ $round['date_formatted'] }}</span>
+                                                                    </p>
+                                                                </div>
+                                                            @endif
+
+                                                            @if (!empty($round['time']))
+                                                                <div class="rounded-xl border border-purple-100 bg-purple-50/40 px-3.5 py-2.5">
+                                                                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-purple-700">Time &amp; Timezone</p>
+                                                                    <p class="mt-1 text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                                                                        <i class="fa-regular fa-clock text-[#3b0764] text-xs"></i>
+                                                                        <span>{{ $round['time'] }}</span>
+                                                                    </p>
+                                                                </div>
+                                                            @endif
+
+                                                            @if ($isOnline)
+                                                                @if (!empty($round['platform_label']) || !empty($round['meeting_link']))
+                                                                    <div class="rounded-xl border border-purple-100 bg-slate-50/70 px-3.5 py-2.5 sm:col-span-2">
+                                                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                                                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Online Platform &amp; Meeting Link</p>
+                                                                            @if (!empty($round['platform_label']))
+                                                                                <span class="inline-flex items-center gap-1 rounded-full bg-purple-100 border border-purple-200 px-2.5 py-0.5 text-[10px] font-extrabold text-[#3b0764]">
+                                                                                    <i class="fa-solid fa-laptop text-[9px]"></i>
+                                                                                    {{ $round['platform_label'] }}
+                                                                                </span>
+                                                                            @endif
+                                                                        </div>
+                                                                        @if (!empty($round['meeting_link']))
+                                                                            @if (!empty($round['is_meeting_url']))
+                                                                                <a
+                                                                                    href="{{ $round['meeting_link'] }}"
+                                                                                    target="_blank"
+                                                                                    rel="noopener noreferrer"
+                                                                                    class="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-[#3b0764] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#4c1d95] break-all transition"
+                                                                                >
+                                                                                    <i class="fa-solid fa-video text-[10px] shrink-0"></i>
+                                                                                    <span>{{ $round['meeting_link'] }}</span>
+                                                                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] shrink-0"></i>
+                                                                                </a>
+                                                                            @else
+                                                                                <p class="mt-1 text-xs sm:text-sm font-bold text-slate-900">{{ $round['meeting_link'] }}</p>
+                                                                            @endif
+                                                                        @endif
+                                                                    </div>
+                                                                @endif
+                                                            @else
+                                                                @if (!empty($round['location']) || !empty($round['map_url']))
+                                                                    <div class="rounded-xl border border-purple-100 bg-slate-50/70 px-3.5 py-2.5 sm:col-span-2">
+                                                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                                                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+                                                                                Physical Location Address
+                                                                            </p>
+                                                                            @if (!empty($round['map_url']))
+                                                                                <a
+                                                                                    href="{{ $round['map_url'] }}"
+                                                                                    target="_blank"
+                                                                                    rel="noopener noreferrer"
+                                                                                    class="inline-flex items-center gap-1.5 rounded-full bg-purple-100 border border-purple-200 px-2.5 py-0.5 text-[10px] font-extrabold text-[#3b0764] hover:bg-purple-200/70 transition"
+                                                                                >
+                                                                                    <i class="fa-solid fa-map-location-dot text-[10px]"></i>
+                                                                                    <span>Open in Google Maps</span>
+                                                                                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i>
+                                                                                </a>
+                                                                            @endif
+                                                                        </div>
+
+                                                                        @if (!empty($round['location']))
+                                                                            <p class="mt-1 text-xs sm:text-sm font-bold text-slate-900 flex items-start gap-1.5">
+                                                                                <i class="fa-solid fa-location-dot text-[#3b0764] text-xs mt-0.5 shrink-0"></i>
+                                                                                <span>{{ $round['location'] }}</span>
+                                                                            </p>
+                                                                        @endif
+                                                                    </div>
+                                                                @endif
+                                                            @endif
+
+                                                            @if (!empty($round['contact']))
+                                                                <div class="rounded-xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-2.5 {{ !empty($round['contact_details']) ? '' : 'sm:col-span-2' }}">
+                                                                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Interviewer / Contact Person</p>
+                                                                    <p class="mt-1 text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                                                                        <i class="fa-solid fa-user-tie text-purple-600 text-xs shrink-0"></i>
+                                                                        <span>{{ $round['contact'] }}</span>
+                                                                    </p>
+                                                                </div>
+                                                            @endif
+
+                                                            @if (!empty($round['contact_details']))
+                                                                @php
+                                                                    $contactRaw = trim((string) $round['contact_details']);
+                                                                    $isEmailContact = filter_var($contactRaw, FILTER_VALIDATE_EMAIL) !== false;
+                                                                    $isPhoneContact = ! $isEmailContact && preg_match('/^\+?[0-9\s\-\(\)]{7,20}$/', $contactRaw) === 1;
+                                                                @endphp
+                                                                <div class="rounded-xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-2.5 {{ !empty($round['contact']) ? '' : 'sm:col-span-2' }}">
+                                                                    <p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Contact Details</p>
+                                                                    @if ($isEmailContact)
+                                                                        <a href="mailto:{{ $contactRaw }}" class="mt-1 text-xs sm:text-sm font-bold text-[#3b0764] hover:underline flex items-center gap-1.5 break-all">
+                                                                            <i class="fa-regular fa-envelope text-purple-600 text-xs shrink-0"></i>
+                                                                            <span>{{ $contactRaw }}</span>
+                                                                        </a>
+                                                                    @elseif ($isPhoneContact)
+                                                                        <a href="tel:{{ preg_replace('/[^+\d]/', '', $contactRaw) }}" class="mt-1 text-xs sm:text-sm font-bold text-[#3b0764] hover:underline flex items-center gap-1.5">
+                                                                            <i class="fa-solid fa-phone text-purple-600 text-xs shrink-0"></i>
+                                                                            <span>{{ $contactRaw }}</span>
+                                                                        </a>
+                                                                    @else
+                                                                        <p class="mt-1 text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5 break-words">
+                                                                            <i class="fa-solid fa-address-book text-purple-600 text-xs shrink-0"></i>
+                                                                            <span>{{ $contactRaw }}</span>
+                                                                        </p>
+                                                                    @endif
+                                                                </div>
+                                                            @endif
+                                                        </div>
+
+                                                        @if (!empty($round['instructions']))
+                                                            <div class="rounded-xl border-l-4 border-[#3b0764] bg-purple-50/50 border border-purple-100 px-4 py-3">
+                                                                <p class="text-[10px] font-extrabold uppercase tracking-wider text-[#3b0764] mb-1">
+                                                                    Preparation &amp; Instructions
+                                                                </p>
+                                                                <p class="text-xs text-slate-800 whitespace-pre-line leading-relaxed font-medium">{{ $round['instructions'] }}</p>
+                                                            </div>
+                                                        @endif
+
+                                                        @if ($roundCalendarUrl)
+                                                            <div class="pt-3 border-t border-purple-100 flex flex-wrap items-center justify-between gap-2.5">
+                                                                <p class="text-[11px] font-medium text-slate-500">
+                                                                    Add {{ $totalRounds > 1 ? "Round {$roundNum}" : 'this interview' }} to Google Calendar with reminders.
+                                                                </p>
+                                                                <a
+                                                                    href="{{ $roundCalendarUrl }}"
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    class="inline-flex items-center gap-2 rounded-full bg-[#3b0764] px-4 py-2 text-xs font-extrabold text-white hover:bg-[#2e1065] transition shrink-0"
+                                                                >
+                                                                    <i class="fa-regular fa-calendar-plus text-xs"></i>
+                                                                    <span>{{ $totalRounds > 1 ? "Sync Round {$roundNum} to Google Calendar" : 'Sync to Google Calendar' }}</span>
+                                                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] opacity-80"></i>
+                                                                </a>
+                                                            </div>
+                                                        @endif
                                                     </div>
                                                 </div>
-                                                <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 border border-emerald-200 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800 shrink-0">
-                                                    <i class="fa-solid fa-check"></i> Received
-                                                </span>
-                                            </div>
-                                        @endforeach
-                                    </div>
+                                            @endforeach
+                                        </div>
+                                    @else
+                                        <div class="p-4 text-xs text-slate-600 flex items-center gap-2.5">
+                                            <span class="w-7 h-7 rounded-lg bg-purple-100 text-[#3b0764] flex items-center justify-center shrink-0">
+                                                <i class="fa-regular fa-clock"></i>
+                                            </span>
+                                            <span class="font-medium">The hiring team has moved your application to the interview stage. Date, time, and joining details will appear here as soon as they are published.</span>
+                                        </div>
+                                    @endif
                                 </div>
+                            @else
+                                {{-- Submitted Answers --}}
+                                @if (count($normalizedAnswers) > 0)
+                                    <div class="bg-white rounded-2xl border border-purple-200/80 overflow-hidden">
+                                        <div class="px-4 py-2.5 border-b border-purple-100 bg-purple-50/70 flex items-center justify-between gap-2">
+                                            <span class="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-[#2e1065]">
+                                                <i class="fa-solid fa-list-check text-[#3b0764] text-xs"></i>
+                                                Submitted Application Details
+                                            </span>
+                                            <span class="rounded-full bg-white border border-purple-200 px-2 py-0.5 text-[10px] font-extrabold text-[#3b0764]">
+                                                {{ count($normalizedAnswers) }} {{ \Illuminate\Support\Str::plural('field', count($normalizedAnswers)) }}
+                                            </span>
+                                        </div>
+
+                                        <div class="p-4 space-y-3">
+                                            @if (count($shortAnswers) > 0)
+                                                <div class="grid sm:grid-cols-2 gap-3">
+                                                    @foreach ($shortAnswers as $item)
+                                                        <div class="rounded-xl border border-slate-200/80 bg-slate-50/60 px-3.5 py-2.5">
+                                                            <p class="text-[11px] font-bold text-slate-500 leading-snug">{{ $item['label'] }}</p>
+                                                            @if ($item['is_boolean'])
+                                                                <span class="mt-1.5 inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold {{ $item['bool_value'] ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-slate-100 border-slate-200 text-slate-600' }}">
+                                                                    <i class="fa-solid {{ $item['bool_value'] ? 'fa-check' : 'fa-minus' }} text-[9px]"></i>
+                                                                    {{ $item['display'] }}
+                                                                </span>
+                                                            @elseif ($item['is_url'])
+                                                                <a href="{{ $item['display'] }}" target="_blank" rel="noopener noreferrer" class="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-purple-50 border border-purple-200 px-2.5 py-1 text-xs text-[#3b0764] hover:bg-purple-100 font-bold break-all transition">
+                                                                    <span>{{ $item['display'] }}</span>
+                                                                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] shrink-0"></i>
+                                                                </a>
+                                                            @else
+                                                                <p class="mt-1 text-xs sm:text-sm font-bold text-slate-900 break-words">
+                                                                    {{ $item['display'] !== '' ? $item['display'] : '—' }}
+                                                                </p>
+                                                            @endif
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                            @endif
+
+                                            @if (count($longAnswers) > 0)
+                                                <div class="space-y-2.5">
+                                                    @foreach ($longAnswers as $item)
+                                                        <div class="rounded-xl border border-slate-200/80 border-l-4 border-l-[#3b0764] bg-slate-50/40 px-4 py-3 text-xs">
+                                                            <p class="font-extrabold text-slate-700 text-[11px] uppercase tracking-wide mb-1.5">{{ $item['label'] }}</p>
+                                                            <p class="text-slate-800 whitespace-pre-line font-medium leading-relaxed">{{ $item['display'] !== '' ? $item['display'] : '—' }}</p>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endif
+
+                                {{-- Uploaded Documents Grid --}}
+                                @if (count($documents) > 0)
+                                    <div class="bg-white rounded-2xl border border-emerald-200/80 overflow-hidden">
+                                        <div class="px-4 py-2.5 border-b border-emerald-100 bg-emerald-50/70 flex items-center justify-between gap-2">
+                                            <span class="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider text-emerald-900">
+                                                <i class="fa-solid fa-paperclip text-emerald-600"></i>
+                                                Attached Documents
+                                            </span>
+                                            <span class="rounded-full bg-white border border-emerald-200 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800">
+                                                {{ count($documents) }} {{ \Illuminate\Support\Str::plural('file', count($documents)) }}
+                                            </span>
+                                        </div>
+                                        <div class="p-3 grid sm:grid-cols-2 gap-2.5">
+                                            @foreach ($documents as $doc)
+                                                <div class="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 flex items-center justify-between gap-2.5 text-xs">
+                                                    <div class="flex items-center gap-2.5 min-w-0">
+                                                        <span class="w-8 h-8 rounded-lg bg-purple-100 text-[#3b0764] flex items-center justify-center shrink-0">
+                                                            <i class="fa-regular fa-file-lines text-xs"></i>
+                                                        </span>
+                                                        <div class="min-w-0">
+                                                            <p class="font-bold text-slate-900 truncate">{{ $doc['label'] ?? 'Document' }}</p>
+                                                            <p class="text-[11px] text-slate-500 truncate">
+                                                                {{ $doc['original_name'] ?? basename((string) ($doc['path'] ?? 'file')) }}
+                                                                @if (!empty($doc['size']))
+                                                                    &middot; {{ number_format(((int) $doc['size']) / 1024, 1) }} KB
+                                                                @endif
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 border border-emerald-200 px-2 py-0.5 text-[10px] font-extrabold text-emerald-800 shrink-0">
+                                                        <i class="fa-solid fa-check"></i> Received
+                                                    </span>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
                             @endif
 
                             {{-- Footer Actions inside Result --}}

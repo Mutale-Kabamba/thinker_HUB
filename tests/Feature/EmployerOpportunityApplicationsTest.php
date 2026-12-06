@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Contributor\Resources\ReceivedApplicationResource\Pages\ListReceivedApplications;
 use App\Livewire\Public\HubShow;
+use Filament\Facades\Filament;
+use Filament\Forms\Components\Repeater;
 use App\Mail\HubApplicationSubmittedMail;
 use App\Mail\NewHubApplicationAlertMail;
 use App\Models\HubOpportunityApplication;
@@ -282,5 +285,109 @@ class EmployerOpportunityApplicationsTest extends TestCase
 
         $this->assertDatabaseCount('hub_opportunity_applications', 0);
         Mail::assertNothingSent();
+    }
+
+    public function test_employer_can_update_application_status_to_interview_with_details(): void
+    {
+        $employer = User::factory()->create(['role' => 'employer', 'is_active' => true]);
+
+        $opp = HubPost::create([
+            'author_id' => $employer->id,
+            'title' => 'Product Designer Internship',
+            'slug' => 'product-designer-internship',
+            'type' => 'opportunity',
+            'category' => 'Career',
+            'extra' => [
+                'application_mode' => 'platform_form',
+            ],
+            'is_published' => true,
+        ]);
+
+        $application = HubOpportunityApplication::create([
+            'hub_post_id' => $opp->id,
+            'reference_code' => 'TH-2026-INTV99',
+            'applicant_name' => 'Chanda Mwamba',
+            'applicant_email' => 'chanda@example.com',
+            'answers' => [
+                ['key' => 'portfolio', 'label' => 'Portfolio URL', 'type' => 'url', 'value' => 'https://chanda.design'],
+                ['key' => 'consent', 'label' => 'Available Immediately', 'type' => 'checkbox', 'value' => '1'],
+            ],
+            'status' => 'shortlisted',
+        ]);
+
+        Filament::setCurrentPanel(Filament::getPanel('contributor'));
+
+        $undoRepeaterFake = Repeater::fake();
+
+        Livewire::actingAs($employer)
+            ->test(ListReceivedApplications::class)
+            ->callTableAction('update_status', $application, [
+                'status' => 'interview',
+                'interview_rounds_count' => 2,
+                'interview_rounds' => [
+                    [
+                        'title' => 'First Screening',
+                        'interview_type' => 'standard_oral',
+                        'format' => 'online',
+                        'platform' => 'zoom',
+                        'meeting_link' => 'https://zoom.us/j/123456789',
+                        'date' => '2026-12-15',
+                        'time_slot' => '09:30 AM',
+                        'timezone' => 'CAT',
+                        'contact' => 'Grace Phiri · HR Manager',
+                        'contact_details' => 'grace@zamtech.zm',
+                        'instructions' => 'Join 5 minutes early.',
+                    ],
+                    [
+                        'title' => 'Final Assessment',
+                        'interview_type' => 'practical',
+                        'format' => 'physical',
+                        'location' => 'Plot 1245 Cairo Rd, Lusaka',
+                        'map_url' => 'https://maps.google.com/?q=-15.4167,28.2833',
+                        'date' => '2026-12-20',
+                        'time_slot' => '02:30 PM',
+                        'timezone' => 'CAT',
+                        'contact' => 'Musonda Mwansa',
+                        'contact_details' => '+260966554433',
+                        'instructions' => 'Bring your portfolio and National ID.',
+                    ],
+                ],
+                'reviewer_notes' => 'Strong portfolio.',
+            ])
+            ->assertHasNoTableActionErrors();
+
+        $undoRepeaterFake();
+
+        $application->refresh();
+
+        $this->assertSame('interview', $application->status);
+        $this->assertSame('Strong portfolio.', $application->reviewer_notes);
+        $this->assertSame(2, $application->interview_details['rounds_count'] ?? null);
+        $this->assertCount(2, $application->interview_details['rounds'] ?? []);
+        $this->assertSame('09:30 AM, CAT', $application->interview_details['rounds'][0]['time']);
+        $this->assertSame('02:30 PM, CAT', $application->interview_details['rounds'][1]['time']);
+        $this->assertSame('standard_oral', $application->interview_details['rounds'][0]['interview_type']);
+        $this->assertSame('online', $application->interview_details['rounds'][0]['format']);
+        $this->assertSame('zoom', $application->interview_details['rounds'][0]['platform']);
+        $this->assertSame('practical', $application->interview_details['rounds'][1]['interview_type']);
+        $this->assertSame('physical', $application->interview_details['rounds'][1]['format']);
+        $this->assertSame('Plot 1245 Cairo Rd, Lusaka', $application->interview_details['rounds'][1]['location']);
+
+        $detailHtml = view('filament.hub.application-detail', ['application' => $application])->render();
+        $this->assertStringContainsString('Interview Schedule', $detailHtml);
+        $this->assertStringContainsString('2 Rounds', $detailHtml);
+        $this->assertStringContainsString('Round 1 of 2', $detailHtml);
+        $this->assertStringContainsString('Standard Oral', $detailHtml);
+        $this->assertStringContainsString('Zoom', $detailHtml);
+        $this->assertStringContainsString('Round 2 of 2', $detailHtml);
+        $this->assertStringContainsString('Practical', $detailHtml);
+        $this->assertStringContainsString('Physical', $detailHtml);
+        $this->assertStringContainsString('Sync to Google Calendar', $detailHtml);
+        $this->assertStringContainsString('https://calendar.google.com/calendar/render?', $detailHtml);
+        $this->assertStringContainsString('Plot 1245 Cairo Rd, Lusaka', $detailHtml);
+        $this->assertStringContainsString('Open in Google Maps', $detailHtml);
+        $this->assertStringContainsString('Grace Phiri · HR Manager', $detailHtml);
+        $this->assertStringContainsString('grace@zamtech.zm', $detailHtml);
+        $this->assertStringContainsString('Yes', $detailHtml);
     }
 }
