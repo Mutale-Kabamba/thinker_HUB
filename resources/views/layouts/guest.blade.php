@@ -29,11 +29,11 @@
 
             <div class="relative flex w-full max-w-2xl flex-col items-center">
                 <a href="{{ route('home') }}" class="mb-6 inline-flex items-center gap-2.5 transition hover:opacity-90" aria-label="think.er HUB home">
-                    <span class="inline-flex h-10 w-10 items-center justify-center rounded-full text-white shadow-sm" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+                    <span class="inline-flex h-10 w-10 items-center justify-center rounded-full text-white" style="background: linear-gradient(135deg, #4c1d95 0%, #2e1065 100%);">
                         <i class="fa-solid fa-book-open-reader text-sm"></i>
                     </span>
                     <span class="text-xl font-extrabold tracking-tight text-slate-900">
-                        think.er <span style="color: #7c3aed;">HUB.</span>
+                        think.er <span style="color: #3b0764;">HUB.</span>
                     </span>
                 </a>
 

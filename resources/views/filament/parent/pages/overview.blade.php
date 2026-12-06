@@ -3,7 +3,7 @@
         {{-- ============================================================ --}}
         {{-- 1. HERO WELCOME & METRICS ROW                                --}}
         {{-- ============================================================ --}}
-        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#7c3aed] via-[#6d28d9] to-[#4c1d95] text-white p-6 sm:p-8 shadow-xl border border-purple-500/40">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1b083b] via-[#2e1065] to-[#130529] text-white p-6 sm:p-8 border border-purple-900/50">
             <div class="absolute -right-12 -top-12 w-64 h-64 bg-orange-500/20 rounded-full blur-3xl pointer-events-none"></div>
             <div class="absolute -left-12 -bottom-12 w-64 h-64 bg-purple-400/20 rounded-full blur-3xl pointer-events-none"></div>
 

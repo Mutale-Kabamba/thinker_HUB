@@ -137,19 +137,23 @@
                 </div>
             </div>
 
-            <div class="mt-10 border-t border-white/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-purple-200">
-                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4">
+            <div class="mt-10 border-t border-white/15 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-purple-200">
+                <div class="flex flex-col md:flex-row items-center gap-2 md:gap-4 text-center md:text-left">
                     <p>Copyright &copy; {{ now()->year }} think.er HUB | All Rights Reserved</p>
-                    <span class="hidden sm:inline text-white/30">|</span>
-                    <a href="{{ route('landing.privacy') }}" class="hover:text-white hover:underline">Privacy</a>
-                    <a href="{{ route('landing.cookies') }}" class="hover:text-white hover:underline">Cookies</a>
-                    <a href="{{ route('landing.terms') }}" class="hover:text-white hover:underline">T&amp;Cs</a>
+                    <span class="hidden md:inline text-white/30">|</span>
+                    <div class="flex items-center justify-center gap-2.5 whitespace-nowrap">
+                        <a href="{{ route('landing.privacy') }}" class="hover:text-white hover:underline">Privacy</a>
+                        <span class="text-white/40">|</span>
+                        <a href="{{ route('landing.cookies') }}" class="hover:text-white hover:underline">Cookies</a>
+                        <span class="text-white/40">|</span>
+                        <a href="{{ route('landing.terms') }}" class="hover:text-white hover:underline">T&amp;Cs</a>
+                    </div>
                 </div>
 
                 <div class="flex items-center gap-2.5">
-                    <a href="#" class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white hover:text-purple-700" aria-label="Facebook"><i class="fa-brands fa-facebook-f text-xs"></i></a>
-                    <a href="#" class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white hover:text-purple-700" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in text-xs"></i></a>
-                    <a href="#" class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white hover:text-purple-700" aria-label="YouTube"><i class="fa-brands fa-youtube text-xs"></i></a>
+                    <a href="#" class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white hover:text-[#3b0764]" aria-label="Facebook"><i class="fa-brands fa-facebook-f text-xs"></i></a>
+                    <a href="#" class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white hover:text-[#3b0764]" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in text-xs"></i></a>
+                    <a href="#" class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white hover:text-[#3b0764]" aria-label="YouTube"><i class="fa-brands fa-youtube text-xs"></i></a>
                 </div>
             </div>
         </div>

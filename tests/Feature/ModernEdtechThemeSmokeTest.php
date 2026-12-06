@@ -331,7 +331,13 @@ class ModernEdtechThemeSmokeTest extends TestCase
             ->assertSee('<meta name="theme-color" content="#7c3aed">', false)
             ->assertSee('<meta name="apple-mobile-web-app-status-bar-style" content="default">', false)
             ->assertSee('<meta name="color-scheme" content="light">', false)
-            ->assertSee('@media (min-width: 1024px)', false);
+            ->assertSee('@media (min-width: 1024px)', false)
+            ->assertSee('flex flex-col md:flex-row items-center gap-2 md:gap-4', false)
+            ->assertSeeInOrder(['Privacy', '|', 'Cookies', '|', 'T&amp;Cs'], false)
+            ->assertSee('left-2.5 right-2.5 bottom-[4.5rem]', false)
+            ->assertSee('grid grid-cols-2 sm:flex sm:flex-wrap', false)
+            ->assertSee('public-theme-toggle', false)
+            ->assertSee('window.__togglePublicTheme', false);
 
         $this->get('/login')
             ->assertOk()

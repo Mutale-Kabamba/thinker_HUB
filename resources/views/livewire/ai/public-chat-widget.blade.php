@@ -24,7 +24,7 @@
             }, { passive: true });
         }
     }"
-    class="font-sans"
+    class="candice-widget font-sans"
 >
     <style>
         [x-cloak] { display: none !important; }
@@ -88,17 +88,16 @@
             background-color: #0f172a; color: #f8fafc; border-radius: 0.5rem; padding: 0.65rem 0.8rem; overflow-x: auto; font-size: 0.8em; margin: 0.5rem 0;
         }
         .ai-markdown-bubble pre code { background: transparent !important; color: inherit !important; padding: 0 !important; }
-        .ai-markdown-bubble blockquote { border-left: 3px solid #7c3aed; padding-left: 0.75rem; margin: 0.5rem 0; font-style: italic; color: #475569; }
-        .ai-markdown-bubble a { color: #7c3aed; text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
+        .ai-markdown-bubble blockquote { border-left: 3px solid #3b0764; padding-left: 0.75rem; margin: 0.5rem 0; font-style: italic; color: #475569; }
+        .ai-markdown-bubble a { color: #3b0764; text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
         .ai-markdown-bubble hr { border: 0; border-top: 1px solid #e2e8f0; margin: 0.75rem 0; }
 
         .ai-user-bubble {
-            background-color: #6d28d9 !important;
+            background-color: #3b0764 !important;
             color: #ffffff !important;
             border-radius: 1rem 1rem 0.25rem 1rem !important;
             padding: 0.65rem 0.9rem !important;
-            max-width: 85% !important;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+            max-width: 88% !important;
         }
         .ai-user-bubble p {
             color: #ffffff !important;
@@ -117,7 +116,7 @@
     </style>
 
     <!-- Floating Launcher Button with Waving Lady AI Bot (Candice) -->
-    <div class="fixed bottom-5 right-4 sm:bottom-6 sm:right-6 z-50 flex items-center justify-center">
+    <div class="fixed bottom-3.5 right-3.5 sm:bottom-6 sm:right-6 z-50 flex items-center justify-center">
         <!-- Curved Text Following Icon Path (Visible on both mobile & desktop when closed) -->
         <div
             x-show="!isOpen"
@@ -134,7 +133,7 @@
                     font-size="9"
                     font-weight="800"
                     letter-spacing="1.5"
-                    fill="#6d28d9"
+                    fill="#3b0764"
                     stroke="#ffffff"
                     stroke-width="3"
                     stroke-linejoin="round"
@@ -150,7 +149,8 @@
         <button
             type="button"
             @click="toggle()"
-            class="relative flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-full shadow-2xl transition-all duration-300 transform hover:scale-110 active:scale-95 focus:outline-none focus:ring-4 focus:ring-purple-500/40 cursor-pointer"
+            :class="isOpen ? 'w-11 h-11 sm:w-14 sm:h-14' : 'w-14 h-14 sm:w-16 sm:h-16'"
+            class="relative flex items-center justify-center rounded-full transition-all duration-300 transform hover:scale-105 active:scale-95 focus:outline-none cursor-pointer"
             aria-label="Chat with Candice (Course Advisor)"
             title="Chat with Candice"
         >
@@ -258,14 +258,17 @@
             'opacity-0 pointer-events-none translate-y-8 scale-95': isScrolling && messagesCount > 0,
             'opacity-100 translate-y-0 scale-100': !isScrolling || messagesCount === 0
         }"
-        class="fixed inset-x-3 bottom-[4.75rem] sm:inset-auto sm:bottom-24 sm:right-6 w-auto sm:w-[390px] max-w-[calc(100vw-1.5rem)] sm:max-w-[calc(100vw-2rem)] h-[calc(100dvh-6rem)] sm:h-[520px] max-h-[580px] sm:max-h-[calc(100vh-7.5rem)] rounded-2xl bg-white border border-slate-200/90 shadow-2xl flex flex-col overflow-hidden transition-all duration-300 ease-out z-50"
+        class="fixed left-2.5 right-2.5 bottom-[4.5rem] sm:left-auto sm:right-6 sm:bottom-24 w-auto sm:w-[390px] max-w-[calc(100vw-1.25rem)] sm:max-w-[calc(100vw-2rem)] h-[min(520px,calc(100dvh-6rem))] sm:h-[520px] sm:max-h-[calc(100dvh-7.5rem)] rounded-2xl bg-white border border-purple-200/90 flex flex-col overflow-hidden transition-all duration-300 ease-out z-50"
     >
-        <!-- Header -->
-        <div class="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-purple-700 via-purple-800 to-slate-900 text-white border-b border-purple-800 flex-shrink-0">
-            <div class="flex items-center space-x-2.5">
-                <div class="relative w-9 h-9 rounded-full overflow-hidden border border-purple-400/40 shadow-xs bg-purple-800 flex-shrink-0">
+        <!-- Header (Dark Purple, always fits cleanly at 320px+) -->
+        <div
+            class="flex items-center justify-between gap-2 px-3 sm:px-4 py-2.5 sm:py-3 text-white border-b border-white/10 shrink-0"
+            style="background: linear-gradient(135deg, #1b083b 0%, #2e1065 55%, #130529 100%);"
+        >
+            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+                <div class="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden border border-purple-300/40 bg-[#3b0764] shrink-0">
                     <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <circle cx="50" cy="50" r="48" fill="#7c3aed" />
+                        <circle cx="50" cy="50" r="48" fill="#4c1d95" />
                         <ellipse cx="50" cy="46" rx="16" ry="18" fill="#ffedd5" />
                         <path d="M31 46 C31 23 69 23 69 46 C69 58 65 66 65 66 C65 66 61 54 50 54 C39 54 35 66 35 66 C35 66 31 58 31 46 Z" fill="#1e1b4b" />
                         <path d="M34 38 C38 27 58 24 66 34 C63 32 56 31 48 34 C41 37 36 43 34 38 Z" fill="#1e1b4b" />
@@ -276,21 +279,21 @@
                         <path d="M46 52 Q50 56 54 52" stroke="#e11d48" stroke-width="1.4" stroke-linecap="round" fill="none" />
                         <path d="M34 44 C33 33 42 27 50 27 C58 27 67 33 66 44" stroke="#5eead4" stroke-width="1.8" stroke-linecap="round" fill="none" />
                     </svg>
-                    <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-1 ring-white"></span>
+                    <span class="absolute bottom-0 right-0 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400 ring-1 ring-white"></span>
                 </div>
-                <div class="min-w-0">
-                    <div class="flex items-center space-x-1.5">
-                        <h3 class="text-sm font-bold tracking-tight text-white leading-none">Candice</h3>
-                        <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-purple-500/30 text-purple-200 rounded-md border border-purple-400/30">AI Advisor</span>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <h3 class="text-xs sm:text-sm font-bold tracking-tight text-white leading-none">Candice</h3>
+                        <span class="px-1.5 py-0.5 text-[9px] sm:text-[10px] font-semibold bg-white/15 text-purple-100 rounded-md border border-white/20 leading-none">AI Advisor</span>
                     </div>
-                    <p class="text-[11px] text-purple-100/80 mt-1 leading-none truncate">Brand Ambassador &amp; Admissions &bull; think.er HUB</p>
+                    <p class="text-[10px] sm:text-[11px] text-purple-100/80 mt-1 leading-tight truncate">Brand Ambassador &bull; think.er HUB</p>
                 </div>
             </div>
-            <div class="flex items-center space-x-1">
+            <div class="flex items-center gap-0.5 sm:gap-1 shrink-0">
                 <button
                     type="button"
                     wire:click="resetChat"
-                    class="p-1.5 rounded-lg text-purple-200 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                    class="p-1.5 rounded-lg text-purple-200 hover:text-white hover:bg-white/15 transition cursor-pointer"
                     title="Reset Chat"
                     aria-label="Reset Chat"
                 >
@@ -299,7 +302,7 @@
                 <button
                     type="button"
                     @click="close()"
-                    class="p-1.5 rounded-lg text-purple-200 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                    class="p-1.5 rounded-lg text-purple-200 hover:text-white hover:bg-white/15 transition cursor-pointer"
                     title="Close Chat"
                     aria-label="Close Chat"
                 >
@@ -310,9 +313,9 @@
 
         <!-- Error Notification Banner -->
         @if ($errorMessage)
-            <div class="px-3.5 py-2 bg-rose-50 border-b border-rose-200 text-xs text-rose-700 flex items-center justify-between flex-shrink-0">
-                <span>{{ $errorMessage }}</span>
-                <button type="button" wire:click="$set('errorMessage', null)" class="text-rose-500 hover:text-rose-700 cursor-pointer">
+            <div class="px-3.5 py-2 bg-rose-50 border-b border-rose-200 text-xs text-rose-700 flex items-center justify-between gap-2 flex-shrink-0">
+                <span class="min-w-0 flex-1">{{ $errorMessage }}</span>
+                <button type="button" wire:click="$set('errorMessage', null)" class="text-rose-500 hover:text-rose-700 cursor-pointer shrink-0">
                     <x-heroicon-o-x-mark class="w-3.5 h-3.5" />
                 </button>
             </div>
@@ -323,13 +326,13 @@
             x-ref="messageContainer"
             x-init="if (messagesCount > 0) { $el.scrollTop = $el.scrollHeight; }"
             x-on:message-sent.window="messagesCount++; $nextTick(() => { $el.scrollTop = $el.scrollHeight; })"
-            class="flex-1 min-h-0 p-4 overflow-y-auto space-y-3 bg-slate-50 text-sm overscroll-contain"
+            class="flex-1 min-h-0 p-3 sm:p-4 overflow-y-auto space-y-3 bg-slate-50 text-sm overscroll-contain"
         >
             @if (empty($messages))
-                <div class="py-5 px-1 text-center text-slate-500">
-                    <div class="w-14 h-14 mx-auto rounded-full overflow-hidden border-2 border-purple-300 shadow-md mb-3 bg-purple-800">
+                <div class="py-3 sm:py-5 px-1 text-center text-slate-500">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-full overflow-hidden border-2 border-purple-200 mb-2.5 sm:mb-3 bg-[#3b0764]">
                         <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <circle cx="50" cy="50" r="48" fill="#7c3aed" />
+                            <circle cx="50" cy="50" r="48" fill="#4c1d95" />
                             <ellipse cx="50" cy="46" rx="16" ry="18" fill="#ffedd5" />
                             <path d="M31 46 C31 23 69 23 69 46 C69 58 65 66 65 66 C65 66 61 54 50 54 C39 54 35 66 35 66 C35 66 31 58 31 46 Z" fill="#1e1b4b" />
                             <path d="M34 38 C38 27 58 24 66 34 C63 32 56 31 48 34 C41 37 36 43 34 38 Z" fill="#1e1b4b" />
@@ -343,44 +346,44 @@
                             <path d="M34 44 C33 33 42 27 50 27 C58 27 67 33 66 44" stroke="#5eead4" stroke-width="1.8" stroke-linecap="round" fill="none" />
                         </svg>
                     </div>
-                    <h4 class="font-bold text-slate-900 text-base">Hi, I'm Candice!</h4>
-                    <p class="text-xs text-slate-500 mt-1 leading-relaxed max-w-[290px] mx-auto">
-                        Your think.er HUB AI Advisor. Ask me anything about courses, career paths, internships, portals, or admissions!
+                    <h4 class="font-bold text-slate-900 text-sm sm:text-base">Hi, I'm Candice!</h4>
+                    <p class="text-[11px] sm:text-xs text-slate-500 mt-1 leading-relaxed max-w-[270px] mx-auto">
+                        Your think.er HUB AI Advisor. Ask me about courses, careers, portals, or admissions.
                     </p>
 
-                    <!-- Minimized Compact Quick Prompts -->
-                    <div class="mt-3.5 flex flex-wrap gap-1.5 justify-center">
+                    <!-- Responsive 2x2 Quick Prompts Grid on Mobile, Flex Pills on Desktop -->
+                    <div class="mt-3.5 grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 sm:justify-center max-w-sm mx-auto">
                         <button
                             type="button"
                             wire:click="sendMessage('What courses and tech tracks are available?')"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-purple-50 border border-slate-200 hover:border-purple-400 text-slate-700 hover:text-purple-900 text-xs font-medium shadow-2xs transition cursor-pointer"
+                            class="inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:px-3 sm:py-1.5 rounded-xl sm:rounded-full bg-white hover:bg-purple-50 border border-slate-200 hover:border-[#4c1d95] text-slate-700 hover:text-[#3b0764] text-[11px] sm:text-xs font-semibold transition cursor-pointer min-w-0"
                         >
-                            <x-heroicon-o-book-open class="w-3.5 h-3.5 text-purple-600" />
-                            <span>Available Courses</span>
+                            <x-heroicon-o-book-open class="w-3.5 h-3.5 text-[#3b0764] shrink-0" />
+                            <span class="truncate">Courses</span>
                         </button>
                         <button
                             type="button"
                             wire:click="sendMessage('How do tuition, installments, and enrollment work?')"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-purple-50 border border-slate-200 hover:border-purple-400 text-slate-700 hover:text-purple-900 text-xs font-medium shadow-2xs transition cursor-pointer"
+                            class="inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:px-3 sm:py-1.5 rounded-xl sm:rounded-full bg-white hover:bg-purple-50 border border-slate-200 hover:border-[#4c1d95] text-slate-700 hover:text-[#3b0764] text-[11px] sm:text-xs font-semibold transition cursor-pointer min-w-0"
                         >
-                            <x-heroicon-o-credit-card class="w-3.5 h-3.5 text-purple-600" />
-                            <span>Tuition & Enrollment</span>
+                            <x-heroicon-o-credit-card class="w-3.5 h-3.5 text-[#3b0764] shrink-0" />
+                            <span class="truncate">Tuition &amp; Fees</span>
                         </button>
                         <button
                             type="button"
                             wire:click="sendMessage('What internship, job, and career programs exist?')"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-purple-50 border border-slate-200 hover:border-purple-400 text-slate-700 hover:text-purple-900 text-xs font-medium shadow-2xs transition cursor-pointer"
+                            class="inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:px-3 sm:py-1.5 rounded-xl sm:rounded-full bg-white hover:bg-purple-50 border border-slate-200 hover:border-[#4c1d95] text-slate-700 hover:text-[#3b0764] text-[11px] sm:text-xs font-semibold transition cursor-pointer min-w-0"
                         >
-                            <x-heroicon-o-briefcase class="w-3.5 h-3.5 text-purple-600" />
-                            <span>Internships & Careers</span>
+                            <x-heroicon-o-briefcase class="w-3.5 h-3.5 text-[#3b0764] shrink-0" />
+                            <span class="truncate">Jobs &amp; Careers</span>
                         </button>
                         <button
                             type="button"
                             wire:click="sendMessage('How do the Student, Parent, and Teaching portals work?')"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-purple-50 border border-slate-200 hover:border-purple-400 text-slate-700 hover:text-purple-900 text-xs font-medium shadow-2xs transition cursor-pointer"
+                            class="inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:px-3 sm:py-1.5 rounded-xl sm:rounded-full bg-white hover:bg-purple-50 border border-slate-200 hover:border-[#4c1d95] text-slate-700 hover:text-[#3b0764] text-[11px] sm:text-xs font-semibold transition cursor-pointer min-w-0"
                         >
-                            <x-heroicon-o-squares-2x2 class="w-3.5 h-3.5 text-purple-600" />
-                            <span>Portals Guide</span>
+                            <x-heroicon-o-squares-2x2 class="w-3.5 h-3.5 text-[#3b0764] shrink-0" />
+                            <span class="truncate">Portals Guide</span>
                         </button>
                     </div>
                 </div>
@@ -397,9 +400,9 @@
                         </div>
                     @else
                         <div class="flex justify-start">
-                            <div class="max-w-[92%] sm:max-w-[85%] rounded-2xl rounded-tl-sm px-3.5 sm:px-4 py-3 bg-white border border-slate-200/90 text-slate-800 shadow-sm min-w-0">
-                                <div class="text-xs font-semibold text-purple-700 mb-2 pb-1.5 border-b border-slate-100 flex items-center space-x-1.5">
-                                    <x-heroicon-s-sparkles class="w-3.5 h-3.5 text-purple-600" />
+                            <div class="max-w-[92%] sm:max-w-[85%] rounded-2xl rounded-tl-sm px-3.5 sm:px-4 py-3 bg-white border border-slate-200/90 text-slate-800 min-w-0">
+                                <div class="text-xs font-semibold text-[#3b0764] mb-2 pb-1.5 border-b border-slate-100 flex items-center space-x-1.5">
+                                    <x-heroicon-s-sparkles class="w-3.5 h-3.5 text-[#3b0764]" />
                                     <span>Candice</span>
                                 </div>
                                 <div class="ai-markdown-bubble text-slate-800" style="overflow-wrap: anywhere;">
@@ -416,27 +419,27 @@
 
             <!-- Loading State Indicator -->
             <div wire:loading wire:target="sendMessage" class="flex justify-start">
-                <div class="rounded-2xl rounded-tl-none px-3 py-2 bg-white border border-slate-200 text-slate-500 text-xs flex items-center space-x-2 shadow-sm">
-                    <x-heroicon-o-arrow-path class="w-4 h-4 animate-spin text-purple-600" />
-                    <span>Candice is thinking & preparing your answer...</span>
+                <div class="rounded-2xl rounded-tl-none px-3 py-2 bg-white border border-slate-200 text-slate-500 text-xs flex items-center space-x-2">
+                    <x-heroicon-o-arrow-path class="w-4 h-4 animate-spin text-[#3b0764]" />
+                    <span>Candice is thinking &amp; preparing your answer...</span>
                 </div>
             </div>
         </div>
 
         <!-- Footer / Input Box -->
-        <div class="p-3 bg-white border-t border-slate-200 flex-shrink-0">
-            <form wire:submit.prevent="sendMessage" class="flex items-center space-x-2">
+        <div class="p-2.5 sm:p-3 bg-white border-t border-slate-200 shrink-0">
+            <form wire:submit.prevent="sendMessage" class="flex items-center gap-2">
                 <input
                     type="text"
                     wire:model="message"
                     wire:loading.attr="disabled"
-                    placeholder="Ask Candice about courses, careers, portals, scholarships..."
-                    class="flex-1 px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 disabled:opacity-60 disabled:bg-slate-50 text-slate-900 placeholder:text-slate-400"
+                    placeholder="Ask Candice anything..."
+                    class="min-w-0 flex-1 px-3 sm:px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:outline-none focus:border-[#3b0764] disabled:opacity-60 disabled:bg-slate-50 text-slate-900 placeholder:text-slate-400"
                 />
                 <button
                     type="submit"
                     wire:loading.attr="disabled"
-                    class="p-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white transition flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-purple-500/50 shadow-sm shrink-0 cursor-pointer"
+                    class="p-2.5 rounded-xl bg-[#3b0764] hover:bg-[#2e1065] disabled:opacity-50 text-white transition flex items-center justify-center focus:outline-none shrink-0 cursor-pointer"
                     title="Send Message"
                     aria-label="Send Message"
                 >

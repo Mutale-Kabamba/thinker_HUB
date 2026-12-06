@@ -8,7 +8,7 @@
                      class="dark:bg-slate-900 dark:border-slate-800">
                     
                     {{-- Modal Header --}}
-                    <div style="padding: 1rem 1.25rem; background: linear-gradient(135deg, #7c3aed, #6d28d9); display: flex; justify-content: space-between; align-items: center; color: #ffffff;">
+                    <div style="padding: 1rem 1.25rem; background: linear-gradient(135deg, #1b083b 0%, #2e1065 55%, #130529 100%); display: flex; justify-content: space-between; align-items: center; color: #ffffff;">
                         <div style="display: flex; align-items: center; gap: 0.6rem;">
                             <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(255, 255, 255, 0.2); display: flex; align-items: center; justify-content: center;">
                                 <svg class="w-5 h-5 text-amber-300" fill="currentColor" viewBox="0 0 20 20">
@@ -49,7 +49,7 @@
                                 </label>
                                 @if ($rating !== null)
                                     <button type="button" wire:click="clearRating"
-                                            style="background: none; border: none; font-size: 0.72rem; color: #7c3aed; font-weight: 600; cursor: pointer; text-decoration: underline;">
+                                            style="background: none; border: none; font-size: 0.72rem; color: #3b0764; font-weight: 600; cursor: pointer; text-decoration: underline;">
                                         Clear Rating
                                     </button>
                                 @endif
@@ -80,7 +80,7 @@
                                     </button>
                                 @endfor
                             </div>
-                            <p style="font-size: 0.78rem; font-weight: 700; color: #7c3aed; margin: 0.25rem 0 0 0;">
+                            <p style="font-size: 0.78rem; font-weight: 700; color: #3b0764; margin: 0.25rem 0 0 0;">
                                 @if ($rating !== null)
                                     {{ match($rating) {
                                         5 => '⭐⭐⭐⭐⭐ Exceptional (5.0)',
@@ -157,7 +157,7 @@
                         </button>
                         <button type="button" wire:click="submitReview"
                                 wire:loading.attr="disabled"
-                                style="padding: 0.45rem 1.15rem; font-size: 0.8rem; font-weight: 700; color: #ffffff; background: linear-gradient(135deg, #7c3aed, #6d28d9); border: none; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;">
+                                style="padding: 0.45rem 1.15rem; font-size: 0.8rem; font-weight: 700; color: #ffffff; background: linear-gradient(135deg, #3b0764, #2e1065); border: none; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.3rem;">
                             <span wire:loading.remove>Submit Review</span>
                             <span wire:loading>Submitting...</span>
                         </button>

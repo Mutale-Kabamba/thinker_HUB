@@ -40,7 +40,7 @@
                     <button
                         wire:click="openTrackModal"
                         type="button"
-                        class="inline-flex items-center gap-2 rounded-full border border-emerald-400/50 bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-500 transition cursor-pointer"
+                        class="inline-flex items-center gap-2 rounded-full border border-emerald-400/50 bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-500 transition cursor-pointer whitespace-nowrap"
                     >
                         <i class="fa-solid fa-magnifying-glass-chart"></i> Track Application
                     </button>
@@ -49,17 +49,17 @@
                         <button
                             wire:click="openSubmitModal"
                             type="button"
-                            class="et-btn-orange inline-flex items-center gap-2 px-6 py-2.5 text-xs font-bold cursor-pointer"
+                            class="et-btn-orange inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold cursor-pointer whitespace-nowrap"
                         >
-                            <i class="fa-solid fa-plus"></i> Submit Resource / Opportunity
+                            <i class="fa-solid fa-plus"></i> Submit Resource
                         </button>
                     @else
                         <button
                             wire:click="openRegisterModal"
                             type="button"
-                            class="et-btn-orange inline-flex items-center gap-2 px-6 py-2.5 text-xs font-bold cursor-pointer"
+                            class="et-btn-orange inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold cursor-pointer whitespace-nowrap"
                         >
-                            <i class="fa-solid fa-user-plus"></i> Register to Submit (Blogger / Researcher / Employer)
+                            <i class="fa-solid fa-user-plus"></i> Register to Submit
                         </button>
                     @endauth
                 </div>
@@ -191,7 +191,7 @@
                         <button
                             wire:click="resetFilters"
                             type="button"
-                            class="mt-6 inline-flex items-center gap-2 rounded-full bg-[#7c3aed] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#11443c]"
+                            class="mt-6 inline-flex items-center gap-2 rounded-full bg-[#3b0764] px-6 py-2.5 text-xs font-bold text-white transition hover:bg-[#2e1065]"
                         >
                             <i class="fa-solid fa-rotate-left"></i> Reset All Filters
                         </button>
@@ -210,7 +210,7 @@
             @keydown.escape.window="$wire.closeSubmitModal()"
         >
             <div class="bg-white w-full max-w-2xl rounded-[2.5rem] overflow-hidden relative max-h-[90vh] flex flex-col border border-slate-200">
-                <div class="p-6 sm:p-8 bg-[#7c3aed] text-white relative shrink-0">
+                <div class="p-6 sm:p-8 text-white relative shrink-0" style="background: linear-gradient(135deg, #1b083b 0%, #2e1065 55%, #130529 100%);">
                     <button
                         wire:click="closeSubmitModal"
                         type="button"
@@ -218,7 +218,7 @@
                     >
                         <i class="fa-solid fa-xmark"></i>
                     </button>
-                    <span class="bg-yellow-400 text-[#7c3aed] text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+                    <span class="bg-amber-400 text-[#1b083b] text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full">
                         Community Submission
                     </span>
                     <h2 class="text-2xl font-black text-white mt-2">Submit Resource or Opportunity</h2>
@@ -474,7 +474,7 @@
                         </button>
                         <button
                             type="submit"
-                            class="px-6 py-2.5 rounded-full bg-[#7c3aed] text-white text-xs font-bold hover:bg-[#11443c] transition flex items-center gap-1.5"
+                            class="px-6 py-2.5 rounded-full bg-[#3b0764] text-white text-xs font-bold hover:bg-[#2e1065] transition flex items-center gap-1.5"
                         >
                             <i class="fa-solid fa-paperplane text-[11px]"></i> Submit Resource
                         </button>
@@ -494,7 +494,7 @@
             <div class="bg-white w-full max-w-2xl rounded-3xl overflow-hidden relative border border-slate-200 transform transition-all duration-300">
                 
                 {{-- Header --}}
-                <div class="bg-[#7c3aed] px-6 py-6 sm:px-10 sm:py-8 text-white relative overflow-hidden">
+                <div class="px-6 py-6 sm:px-10 sm:py-8 text-white relative overflow-hidden" style="background: linear-gradient(135deg, #1b083b 0%, #2e1065 55%, #130529 100%);">
                     <div class="absolute -top-10 -right-10 w-40 h-40 bg-teal-500/10 rounded-full blur-3xl pointer-events-none"></div>
                     <div class="relative z-10 flex items-start justify-between gap-4">
                         <div class="space-y-1.5">
@@ -525,7 +525,7 @@
                     <div class="rounded-2xl border border-teal-200/90 bg-gradient-to-br from-teal-50/70 via-emerald-50/40 to-slate-50 p-5 sm:p-6">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-teal-100/90">
                             <div class="flex items-center gap-3">
-                                <span class="w-9 h-9 rounded-xl bg-[#7c3aed] text-yellow-400 flex items-center justify-center text-sm shrink-0">
+                                <span class="w-9 h-9 rounded-xl bg-[#3b0764] text-amber-300 flex items-center justify-center text-sm shrink-0">
                                     <i class="fa-solid fa-id-card-clip"></i>
                                 </span>
                                 <div>
@@ -561,7 +561,7 @@
                                 <button
                                     type="button"
                                     wire:click="checkAndPullDetails"
-                                    class="px-5 py-2.5 rounded-xl bg-[#7c3aed] hover:bg-[#11443c] text-white text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer active:scale-98"
+                                    class="px-5 py-2.5 rounded-xl bg-[#3b0764] hover:bg-[#2e1065] text-white text-xs sm:text-sm font-bold transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer active:scale-98"
                                 >
                                     <span wire:loading.remove wire:target="checkAndPullDetails" class="inline-flex items-center gap-1.5">
                                         <i class="fa-solid fa-magnifying-glass text-xs"></i> Check &amp; Pull Details
@@ -803,7 +803,7 @@
                             </button>
                             <button
                                 type="submit"
-                                class="flex-1 sm:flex-none px-8 py-3 rounded-full bg-[#7c3aed] text-white text-xs font-bold hover:bg-[#11443c] transition-all duration-200 flex items-center justify-center gap-2"
+                                class="flex-1 sm:flex-none px-8 py-3 rounded-full bg-[#3b0764] text-white text-xs font-bold hover:bg-[#2e1065] transition-all duration-200 flex items-center justify-center gap-2"
                             >
                                 <span wire:loading.remove wire:target="registerContributor">Register</span>
                                 <span wire:loading wire:target="registerContributor" class="flex items-center gap-2">
@@ -874,7 +874,7 @@
 
                     <a
                         href="{{ route('hub.show', $activeVideo->slug) }}"
-                        class="inline-flex items-center gap-1 rounded-full bg-[#7c3aed] px-4 py-2 text-xs font-bold text-white shrink-0 hover:bg-[#11443c]"
+                        class="inline-flex items-center gap-1 rounded-full bg-[#3b0764] px-4 py-2 text-xs font-bold text-white shrink-0 hover:bg-[#2e1065]"
                     >
                         Full Details <i class="fa-solid fa-arrow-right text-[10px]"></i>
                     </a>
@@ -930,7 +930,7 @@
                         <div class="flex flex-col sm:flex-row gap-2.5">
                             <div class="relative flex-1">
                                 <label for="hub-track-code-input" class="sr-only">Application Reference Code</label>
-                                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-purple-600">
+                                <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#3b0764]">
                                     <i class="fa-solid fa-ticket text-sm"></i>
                                 </span>
                                 <input
@@ -938,14 +938,14 @@
                                     type="text"
                                     wire:model="trackCode"
                                     placeholder="TH-2026-NRGQZS"
-                                    class="w-full rounded-xl border border-purple-100 bg-purple-50/40 pl-10 pr-4 py-2.5 text-sm font-mono font-bold uppercase tracking-wider text-slate-900 placeholder-slate-400 focus:bg-white focus:border-purple-500 focus:outline-none"
+                                    class="w-full rounded-xl border border-purple-200 bg-purple-50/40 pl-10 pr-4 py-2.5 text-sm font-mono font-bold uppercase tracking-wider text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#3b0764] focus:outline-none"
                                 >
                             </div>
                             <button
                                 type="submit"
                                 wire:loading.attr="disabled"
                                 class="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-extrabold text-white transition cursor-pointer shrink-0 disabled:opacity-60"
-                                style="background: linear-gradient(135deg, #7c3aed 0%, #059669 100%);"
+                                style="background: linear-gradient(135deg, #2e1065 0%, #3b0764 55%, #065f46 100%);"
                             >
                                 <span wire:loading.remove wire:target="lookupApplication">
                                     <i class="fa-solid fa-magnifying-glass mr-1"></i> Check Status

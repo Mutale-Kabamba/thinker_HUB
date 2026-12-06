@@ -998,3 +998,302 @@ body {
 	box-shadow: none !important;
 	text-shadow: none !important;
 }
+
+/* Public Dark Theme (triggered cleanly via html.dark & toggle button, isolated from Filament portals) */
+html.dark body.public-layout,
+html.dark .public-layout,
+html.dark .hub-public {
+	background-color: #0b0714 !important;
+	color: #e2e8f0 !important;
+}
+
+html.dark .public-layout main,
+html.dark .hub-public main,
+html.dark .public-layout .bg-\[\#f8fcf9\],
+html.dark .public-layout .bg-\[\#f9f8fe\] {
+	background-color: #0b0714 !important;
+}
+
+html.dark .hub-public main > section.bg-white,
+html.dark .hub-public main > section:not(.hub-dark-hero)[style*="#ffffff"] {
+	background-color: #0f0a1b !important;
+	border-color: rgba(168, 85, 247, 0.16) !important;
+}
+
+html.dark .hub-public main > section[style*="#f9f8fe"],
+html.dark .public-layout section[style*="#f9f8fe"] {
+	background-color: #130d24 !important;
+	border-color: rgba(168, 85, 247, 0.16) !important;
+}
+
+html.dark .hub-public .hub-public-header {
+	background: rgba(15, 10, 27, 0.94) !important;
+	border-bottom-color: rgba(168, 85, 247, 0.22) !important;
+}
+
+html.dark .hub-public .hub-public-header [x-show="mobileMenu"] {
+	background-color: #130d24 !important;
+	border-top-color: rgba(168, 85, 247, 0.22) !important;
+}
+
+html.dark .hub-public .public-theme-toggle {
+	background-color: #1f1738 !important;
+	border-color: rgba(192, 132, 252, 0.3) !important;
+	color: #f8fafc !important;
+}
+
+html.dark .hub-public .hub-public-header .text-slate-900,
+html.dark .hub-public .hub-public-header .text-slate-700,
+html.dark .hub-public .hub-public-header .text-slate-600 {
+	color: #e2e8f0 !important;
+}
+
+html.dark .hub-public .hub-public-header span[style*="color: #3b0764"],
+html.dark .hub-public .hub-public-header a[style*="color: #3b0764"] {
+	color: #c084fc !important;
+}
+
+html.dark .hub-public .hub-public-header a[style*="background-color: #f3e8ff"] {
+	background-color: rgba(124, 58, 237, 0.28) !important;
+	color: #f3e8ff !important;
+}
+
+html.dark .public-layout .bg-white:not(.hub-keep-light),
+html.dark .hub-public article.bg-white,
+html.dark .hub-public .bg-white.rounded-3xl,
+html.dark .hub-public .bg-white.rounded-2xl {
+	background-color: #18122b !important;
+	border-color: rgba(168, 85, 247, 0.2) !important;
+}
+
+html.dark .hub-public article.bg-white:hover,
+html.dark .hub-public .group.bg-white:hover {
+	border-color: #9333ea !important;
+}
+
+html.dark .public-layout .bg-slate-50,
+html.dark .public-layout .bg-slate-50\/50,
+html.dark .public-layout .bg-slate-50\/60,
+html.dark .public-layout .bg-slate-50\/70,
+html.dark .public-layout .bg-slate-100,
+html.dark .public-layout .bg-slate-100\/90,
+html.dark .public-layout .bg-\[\#fbfaff\] {
+	background-color: #120d22 !important;
+	border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+html.dark .public-layout .border-slate-100,
+html.dark .public-layout .border-slate-200,
+html.dark .public-layout .border-slate-200\/85,
+html.dark .public-layout .border-slate-200\/80,
+html.dark .public-layout .border-purple-100,
+html.dark .public-layout .border-purple-200,
+html.dark .public-layout .border-emerald-50,
+html.dark .public-layout .border-indigo-50,
+html.dark .public-layout .border-teal-50 {
+	border-color: rgba(168, 85, 247, 0.18) !important;
+}
+
+html.dark .public-layout .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+	border-color: rgba(148, 163, 184, 0.14) !important;
+}
+
+html.dark .public-layout .text-slate-900,
+html.dark .public-layout .text-slate-800 {
+	color: #f8fafc !important;
+}
+
+html.dark .public-layout .text-slate-700,
+html.dark .public-layout .text-slate-600 {
+	color: #cbd5e1 !important;
+}
+
+html.dark .public-layout .text-slate-500,
+html.dark .public-layout .text-slate-400 {
+	color: #94a3b8 !important;
+}
+
+/* Keep crisp contrast inside light status/fee badges inside dark mode */
+html.dark .public-layout [class*="bg-white/95"] {
+	background-color: rgba(15, 10, 27, 0.92) !important;
+	color: #f8fafc !important;
+	border-color: rgba(168, 85, 247, 0.35) !important;
+}
+
+html.dark .public-layout span[style*="background-color: #ffffff"] {
+	background-color: #18122b !important;
+	color: #e9d5ff !important;
+	border-color: rgba(168, 85, 247, 0.4) !important;
+}
+
+html.dark .public-layout span[style*="background-color: #ecfdf5"] {
+	background-color: rgba(6, 78, 59, 0.45) !important;
+	color: #6ee7b7 !important;
+	border-color: rgba(16, 185, 129, 0.35) !important;
+}
+
+html.dark .public-layout h1 [style*="color: #3b0764"],
+html.dark .public-layout h2 [style*="color: #3b0764"],
+html.dark .public-layout [style*="color: #3b0764"]:not(a[class*="rounded-full"]):not(button[class*="rounded-full"]),
+html.dark .public-layout [style*="color: #4c1d95"]:not(a[class*="rounded-full"]):not(button[class*="rounded-full"]),
+html.dark .public-layout [style*="color: #6d28d9"]:not(a[class*="rounded-full"]):not(button[class*="rounded-full"]),
+html.dark .public-layout .text-\[\#3b0764\],
+html.dark .public-layout .text-\[\#6d28d9\] {
+	color: #c084fc !important;
+}
+
+html.dark .public-layout .text-emerald-700,
+html.dark .public-layout .text-emerald-800 {
+	color: #34d399 !important;
+}
+
+html.dark .public-layout .text-teal-700,
+html.dark .public-layout .text-teal-800 {
+	color: #2dd4bf !important;
+}
+
+html.dark .public-layout .text-rose-700,
+html.dark .public-layout .text-rose-600 {
+	color: #fb7185 !important;
+}
+
+html.dark .public-layout input:not([type="checkbox"]):not([type="radio"]),
+html.dark .public-layout select,
+html.dark .public-layout textarea {
+	background-color: #120d22 !important;
+	color: #f8fafc !important;
+	border-color: rgba(168, 85, 247, 0.28) !important;
+}
+
+html.dark .public-layout input::placeholder,
+html.dark .public-layout textarea::placeholder {
+	color: #94a3b8 !important;
+}
+
+/* Article Reader & Candice Dark Mode */
+html.dark .hub-article-prose,
+html.dark .hub-article-prose p,
+html.dark .hub-article-prose li {
+	color: #cbd5e1 !important;
+}
+
+html.dark .hub-article-prose h1,
+html.dark .hub-article-prose h2,
+html.dark .hub-article-prose h3,
+html.dark .hub-article-prose h4 {
+	color: #f8fafc !important;
+}
+
+html.dark .hub-article-prose h5,
+html.dark .hub-article-prose h6 {
+	color: #94a3b8 !important;
+}
+
+html.dark .hub-article-prose blockquote {
+	background: #1a1330 !important;
+	border-left-color: #a855f7 !important;
+	color: #e2e8f0 !important;
+}
+
+html.dark .hub-tracker-link {
+	color: #94a3b8 !important;
+	border-left-color: rgba(148, 163, 184, 0.25) !important;
+}
+
+html.dark .hub-tracker-link.is-active {
+	color: #c084fc !important;
+	border-left-color: #c084fc !important;
+}
+
+html.dark .candice-widget > div.fixed.bg-white {
+	background-color: #18122b !important;
+	border-color: rgba(168, 85, 247, 0.3) !important;
+}
+
+html.dark .candice-widget [x-ref="messageContainer"] {
+	background-color: #0f0a1b !important;
+}
+
+html.dark .candice-widget .bg-white {
+	background-color: #18122b !important;
+	border-color: rgba(168, 85, 247, 0.24) !important;
+	color: #f1f5f9 !important;
+}
+
+html.dark .candice-widget .ai-markdown-bubble,
+html.dark .candice-widget .ai-markdown-bubble strong,
+html.dark .candice-widget .ai-markdown-bubble h1,
+html.dark .candice-widget .ai-markdown-bubble h2,
+html.dark .candice-widget .ai-markdown-bubble h3,
+html.dark .candice-widget .ai-markdown-bubble h4 {
+	color: #f1f5f9 !important;
+}
+
+html.dark .candice-widget .ai-markdown-bubble a {
+	color: #c084fc !important;
+}
+
+html.dark .candice-widget h4,
+html.dark .candice-widget .text-slate-700 {
+	color: #e2e8f0 !important;
+}
+
+html.dark .candice-widget .text-slate-500 {
+	color: #94a3b8 !important;
+}
+
+html.dark .candice-widget input {
+	background-color: #120d22 !important;
+	color: #f8fafc !important;
+	border-color: rgba(168, 85, 247, 0.3) !important;
+}
+
+/* Sticky filter bars, subtle tinted panels, and action links in dark mode */
+html.dark .public-layout section.sticky,
+html.dark .hub-public section.sticky {
+	background: rgba(15, 10, 27, 0.95) !important;
+	border-color: rgba(168, 85, 247, 0.22) !important;
+}
+
+html.dark .public-layout .bg-purple-50,
+html.dark .public-layout .bg-purple-50\/40,
+html.dark .public-layout .bg-purple-50\/50,
+html.dark .public-layout .bg-purple-50\/60,
+html.dark .public-layout .bg-purple-50\/70 {
+	background-color: rgba(76, 29, 149, 0.28) !important;
+	border-color: rgba(168, 85, 247, 0.32) !important;
+}
+
+html.dark .public-layout a[style*="color: #3b0764"],
+html.dark .public-layout a[style*="color: #6d28d9"],
+html.dark .public-layout button[style*="color: #3b0764"] {
+	color: #e9d5ff !important;
+}
+
+html.dark .public-layout .bg-emerald-50\/60,
+html.dark .public-layout .bg-emerald-50\/70 {
+	background-color: rgba(6, 78, 59, 0.32) !important;
+	border-color: rgba(16, 185, 129, 0.28) !important;
+}
+
+html.dark .public-layout .bg-amber-50,
+html.dark .public-layout .bg-amber-50\/60,
+html.dark .public-layout .bg-amber-50\/80 {
+	background-color: rgba(120, 53, 15, 0.28) !important;
+	border-color: rgba(245, 158, 11, 0.32) !important;
+	color: #fde68a !important;
+}
+
+html.dark .public-layout .bg-indigo-50\/70,
+html.dark .public-layout .bg-sky-50\/60,
+html.dark .public-layout .bg-rose-50\/70 {
+	background-color: #17112a !important;
+	border-color: rgba(168, 85, 247, 0.24) !important;
+}
+
+html.dark .public-layout .text-amber-950,
+html.dark .public-layout .text-indigo-900,
+html.dark .public-layout .text-purple-900,
+html.dark .public-layout .text-emerald-900 {
+	color: #f8fafc !important;
+}

@@ -190,7 +190,7 @@ class InstructorOverview extends Page
                 'cta_url' => '#classrooms-section',
                 'metric_label' => 'Active Learners',
                 'metric_value' => (string) $this->totalStudents,
-                'css_gradient' => 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 50%, #4c1d95 100%)',
+                'css_gradient' => 'linear-gradient(135deg, #1b083b 0%, #2e1065 55%, #130529 100%)',
                 'avatar' => $userPhoto,
             ],
             [
@@ -276,14 +276,14 @@ class InstructorOverview extends Page
                 'icon' => 'heroicon-o-clipboard-document-check',
                 'url' => route('filament.instructor.pages.attendance-register'),
                 'badge' => $unmarkedRegistersCount > 0 ? (string) $unmarkedRegistersCount : null,
-                'color' => $unmarkedRegistersCount > 0 ? 'bg-rose-600 text-white' : 'bg-[#7c3aed] text-white',
+                'color' => $unmarkedRegistersCount > 0 ? 'bg-rose-600 text-white' : 'bg-[#3b0764] text-white',
             ],
             [
                 'label' => 'Review Submissions',
                 'icon' => 'heroicon-o-clipboard-document-check',
                 'url' => AssignmentSubmissionResource::getUrl(),
                 'badge' => $this->pendingSubmissionsCount > 0 ? (string) $this->pendingSubmissionsCount : null,
-                'color' => 'bg-[#7c3aed] text-white',
+                'color' => 'bg-[#3b0764] text-white',
             ],
             [
                 'label' => 'Schedule Class',

@@ -137,6 +137,19 @@
 
         {{-- Right Actions --}}
         <div class="hidden md:flex items-center gap-2 lg:gap-3 shrink-0">
+            <button
+                type="button"
+                x-data="{ dark: document.documentElement.classList.contains('dark') }"
+                @public-theme-changed.window="dark = ($event.detail?.theme === 'dark')"
+                @click="dark = (window.__togglePublicTheme() === 'dark')"
+                class="public-theme-toggle inline-flex h-9 w-9 items-center justify-center rounded-full border border-purple-200/80 bg-purple-50/70 text-[#3b0764] hover:bg-purple-100 transition cursor-pointer"
+                :title="dark ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+                :aria-label="dark ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+            >
+                <i x-show="!dark" class="fa-solid fa-moon text-xs"></i>
+                <i x-show="dark" x-cloak class="fa-solid fa-sun text-xs text-amber-400"></i>
+            </button>
+
             @auth
                 <a
                     href="{{ route('dashboard') }}"
@@ -162,10 +175,25 @@
             @endauth
         </div>
 
-        {{-- Mobile Hamburger --}}
-        <button class="text-lg text-slate-700 md:hidden p-2 rounded-xl border border-purple-100 bg-purple-50/50 hover:bg-purple-100/60 touch-target active:scale-95 transition" @click="mobileMenu = !mobileMenu" aria-label="Toggle menu">
-            <i class="fa-solid" :class="mobileMenu ? 'fa-xmark' : 'fa-bars-staggered'"></i>
-        </button>
+        {{-- Mobile Theme Switcher + Hamburger --}}
+        <div class="flex items-center gap-2 md:hidden shrink-0">
+            <button
+                type="button"
+                x-data="{ dark: document.documentElement.classList.contains('dark') }"
+                @public-theme-changed.window="dark = ($event.detail?.theme === 'dark')"
+                @click="dark = (window.__togglePublicTheme() === 'dark')"
+                class="public-theme-toggle inline-flex h-10 w-10 items-center justify-center rounded-xl border border-purple-200/80 bg-purple-50/70 text-[#3b0764] hover:bg-purple-100 transition cursor-pointer"
+                :title="dark ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+                :aria-label="dark ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+            >
+                <i x-show="!dark" class="fa-solid fa-moon text-sm"></i>
+                <i x-show="dark" x-cloak class="fa-solid fa-sun text-sm text-amber-400"></i>
+            </button>
+
+            <button class="text-lg text-slate-700 p-2 rounded-xl border border-purple-100 bg-purple-50/50 hover:bg-purple-100/60 touch-target active:scale-95 transition" @click="mobileMenu = !mobileMenu" aria-label="Toggle menu">
+                <i class="fa-solid" :class="mobileMenu ? 'fa-xmark' : 'fa-bars-staggered'"></i>
+            </button>
+        </div>
     </div>
 
     {{-- Mobile Navigation Drawer --}}

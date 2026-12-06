@@ -188,3 +188,37 @@
 @if ($indexable)
     <script type="application/ld+json">{!! json_encode($jsonLdPayload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 @endif
+
+<script>
+    (function () {
+        var key = 'thinker_public_theme';
+        var applyPublicTheme = function (theme) {
+            var isDark = theme === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            document.documentElement.dataset.publicTheme = isDark ? 'dark' : 'light';
+        };
+        var readPreferredTheme = function () {
+            try {
+                var saved = localStorage.getItem(key);
+                if (saved === 'dark' || saved === 'light') {
+                    return saved;
+                }
+            } catch (e) {}
+            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                return 'dark';
+            }
+            return 'light';
+        };
+        applyPublicTheme(readPreferredTheme());
+        window.__togglePublicTheme = function () {
+            var next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+            try { localStorage.setItem(key, next); } catch (e) {}
+            applyPublicTheme(next);
+            window.dispatchEvent(new CustomEvent('public-theme-changed', { detail: { theme: next } }));
+            return next;
+        };
+        document.addEventListener('livewire:navigated', function () {
+            applyPublicTheme(readPreferredTheme());
+        });
+    })();
+</script>
