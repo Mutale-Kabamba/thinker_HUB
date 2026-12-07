@@ -3,6 +3,7 @@
 namespace App\Filament\Instructor\Resources\StudentResource\StudentResource\RelationManagers;
 
 use App\Filament\Actions\DropStudentAction;
+use App\Filament\Actions\EditEnrollmentDetailsAction;
 use App\Filament\Instructor\Concerns\ScopedToInstructor;
 use App\Models\Certificate;
 use App\Models\CourseIntake;
@@ -78,6 +79,12 @@ class EnrollmentsRelationManager extends RelationManager
                     ->color('info')
                     ->placeholder('No cohort assigned')
                     ->searchable(),
+                TextColumn::make('payment_status')
+                    ->label('Fee / Payment')
+                    ->badge()
+                    ->color(fn (Enrollment $record): string => $record->isFree() ? 'gray' : 'success')
+                    ->formatStateUsing(fn (Enrollment $record): string => $record->isFree() ? 'Free / Sponsored' : 'Paid • ZMW ' . number_format((float) ($record->fee_amount ?? 0), 2))
+                    ->description(fn (Enrollment $record): ?string => $record->transaction_reference ? "Ref: {$record->transaction_reference}" : null),
                 TextColumn::make('created_at')
                     ->label('Enrolled At')
                     ->dateTime()
@@ -100,6 +107,9 @@ class EnrollmentsRelationManager extends RelationManager
             ])
             ->recordActions([
                 \Filament\Actions\ActionGroup::make([
+                    EditEnrollmentDetailsAction::forEnrollment(
+                        allowedCourseOptionsResolver: fn (): array => static::instructorCourseOptions(),
+                    ),
                     Action::make('assign_intake')
                         ->label('Assign / Change Intake')
                         ->icon('heroicon-o-calendar-days')
