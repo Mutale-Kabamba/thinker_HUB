@@ -626,8 +626,21 @@
                     <div>
                         <h3 class="text-sm font-extrabold text-slate-900 dark:text-slate-100">Drop Student from Course</h3>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                            Enter instructor comments explaining why the student was dropped. This reason appears on the student's report.
+                            Select the drop date and enter instructor comments explaining why the student was dropped. Both appear on the student's report.
                         </p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                            Date Dropped <span class="text-rose-500">*</span>
+                        </label>
+                        <input
+                            type="date"
+                            wire:model="dropDate"
+                            class="w-full text-xs rounded-xl border border-slate-200 dark:border-[#233842] bg-white dark:bg-[#0b151a] text-slate-800 dark:text-slate-100 px-3.5 py-2.5"
+                        />
+                        @error('dropDate')
+                            <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
+                        @enderror
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">

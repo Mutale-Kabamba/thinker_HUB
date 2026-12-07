@@ -165,6 +165,9 @@
                             <td class="text-center">
                                 @if (!empty($cOverview['is_dropped']))
                                     <span class="badge badge-danger">Dropped</span>
+                                    @if (!empty($cOverview['dropped_at']))
+                                        <div class="text-muted" style="font-size: 6pt; margin-top: 2px;">{{ $cOverview['dropped_at'] }}</div>
+                                    @endif
                                 @elseif ($cOverview['is_completed'])
                                     <span class="badge badge-success">Completed</span>
                                 @else

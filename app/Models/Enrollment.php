@@ -176,13 +176,25 @@ class Enrollment extends Model
         ]);
     }
 
-    public function markAsDropped(?User $actor = null, ?string $reason = null): void
+    public function markAsDropped(?User $actor = null, ?string $reason = null, mixed $droppedAt = null): void
     {
         $cleanReason = filled($reason) ? trim((string) $reason) : null;
+        $resolvedDroppedAt = now();
+
+        if ($droppedAt instanceof \DateTimeInterface) {
+            $resolvedDroppedAt = \Illuminate\Support\Carbon::instance($droppedAt);
+        } elseif (filled($droppedAt)) {
+            try {
+                $parsed = \Illuminate\Support\Carbon::parse((string) $droppedAt);
+                $resolvedDroppedAt = $parsed->setTimeFrom(now());
+            } catch (\Throwable) {
+                $resolvedDroppedAt = now();
+            }
+        }
 
         $this->update([
             'status' => self::ENROLLMENT_DROPPED,
-            'dropped_at' => now(),
+            'dropped_at' => $resolvedDroppedAt,
             'dropped_by_user_id' => $actor?->id,
             'drop_reason' => $cleanReason,
         ]);

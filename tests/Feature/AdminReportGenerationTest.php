@@ -507,12 +507,14 @@ class AdminReportGenerationTest extends TestCase
             ->set('instructorNarrative', 'Demonstrated strong spreadsheet skills during week 1 before consecutive absences.')
             ->call('saveNarrative')
             ->call('openDropModal', $enrollment->id)
+            ->set('dropDate', '2026-12-03')
             ->set('dropReason', 'Missed 4 consecutive practical sessions without prior apology notice.')
             ->call('confirmDropStudent')
             ->assertHasNoErrors();
 
         $enrollment->refresh();
         $this->assertTrue($enrollment->isDropped());
+        $this->assertSame('2026-12-03', $enrollment->dropped_at?->toDateString());
         $this->assertSame('Missed 4 consecutive practical sessions without prior apology notice.', $enrollment->drop_reason);
         $this->assertSame('Demonstrated strong spreadsheet skills during week 1 before consecutive absences.', $enrollment->instructor_narrative);
 
@@ -521,6 +523,7 @@ class AdminReportGenerationTest extends TestCase
         $html = view('reports.student-report', $data)->render();
 
         $this->assertStringContainsString('STUDENT DROPPED', $html);
+        $this->assertStringContainsString('Dropped on Dec 03, 2026', $html);
         $this->assertStringContainsString('Instructor Comments (Reason Dropped):', $html);
         $this->assertStringContainsString('Missed 4 consecutive practical sessions without prior apology notice.', $html);
         $this->assertStringContainsString('INSTRUCTOR NARRATIVE', $html);
@@ -529,6 +532,7 @@ class AdminReportGenerationTest extends TestCase
         $courseAnalytics = $service->getCourseAnalyticsData($course);
         $courseHtml = view('reports.course-report', $courseAnalytics)->render();
         $this->assertStringContainsString('Dropped', $courseHtml);
+        $this->assertStringContainsString('Dec 03, 2026', $courseHtml);
         $this->assertStringContainsString('Missed 4 consecutive practical sessions without prior apology notice.', $courseHtml);
     }
 
