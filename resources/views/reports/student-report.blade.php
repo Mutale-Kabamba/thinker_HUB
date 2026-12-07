@@ -41,7 +41,10 @@
                 </tr>
                 <tr>
                     <td style="padding: 2px 0; color: #64748b;"><strong>Focus / Track:</strong></td>
-                    <td style="padding: 2px 0;">{{ $student->specialty ?: 'Software & Systems Engineering' }}</td>
+                    <td style="padding: 2px 0;">
+                        {{ $student->specialty ?: 'Software & Systems Engineering' }}
+                        <span class="text-muted">• Gender:</span> <strong>{{ $student_gender ?? ($student->gender ?: 'Unspecified') }}</strong>
+                    </td>
                     @if (! ($hide_gamification ?? false))
                         <td style="padding: 2px 0; color: #64748b;"><strong>Active Streak:</strong></td>
                         <td style="padding: 2px 0;">🔥 {{ $student->current_streak ?? 0 }} Days</td>
@@ -88,6 +91,30 @@
             </td>
         </tr>
     </table>
+
+    {{-- Visual Charts Overview --}}
+    @if (! empty($charts))
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px;">
+            <tr>
+                <td style="width: 48%; vertical-align: top; padding-right: 6px;">
+                    <div class="section-box" style="margin-bottom: 0;">
+                        <div class="section-header">Attendance Composition Chart</div>
+                        <div class="section-body" style="text-align: center; padding: 6px;">
+                            <img src="{{ $charts['attendance_donut'] }}" style="width: 245px; height: 124px;" alt="Attendance Chart" />
+                        </div>
+                    </div>
+                </td>
+                <td style="width: 52%; vertical-align: top; padding-left: 6px;">
+                    <div class="section-box" style="margin-bottom: 0;">
+                        <div class="section-header">Academic Performance Chart</div>
+                        <div class="section-body" style="text-align: center; padding: 6px;">
+                            <img src="{{ $charts['performance_bar'] }}" style="width: 275px; height: auto;" alt="Performance Overview Chart" />
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    @endif
 
     {{-- Enrolled Curriculum Overview Table --}}
     <div class="section-box">
