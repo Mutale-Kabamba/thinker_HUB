@@ -88,6 +88,9 @@
                                     @if($stObj && (!empty($isPlayItForward) || $stObj->gender || $stObj->nrc_passport))
                                         • {{ $stObj->gender ?: '—' }} • NRC: {{ $stObj->nrc_passport ?: '—' }}
                                     @endif
+                                    @if(!empty($s['is_dropped']) && !empty($s['drop_reason']))
+                                        <div style="color: #be123c; margin-top: 2px;"><strong>Dropped Reason:</strong> {{ $s['drop_reason'] }}</div>
+                                    @endif
                                 </div>
                             </td>
                             <td>
@@ -108,7 +111,9 @@
                                 <strong>{{ $s['quizzes_passed'] ?? 0 }}</strong> / {{ $s['total_quizzes'] ?? 0 }}
                             </td>
                             <td class="text-center">
-                                @if (!empty($s['is_completed']) || !empty($s['completed']))
+                                @if (!empty($s['is_dropped']))
+                                    <span class="badge badge-danger">Dropped</span>
+                                @elseif (!empty($s['is_completed']) || !empty($s['completed']))
                                     <span class="badge badge-success">Completed</span>
                                 @else
                                     <span class="badge badge-warning">Active</span>

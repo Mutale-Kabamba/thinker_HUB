@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Reports\Pages;
 
+use App\Filament\Concerns\ManagesReportStudentActions;
 use App\Filament\Resources\Reports\ReportResource;
 use App\Models\Course;
 use App\Models\CourseIntake;
@@ -16,6 +17,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 class GenerateReports extends Page
 {
+    use ManagesReportStudentActions;
+
     protected static string $resource = ReportResource::class;
 
     protected string $view = 'filament.admin.pages.generate-reports';
@@ -49,6 +52,7 @@ class GenerateReports extends Page
         if ($firstCourse) {
             $this->selectedCourseId = $firstCourse->id;
         }
+        $this->syncNarrativeFromEnrollment();
     }
 
     public function getStudentsProperty(): Collection
@@ -117,10 +121,12 @@ class GenerateReports extends Page
         $course = $targetCourseId ? Course::find($targetCourseId) : null;
 
         try {
+            $this->persistNarrativeIfPossible();
             $service = app(ReportGenerationService::class);
             $options = [
                 'include_answer_sheets' => $this->includeAnswerSheets,
                 'include_attendance_log' => $this->includeAttendanceLog,
+                'instructor_narrative' => $this->instructorNarrative,
             ];
 
             $pdf = $service->renderStudentReportPdf($student, $course, $options);

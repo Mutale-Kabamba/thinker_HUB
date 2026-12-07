@@ -291,6 +291,7 @@ class StudentResource extends Resource
                 \Filament\Actions\ActionGroup::make([
                     ViewAction::make()->icon('heroicon-m-eye'),
                     EditAction::make()->icon('heroicon-m-pencil-square'),
+                    \App\Filament\Actions\DropStudentAction::forStudent(),
                 ])
                 ->icon('heroicon-m-ellipsis-vertical')
                 ->color('gray'),

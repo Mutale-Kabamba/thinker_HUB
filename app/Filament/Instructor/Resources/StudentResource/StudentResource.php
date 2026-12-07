@@ -465,6 +465,9 @@ class StudentResource extends Resource
                         isInstructor: true,
                         allowedCourseIdsResolver: fn (): array => static::instructorCourseIds(),
                     ),
+                    \App\Filament\Actions\DropStudentAction::forStudent(
+                        allowedCourseIdsResolver: fn (): array => static::instructorCourseIds(),
+                    ),
                     ViewAction::make()->icon('heroicon-m-eye'),
                     EditAction::make()->icon('heroicon-m-pencil-square'),
                     DeleteAction::make()->icon('heroicon-m-trash'),

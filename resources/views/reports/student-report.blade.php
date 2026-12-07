@@ -26,19 +26,38 @@
                     <td style="width: 18%; padding: 2px 0; color: #64748b;"><strong>Student Name:</strong></td>
                     <td style="width: 32%; padding: 2px 0; font-weight: 700; color: #0f172a;">{{ $student->name }}</td>
                     <td style="width: 18%; padding: 2px 0; color: #64748b;"><strong>Enrollment Date:</strong></td>
-                    <td style="width: 32%; padding: 2px 0;">{{ $student->created_at ? $student->created_at->format('M d, Y') : '-' }}</td>
+                    <td style="width: 32%; padding: 2px 0;">{{ $enrollment_date ?? ($student->created_at ? $student->created_at->format('M d, Y') : '-') }}</td>
                 </tr>
                 <tr>
                     <td style="padding: 2px 0; color: #64748b;"><strong>Email Address:</strong></td>
                     <td style="padding: 2px 0;">{{ $student->email }}</td>
-                    <td style="padding: 2px 0; color: #64748b;"><strong>XP & Coins:</strong></td>
-                    <td style="padding: 2px 0;">{{ number_format($student->lifetime_xp ?? 0) }} XP • {{ number_format($student->spendable_coins ?? 0) }} Coins</td>
+                    @if (! ($hide_gamification ?? false))
+                        <td style="padding: 2px 0; color: #64748b;"><strong>XP & Coins:</strong></td>
+                        <td style="padding: 2px 0;">{{ number_format($student->lifetime_xp ?? 0) }} XP • {{ number_format($student->spendable_coins ?? 0) }} Coins</td>
+                    @else
+                        <td style="padding: 2px 0; color: #64748b;"><strong>Cohort / Intake:</strong></td>
+                        <td style="padding: 2px 0;">{{ $cohort_name ?: 'Active Cohort' }}</td>
+                    @endif
                 </tr>
                 <tr>
                     <td style="padding: 2px 0; color: #64748b;"><strong>Focus / Track:</strong></td>
                     <td style="padding: 2px 0;">{{ $student->specialty ?: 'Software & Systems Engineering' }}</td>
-                    <td style="padding: 2px 0; color: #64748b;"><strong>Active Streak:</strong></td>
-                    <td style="padding: 2px 0;">🔥 {{ $student->current_streak ?? 0 }} Days</td>
+                    @if (! ($hide_gamification ?? false))
+                        <td style="padding: 2px 0; color: #64748b;"><strong>Active Streak:</strong></td>
+                        <td style="padding: 2px 0;">🔥 {{ $student->current_streak ?? 0 }} Days</td>
+                    @else
+                        <td style="padding: 2px 0; color: #64748b;"><strong>Report Standing:</strong></td>
+                        <td style="padding: 2px 0;">
+                            @if (! empty($dropped_courses))
+                                <span class="badge badge-danger">Dropped</span>
+                            @elseif (($overall_stats['completed_courses_count'] ?? 0) > 0 && ($overall_stats['completed_courses_count'] ?? 0) >= ($overall_stats['enrolled_courses_count'] ?? 0))
+                                <span class="badge badge-success">Completed</span>
+                            @else
+                                <span class="badge badge-warning">Active</span>
+                            @endif
+                            <span class="text-muted" style="font-size: 6.5pt; margin-left: 4px;">As of {{ $as_of_date ?? date('M d, Y') }}</span>
+                        </td>
+                    @endif
                 </tr>
             </table>
         </div>
@@ -57,7 +76,7 @@
             </td>
             <td style="width: 20%;">
                 <div class="stat-value">{{ $overall_stats['overall_attendance_rate'] }}%</div>
-                <div class="stat-caption">Attendance Rate</div>
+                <div class="stat-caption">Attendance Rate (To {{ $as_of_date ?? date('M d, Y') }})</div>
             </td>
             <td style="width: 20%;">
                 <div class="stat-value">{{ $overall_stats['average_assignment_grade'] ? $overall_stats['average_assignment_grade'] . '%' : 'N/A' }}</div>
@@ -92,6 +111,12 @@
                         <tr>
                             <td>
                                 <strong>{{ $cOverview['course']->title }}</strong>
+                                <div class="text-muted" style="font-size: 6pt; margin-top: 1px;">
+                                    Start: {{ $cOverview['enrollment_date'] ?? '-' }}
+                                    @if (!empty($cOverview['cohort_name']))
+                                        • {{ $cOverview['cohort_name'] }}
+                                    @endif
+                                </div>
                             </td>
                             <td>{{ $cOverview['course']->code ?? 'N/A' }}</td>
                             <td class="text-center">
@@ -109,7 +134,9 @@
                                 <strong>{{ $cOverview['academic_progress_rate'] }}%</strong>
                             </td>
                             <td class="text-center">
-                                @if ($cOverview['is_completed'])
+                                @if (!empty($cOverview['is_dropped']))
+                                    <span class="badge badge-danger">Dropped</span>
+                                @elseif ($cOverview['is_completed'])
                                     <span class="badge badge-success">Completed</span>
                                 @else
                                     <span class="badge badge-warning">Active</span>
@@ -119,6 +146,66 @@
                     @endforeach
                 </tbody>
             </table>
+        </div>
+    </div>
+
+    {{-- Dropped Student Notice & Instructor Comments --}}
+    @if (! empty($dropped_courses))
+        <div class="section-box" style="border-color: #fecdd3; background: #fff1f2;">
+            <div class="section-header" style="background: #ffe4e6; border-bottom-color: #fecdd3; color: #9f1239;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <td style="font-weight: 800; font-size: 8pt; color: #9f1239;">
+                            DROPPED ENROLLMENT NOTICE
+                        </td>
+                        <td class="text-right">
+                            <span class="badge badge-danger">STUDENT DROPPED</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="section-body" style="font-size: 7.5pt; color: #334155;">
+                @foreach ($dropped_courses as $dCourse)
+                    <div style="margin-bottom: {{ !$loop->last ? '8px' : '0' }}; padding-bottom: {{ !$loop->last ? '8px' : '0' }}; {{ !$loop->last ? 'border-bottom: 1px solid #fecdd3;' : '' }}">
+                        <div style="font-weight: 700; color: #881337; margin-bottom: 3px;">
+                            {{ $dCourse['course']->title }} ({{ $dCourse['course']->code ?? 'COURSE' }})
+                            @if (!empty($dCourse['dropped_at']))
+                                <span style="font-weight: 400; color: #64748b;">• Dropped on {{ $dCourse['dropped_at'] }}</span>
+                            @endif
+                            @if (!empty($dCourse['dropped_by_name']))
+                                <span style="font-weight: 400; color: #64748b;">by {{ $dCourse['dropped_by_name'] }}</span>
+                            @endif
+                        </div>
+                        <div style="background: #ffffff; border: 1px solid #fecdd3; border-left: 3px solid #dc2626; padding: 6px 8px; border-radius: 3px;">
+                            <strong style="color: #9f1239;">Instructor Comments (Reason Dropped):</strong><br>
+                            {!! !empty($dCourse['drop_reason']) ? nl2br(e($dCourse['drop_reason'])) : '<span style="color:#64748b; font-style:italic;">No reason provided.</span>' !!}
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+
+    {{-- Instructor Narrative Section --}}
+    <div class="section-box">
+        <div class="section-header" style="background: #f8fafc; border-left: 3px solid #3b0764;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                    <td style="font-weight: 800; font-size: 8pt; color: #0f172a;">
+                        INSTRUCTOR NARRATIVE &amp; ACADEMIC REMARKS
+                    </td>
+                    <td class="text-right">
+                        <span class="badge badge-info">INSTRUCTOR COMMENTS</span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div class="section-body" style="font-size: 7.5pt; line-height: 1.5; color: #1e293b;">
+            @if (!empty($instructor_narrative))
+                {!! nl2br(e($instructor_narrative)) !!}
+            @else
+                <span style="color: #64748b; font-style: italic;">No additional instructor narrative comments entered for this report.</span>
+            @endif
         </div>
     </div>
 
@@ -153,7 +240,7 @@
                         <tr>
                             <td style="width: 25%; padding: 4px; background: #f8fafc; border: 1px solid #e2e8f0; text-align: center;">
                                 <div style="font-size: 10pt; font-weight: 800; color: #0f172a;">{{ $cData['attendance_rate'] }}%</div>
-                                <div class="stat-caption">Attendance Rate ({{ $cData['sessions_attended'] }}/{{ $cData['sessions_total'] }})</div>
+                                <div class="stat-caption">Attendance Rate ({{ $cData['sessions_attended'] }}/{{ $cData['sessions_total'] }} held to {{ $as_of_date ?? date('M d, Y') }})</div>
                             </td>
                             <td style="width: 25%; padding: 4px; background: #f8fafc; border: 1px solid #e2e8f0; text-align: center;">
                                 <div style="font-size: 10pt; font-weight: 800; color: #16a34a;">{{ $cData['present_count'] }}</div>
@@ -199,6 +286,8 @@
                                                 <span class="badge badge-info">Excused</span>
                                             @elseif ($st === 'upcoming')
                                                 <span class="badge badge-gray">Upcoming</span>
+                                            @elseif ($st === 'cancelled')
+                                                <span class="badge badge-gray">Cancelled</span>
                                             @else
                                                 <span class="badge badge-danger">Absent</span>
                                             @endif

@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Instructor\Resources\ReportResource\Pages\GenerateReports as InstructorGenerateReports;
 use App\Models\Assessment;
+use Filament\Facades\Filament;
+use Livewire\Livewire;
 use App\Models\AssessmentSubmission;
 use App\Models\Assignment;
 use App\Models\AssignmentSubmission;
@@ -364,5 +367,161 @@ class AdminReportGenerationTest extends TestCase
         $this->assertEquals(1, $courseAnalytics['attendance']['absent']);
         $this->assertEquals(50, $courseAnalytics['attendance']['rate']);
         $this->assertEquals(2, $courseAnalytics['roster'][0]['attended_sessions']);
+    }
+
+    public function test_digital_skills_report_removes_gamification_uses_cohort_start_date_and_calculates_attendance_to_today(): void
+    {
+        $student = User::factory()->create([
+            'name' => 'Chileshe Mulenga',
+            'email' => 'chileshe@thinker.test',
+            'role' => 'student',
+            'track' => 'Beginner',
+            'lifetime_xp' => 450,
+            'spendable_coins' => 120,
+            'current_streak' => 7,
+            'created_at' => Carbon::parse('2026-06-01'),
+        ]);
+
+        $course = Course::create([
+            'title' => 'Digital Skills Program',
+            'code' => 'DSP-PIF-101',
+            'is_active' => true,
+        ]);
+
+        $intake = CourseIntake::create([
+            'course_id' => $course->id,
+            'name' => 'Cohort Nov 2026',
+            'start_date' => '2026-11-02',
+            'end_date' => '2026-12-28',
+            'status' => CourseIntake::STATUS_ACTIVE,
+            'is_active' => true,
+        ]);
+
+        $enrollment = Enrollment::create([
+            'user_id' => $student->id,
+            'course_id' => $course->id,
+            'course_intake_id' => $intake->id,
+        ]);
+
+        // 2 held sessions (up to today): 1 present, 1 absent => 50%
+        $sPast1 = CourseSession::create([
+            'course_id' => $course->id,
+            'course_intake_id' => $intake->id,
+            'title' => 'Intro Session',
+            'session_date' => Carbon::today()->subDays(3),
+            'start_time' => '09:00',
+            'end_time' => '11:00',
+        ]);
+        Attendance::create([
+            'user_id' => $student->id,
+            'course_session_id' => $sPast1->id,
+            'status' => Attendance::STATUS_PRESENT,
+        ]);
+
+        $sPast2 = CourseSession::create([
+            'course_id' => $course->id,
+            'course_intake_id' => $intake->id,
+            'title' => 'Spreadsheets Session',
+            'session_date' => Carbon::today()->subDay(),
+            'start_time' => '09:00',
+            'end_time' => '11:00',
+        ]);
+        Attendance::create([
+            'user_id' => $student->id,
+            'course_session_id' => $sPast2->id,
+            'status' => Attendance::STATUS_ABSENT,
+        ]);
+
+        // 3 future sessions should NOT dilute attendance rate up to generation day
+        foreach ([3, 6, 10] as $offset) {
+            CourseSession::create([
+                'course_id' => $course->id,
+                'course_intake_id' => $intake->id,
+                'title' => "Future Session +{$offset}",
+                'session_date' => Carbon::today()->addDays($offset),
+                'start_time' => '09:00',
+                'end_time' => '11:00',
+            ]);
+        }
+
+        $service = app(ReportGenerationService::class);
+        $data = $service->getStudentAcademicData($student, $course);
+
+        $this->assertTrue($data['hide_gamification']);
+        $this->assertSame('Nov 02, 2026', $data['enrollment_date']);
+        $this->assertSame(1, $data['courses_data'][0]['sessions_attended']);
+        $this->assertSame(2, $data['courses_data'][0]['sessions_total']);
+        $this->assertEquals(50, $data['courses_data'][0]['attendance_rate']);
+        $this->assertEquals(50, $data['overall_stats']['overall_attendance_rate']);
+
+        $html = view('reports.student-report', $data)->render();
+        $this->assertStringContainsString('Nov 02, 2026', $html);
+        $this->assertStringContainsString('(1/2 held to', $html);
+        $this->assertStringNotContainsString('XP & Coins:', $html);
+        $this->assertStringNotContainsString('Active Streak:', $html);
+        $this->assertStringNotContainsString('450 XP', $html);
+        $this->assertStringNotContainsString('120 Coins', $html);
+
+        // Course analytics also excludes future sessions from denominator and uses cohort start date
+        $courseAnalytics = $service->getCourseAnalyticsData($course, $intake->id);
+        $this->assertEquals(50, $courseAnalytics['attendance']['rate']);
+        $this->assertSame(2, $courseAnalytics['attendance']['total_sessions']);
+        $this->assertSame('Nov 02, 2026', $courseAnalytics['roster'][0]['enrolled_at']);
+    }
+
+    public function test_instructor_can_drop_student_with_comments_and_add_narrative_to_report(): void
+    {
+        $instructor = User::factory()->create(['role' => 'instructor', 'is_active' => true]);
+        $student = User::factory()->create([
+            'name' => 'Mwamba Banda',
+            'email' => 'mwamba@thinker.test',
+            'role' => 'student',
+            'is_active' => true,
+        ]);
+
+        $course = Course::create([
+            'title' => 'Digital Skills Program',
+            'code' => 'DSP-PIF-202',
+            'is_active' => true,
+        ]);
+        $course->instructors()->attach($instructor->id);
+
+        $enrollment = Enrollment::create([
+            'user_id' => $student->id,
+            'course_id' => $course->id,
+        ]);
+
+        Filament::setCurrentPanel(Filament::getPanel('instructor'));
+
+        Livewire::actingAs($instructor)
+            ->test(InstructorGenerateReports::class)
+            ->set('selectedCourseId', $course->id)
+            ->set('selectedStudentId', $student->id)
+            ->set('instructorNarrative', 'Demonstrated strong spreadsheet skills during week 1 before consecutive absences.')
+            ->call('saveNarrative')
+            ->call('openDropModal', $enrollment->id)
+            ->set('dropReason', 'Missed 4 consecutive practical sessions without prior apology notice.')
+            ->call('confirmDropStudent')
+            ->assertHasNoErrors();
+
+        $enrollment->refresh();
+        $this->assertTrue($enrollment->isDropped());
+        $this->assertSame('Missed 4 consecutive practical sessions without prior apology notice.', $enrollment->drop_reason);
+        $this->assertSame('Demonstrated strong spreadsheet skills during week 1 before consecutive absences.', $enrollment->instructor_narrative);
+
+        $service = app(ReportGenerationService::class);
+        $data = $service->getStudentAcademicData($student, $course);
+        $html = view('reports.student-report', $data)->render();
+
+        $this->assertStringContainsString('STUDENT DROPPED', $html);
+        $this->assertStringContainsString('Instructor Comments (Reason Dropped):', $html);
+        $this->assertStringContainsString('Missed 4 consecutive practical sessions without prior apology notice.', $html);
+        $this->assertStringContainsString('INSTRUCTOR NARRATIVE', $html);
+        $this->assertStringContainsString('Demonstrated strong spreadsheet skills during week 1 before consecutive absences.', $html);
+
+        $courseAnalytics = $service->getCourseAnalyticsData($course);
+        $courseHtml = view('reports.course-report', $courseAnalytics)->render();
+        $this->assertStringContainsString('Dropped', $courseHtml);
+        $this->assertStringContainsString('Missed 4 consecutive practical sessions without prior apology notice.', $courseHtml);
     }
 }
