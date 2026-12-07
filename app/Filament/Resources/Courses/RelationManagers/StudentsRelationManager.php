@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\Courses\RelationManagers;
 
+use App\Filament\Actions\DropStudentAction;
+use App\Filament\Actions\EditEnrollmentDetailsAction;
+use App\Filament\Instructor\Concerns\ScopedToInstructor;
 use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\CourseIntake;
@@ -31,6 +34,8 @@ use Illuminate\Support\Str;
 
 class StudentsRelationManager extends RelationManager
 {
+    use ScopedToInstructor;
+
     protected static string $relationship = 'enrollments';
 
     protected static ?string $title = 'Enrolled Students';
@@ -103,8 +108,11 @@ class StudentsRelationManager extends RelationManager
                 TextColumn::make('completed_at')
                     ->label('Status')
                     ->badge()
-                    ->color(fn ($state) => $state ? 'success' : 'warning')
-                    ->formatStateUsing(fn ($state) => $state ? 'Completed (' . $state->format('M d, Y') . ')' : 'In Progress'),
+                    ->color(fn (Enrollment $record): string => $record->isDropped() ? 'danger' : ($record->isCompleted() ? 'success' : 'warning'))
+                    ->formatStateUsing(fn (Enrollment $record): string => $record->isDropped()
+                        ? 'Dropped (' . ($record->dropped_at?->format('M d, Y') ?? 'Dropped') . ')'
+                        : ($record->isCompleted() ? 'Completed (' . $record->completed_at?->format('M d, Y') . ')' : 'In Progress'))
+                    ->description(fn (Enrollment $record): ?string => $record->isDropped() && $record->drop_reason ? $record->drop_reason : null),
             ])
             ->defaultSort('created_at', 'desc')
             ->headerActions([
@@ -306,6 +314,10 @@ class StudentsRelationManager extends RelationManager
             ])
             ->recordActions([
                 ActionGroup::make([
+                    EditEnrollmentDetailsAction::forEnrollment(
+                        allowedCourseOptionsResolver: fn (): array => static::instructorCourseOptions(),
+                    ),
+
                     Action::make('view_payment')
                         ->label('View Payment & Registration')
                         ->icon('heroicon-m-receipt-percent')
@@ -567,6 +579,9 @@ class StudentsRelationManager extends RelationManager
                                     ->send();
                             }
                         }),
+
+                    DropStudentAction::forEnrollment(),
+                    DropStudentAction::reinstateForEnrollment(),
 
                     DeleteAction::make()
                         ->label('Remove from Course')

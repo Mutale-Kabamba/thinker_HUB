@@ -465,6 +465,10 @@ class StudentResource extends Resource
                         isInstructor: true,
                         allowedCourseIdsResolver: fn (): array => static::instructorCourseIds(),
                     ),
+                    \App\Filament\Actions\EditEnrollmentDetailsAction::forStudent(
+                        allowedCourseIdsResolver: fn (): array => static::instructorCourseIds(),
+                        allowedCourseOptionsResolver: fn (): array => static::instructorCourseOptions(),
+                    ),
                     \App\Filament\Actions\DropStudentAction::forStudent(
                         allowedCourseIdsResolver: fn (): array => static::instructorCourseIds(),
                     ),

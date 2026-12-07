@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Students\Students\RelationManagers;
 
 use App\Filament\Actions\DropStudentAction;
+use App\Filament\Actions\EditEnrollmentDetailsAction;
 use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\CourseIntake;
@@ -296,6 +297,7 @@ class EnrollmentsRelationManager extends RelationManager
             ])
             ->recordActions([
                 \Filament\Actions\ActionGroup::make([
+                    EditEnrollmentDetailsAction::forEnrollment(),
                     Action::make('view_payment')
                         ->label('View Receipt / Accounting')
                         ->icon('heroicon-o-receipt-percent')
