@@ -137,6 +137,81 @@ class AttendanceService
     }
 
     /**
+     * Bulk harmonize (create or update) an individual student's attendance status and/or notes across multiple sessions.
+     *
+     * @param  array<int|string>  $sessionIds
+     * @return array{updated: int, created: int}
+     */
+    public function harmonizeStudentAttendance(
+        int $studentId,
+        array $sessionIds,
+        ?string $status = null,
+        ?string $notes = null,
+        bool $updateNotes = false
+    ): array {
+        $cleanStatus = ($status !== null && trim($status) !== '') ? trim($status) : null;
+        if ($cleanStatus !== null && ! in_array($cleanStatus, Attendance::STATUSES, true)) {
+            throw new \InvalidArgumentException("Invalid attendance status [{$cleanStatus}].");
+        }
+
+        if ($cleanStatus === null && ! $updateNotes) {
+            return ['updated' => 0, 'created' => 0];
+        }
+
+        $uniqueSessionIds = collect($sessionIds)
+            ->map(fn ($id): int => (int) $id)
+            ->filter(fn (int $id): bool => $id > 0)
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($uniqueSessionIds === []) {
+            return ['updated' => 0, 'created' => 0];
+        }
+
+        $sessions = CourseSession::query()
+            ->whereIn('id', $uniqueSessionIds)
+            ->where(function ($q): void {
+                $q->whereNull('status')->orWhere('status', '!=', 'cancelled');
+            })
+            ->get();
+
+        $updated = 0;
+        $created = 0;
+        $cleanNotes = filled($notes) ? trim((string) $notes) : null;
+
+        foreach ($sessions as $session) {
+            $attendance = Attendance::query()->firstOrNew([
+                'course_session_id' => $session->id,
+                'user_id' => $studentId,
+            ]);
+
+            $wasNew = ! $attendance->exists;
+
+            if ($cleanStatus !== null) {
+                $attendance->status = $cleanStatus;
+            }
+
+            if ($updateNotes) {
+                $attendance->notes = $cleanNotes;
+            }
+
+            $attendance->save();
+            $session->syncAsCompleted();
+
+            if ($wasNew) {
+                $created++;
+            }
+            $updated++;
+        }
+
+        return [
+            'updated' => $updated,
+            'created' => $created,
+        ];
+    }
+
+    /**
      * Stream an Excel-compatible CSV export for a single session attendance register.
      */
     public function exportSessionExcel(CourseSession $session): StreamedResponse
