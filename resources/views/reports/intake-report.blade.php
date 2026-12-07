@@ -66,6 +66,95 @@
         </tr>
     </table>
 
+    {{-- Cohort Visual Charts & Gender-Based Reporting --}}
+    @if (! empty($charts))
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px;">
+            <tr>
+                <td style="width: 49%; vertical-align: top; padding-right: 6px;">
+                    <div class="section-box" style="margin-bottom: 0;">
+                        <div class="section-header">Attendance Composition Chart</div>
+                        <div class="section-body" style="text-align: center;">
+                            <img src="{{ $charts['attendance_donut'] }}" style="width: 240px; height: 120px;" alt="Attendance Chart" />
+                        </div>
+                    </div>
+                </td>
+                <td style="width: 51%; vertical-align: top; padding-left: 6px;">
+                    <div class="section-box" style="margin-bottom: 0;">
+                        <div class="section-header">Assignment Grade Distribution Chart</div>
+                        <div class="section-body" style="text-align: center;">
+                            <img src="{{ $charts['grade_distribution_bar'] }}" style="width: 260px; height: auto;" alt="Grades Chart" />
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    @endif
+
+    <div class="section-box">
+        <div class="section-header" style="background: #f5f3ff; border-left: 3px solid #3b0764;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <tr>
+                    <td style="font-weight: 800; font-size: 8pt; color: #0f172a;">
+                        GENDER-BASED ENROLLMENT &amp; PERFORMANCE REPORT
+                    </td>
+                    <td class="text-right">
+                        <span class="badge badge-info">Gender Disaggregated</span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <div class="section-body">
+            @if (! empty($charts['gender_donut']) || ! empty($charts['gender_attendance_bar']))
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 8px;">
+                    <tr>
+                        <td style="width: 48%; vertical-align: top; padding-right: 6px; text-align: center;">
+                            @if (! empty($charts['gender_donut']))
+                                <img src="{{ $charts['gender_donut'] }}" style="width: 240px; height: 120px;" alt="Gender Donut Chart" />
+                            @endif
+                        </td>
+                        <td style="width: 52%; vertical-align: top; padding-left: 6px; text-align: center;">
+                            @if (! empty($charts['gender_attendance_bar']))
+                                <div style="font-size: 6.5pt; font-weight: 700; color: #475569; text-transform: uppercase; margin-bottom: 3px; text-align: left;">
+                                    Attendance Rate by Gender
+                                </div>
+                                <img src="{{ $charts['gender_attendance_bar'] }}" style="width: 255px; height: auto;" alt="Gender Attendance Chart" />
+                            @endif
+                        </td>
+                    </tr>
+                </table>
+            @endif
+
+            <table class="data-table" style="margin-bottom: 0;">
+                <thead>
+                    <tr>
+                        <th style="width: 20%;">Gender</th>
+                        <th style="width: 16%; text-align: center;">Enrolled</th>
+                        <th style="width: 16%; text-align: center;">Attendance Rate</th>
+                        <th style="width: 16%; text-align: center;">Avg Assignment</th>
+                        <th style="width: 16%; text-align: center;">Completed</th>
+                        <th style="width: 16%; text-align: center;">Dropped</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($gender_breakdown ?? [] as $gRow)
+                        <tr>
+                            <td><strong>{{ $gRow['label'] }}</strong></td>
+                            <td class="text-center"><strong>{{ $gRow['count'] }}</strong> <span class="text-muted" style="font-size: 6.5pt;">({{ $gRow['share_pct'] }}%)</span></td>
+                            <td class="text-center"><strong>{{ $gRow['attendance_rate'] }}%</strong></td>
+                            <td class="text-center">{{ $gRow['avg_assignment_grade'] !== null ? $gRow['avg_assignment_grade'] . '%' : '-' }}</td>
+                            <td class="text-center"><span style="color: #16a34a; font-weight: 700;">{{ $gRow['completed_count'] }}</span> ({{ $gRow['completion_rate'] }}%)</td>
+                            <td class="text-center"><span style="color: {{ $gRow['dropped_count'] > 0 ? '#dc2626' : '#64748b' }}; font-weight: 700;">{{ $gRow['dropped_count'] }}</span></td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">No gender demographics available yet.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
     {{-- Cohort Roster Table --}}
     <div class="section-box">
         <div class="section-header">
@@ -75,11 +164,12 @@
             <table class="data-table" style="margin-bottom: 0;">
                 <thead>
                     <tr>
-                        <th style="width: 30%;">Student Name</th>
-                        <th style="width: 15%;">Track</th>
-                        <th style="width: 15%; text-align: center;">Attendance</th>
-                        <th style="width: 15%; text-align: center;">Assignment Avg</th>
-                        <th style="width: 15%; text-align: center;">Quizzes</th>
+                        <th style="width: 28%;">Student Name</th>
+                        <th style="width: 11%;">Gender</th>
+                        <th style="width: 13%;">Track</th>
+                        <th style="width: 16%; text-align: center;">Attendance</th>
+                        <th style="width: 12%; text-align: center;">Assign. Avg</th>
+                        <th style="width: 10%; text-align: center;">Quizzes</th>
                         <th style="width: 10%; text-align: center;">Status</th>
                     </tr>
                 </thead>
@@ -93,13 +183,16 @@
                                     @php
                                         $stObj = is_array($s) ? ($s['student'] ?? null) : $s;
                                     @endphp
-                                    @if($stObj && (!empty($isPlayItForward) || $stObj->gender || $stObj->nrc_passport))
-                                        • {{ $stObj->gender ?: '—' }} • NRC: {{ $stObj->nrc_passport ?: '—' }}
+                                    @if($stObj && (!empty($isPlayItForward) || $stObj->nrc_passport))
+                                        • NRC: {{ $stObj->nrc_passport ?: '—' }}
                                     @endif
                                     @if(!empty($s['is_dropped']) && !empty($s['drop_reason']))
                                         <div style="color: #be123c; margin-top: 2px;"><strong>Dropped Reason:</strong> {{ $s['drop_reason'] }}</div>
                                     @endif
                                 </div>
+                            </td>
+                            <td>
+                                <span class="badge badge-gray">{{ $s['gender'] ?? 'Unspecified' }}</span>
                             </td>
                             <td>
                                 <span class="badge badge-gray">{{ strtoupper(is_array($s) ? ($s['track'] ?? $s['student']?->track ?? 'LEARNER') : ($s->track ?? 'LEARNER')) }}</span>
@@ -132,7 +225,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-muted" style="padding: 8px;">
+                            <td colspan="7" class="text-center text-muted" style="padding: 8px;">
                                 No students enrolled in this cohort.
                             </td>
                         </tr>

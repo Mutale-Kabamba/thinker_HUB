@@ -416,8 +416,48 @@ class ReportGenerationService
                 ? trim((string) $primaryEnrollment->instructor_narrative)
                 : ($enrollments->pluck('instructor_narrative')->filter()->map(fn ($v) => trim((string) $v))->first() ?: null));
 
+        $chartService = app(ReportChartService::class);
+        $totalPresentAll = collect($coursesData)->sum('present_count');
+        $totalLateAll = collect($coursesData)->sum('late_count');
+        $totalApologyAll = collect($coursesData)->sum('apology_count');
+        $totalAbsentAll = collect($coursesData)->sum('absent_count');
+
+        $totalQuizzesAvailable = collect($coursesData)->sum(fn (array $c): int => count($c['quizzes_log'] ?? []));
+        $quizPassPct = $totalQuizzesAvailable > 0
+            ? round(($overallStats['total_quizzes_passed'] / $totalQuizzesAvailable) * 100)
+            : 0;
+        $avgCourseProgressPct = count($coursesData) > 0
+            ? round(collect($coursesData)->avg('academic_progress_rate'))
+            : 0;
+
+        $studentCharts = [
+            'attendance_donut' => $chartService->donutChart(
+                slices: [
+                    ['label' => 'Present', 'value' => $totalPresentAll, 'color' => '#16a34a'],
+                    ['label' => 'Late', 'value' => $totalLateAll, 'color' => '#d97706'],
+                    ['label' => 'Excused', 'value' => $totalApologyAll, 'color' => '#0284c7'],
+                    ['label' => 'Absent', 'value' => $totalAbsentAll, 'color' => '#dc2626'],
+                ],
+                centerTop: $overallStats['overall_attendance_rate'] . '%',
+                centerSub: 'Attendance',
+                width: 245,
+                height: 124
+            ),
+            'performance_bar' => $chartService->horizontalBarChart(
+                bars: [
+                    ['label' => 'Attendance Rate', 'value' => $overallStats['overall_attendance_rate'], 'max' => 100, 'color' => '#3b0764', 'display' => $overallStats['overall_attendance_rate'] . '%'],
+                    ['label' => 'Assignment Avg', 'value' => $overallStats['average_assignment_grade'] ?: 0, 'max' => 100, 'color' => '#0284c7', 'display' => $overallStats['average_assignment_grade'] ? $overallStats['average_assignment_grade'] . '%' : 'N/A'],
+                    ['label' => 'Quiz Pass Rate', 'value' => $quizPassPct, 'max' => 100, 'color' => '#16a34a', 'display' => $totalQuizzesAvailable > 0 ? $quizPassPct . '%' : 'N/A'],
+                    ['label' => 'Course Progress', 'value' => $avgCourseProgressPct, 'max' => 100, 'color' => '#f59e0b', 'display' => $avgCourseProgressPct . '%'],
+                ],
+                width: 275,
+                defaultMax: 100.0
+            ),
+        ];
+
         return [
             'student' => $student,
+            'student_gender' => $this->normalizeGender($student->gender),
             'generated_at' => Carbon::now()->format('F d, Y • H:i T'),
             'as_of_date' => $asOfDate->format('M d, Y'),
             'scoped_course' => $scopedCourse,
@@ -431,6 +471,7 @@ class ReportGenerationService
             'hide_gamification' => $hideGamification,
             'isPlayItForward' => $isPlayItForward,
             'pifLogo' => $pifLogo,
+            'charts' => $studentCharts,
         ];
     }
 
@@ -583,6 +624,7 @@ class ReportGenerationService
                 'student_id' => $student->id,
                 'name' => $student->name,
                 'email' => $student->email,
+                'gender' => $this->normalizeGender($student->gender),
                 'track' => $student->track ?? 'Beginner',
                 'enrolled_at' => $enrolledDateCarbon ? Carbon::parse($enrolledDateCarbon)->format('M d, Y') : '-',
                 'completed' => $enrollment->isCompleted(),
@@ -605,7 +647,72 @@ class ReportGenerationService
         }
 
         $completedStudentsCount = $enrollments->whereNotNull('completed_at')->count();
+        $droppedStudentsCount = collect($studentRoster)->where('is_dropped', true)->count();
         $completionRate = $enrollments->count() > 0 ? round(($completedStudentsCount / $enrollments->count()) * 100, 1) : 0;
+
+        $genderBreakdown = $this->buildGenderBreakdown($studentRoster);
+
+        $chartService = app(ReportChartService::class);
+        $maxGradeBracket = max(1, (int) max(array_values($gradeCounts)));
+
+        $genderSlices = array_map(fn (array $g): array => [
+            'label' => $g['label'],
+            'value' => $g['count'],
+            'color' => $g['color'],
+        ], $genderBreakdown);
+
+        $genderPerformanceBars = [];
+        foreach ($genderBreakdown as $g) {
+            if ($g['count'] > 0) {
+                $genderPerformanceBars[] = [
+                    'label' => $g['label'] . ' Att.',
+                    'value' => $g['attendance_rate'],
+                    'max' => 100,
+                    'color' => $g['color'],
+                    'display' => $g['attendance_rate'] . '%',
+                ];
+            }
+        }
+        if ($genderPerformanceBars === []) {
+            $genderPerformanceBars[] = ['label' => 'No Data', 'value' => 0, 'max' => 100, 'color' => '#94a3b8', 'display' => '0%'];
+        }
+
+        $courseCharts = [
+            'attendance_donut' => $chartService->donutChart(
+                slices: [
+                    ['label' => 'Present', 'value' => $presentTotal, 'color' => '#16a34a'],
+                    ['label' => 'Late', 'value' => $lateTotal, 'color' => '#d97706'],
+                    ['label' => 'Excused', 'value' => $apologyTotal, 'color' => '#0284c7'],
+                    ['label' => 'Absent', 'value' => $absentTotal, 'color' => '#dc2626'],
+                ],
+                centerTop: $aggregateAttendanceRate . '%',
+                centerSub: 'Attendance',
+                width: 245,
+                height: 124
+            ),
+            'grade_distribution_bar' => $chartService->horizontalBarChart(
+                bars: [
+                    ['label' => 'A (80-100%)', 'value' => $gradeCounts['A (80-100%)'], 'max' => $maxGradeBracket, 'color' => '#16a34a', 'display' => (string) $gradeCounts['A (80-100%)']],
+                    ['label' => 'B (65-79%)', 'value' => $gradeCounts['B (65-79%)'], 'max' => $maxGradeBracket, 'color' => '#0284c7', 'display' => (string) $gradeCounts['B (65-79%)']],
+                    ['label' => 'C (50-64%)', 'value' => $gradeCounts['C (50-64%)'], 'max' => $maxGradeBracket, 'color' => '#d97706', 'display' => (string) $gradeCounts['C (50-64%)']],
+                    ['label' => 'F (Below 50%)', 'value' => $gradeCounts['F (Below 50%)'], 'max' => $maxGradeBracket, 'color' => '#dc2626', 'display' => (string) $gradeCounts['F (Below 50%)']],
+                ],
+                width: 265,
+                defaultMax: (float) $maxGradeBracket
+            ),
+            'gender_donut' => $chartService->donutChart(
+                slices: $genderSlices,
+                centerTop: (string) count($studentRoster),
+                centerSub: 'Learners',
+                width: 245,
+                height: 124
+            ),
+            'gender_attendance_bar' => $chartService->horizontalBarChart(
+                bars: $genderPerformanceBars,
+                width: 265,
+                defaultMax: 100.0
+            ),
+        ];
 
         $isPlayItForward = $course->isPlayItForward();
         $pifLogo = $isPlayItForward ? $this->getPlayItForwardLogoDataUri() : null;
@@ -619,6 +726,7 @@ class ReportGenerationService
             'as_of_date' => $asOfDate->format('M d, Y'),
             'total_students' => $enrollments->count(),
             'completed_students_count' => $completedStudentsCount,
+            'dropped_students_count' => $droppedStudentsCount,
             'completion_rate' => $completionRate,
             'attendance' => [
                 'rate' => $aggregateAttendanceRate,
@@ -647,8 +755,76 @@ class ReportGenerationService
                 'pass_rate' => $quizPassRate,
                 'total_attempts' => $quizAttempts->count(),
             ],
+            'gender_breakdown' => $genderBreakdown,
+            'charts' => $courseCharts,
             'roster' => $studentRoster,
         ];
+    }
+
+    protected function normalizeGender(?string $raw): string
+    {
+        $clean = strtolower(trim((string) $raw));
+
+        return match ($clean) {
+            'female', 'f' => 'Female',
+            'male', 'm' => 'Male',
+            'other', 'non-binary', 'nonbinary' => 'Other',
+            default => 'Unspecified',
+        };
+    }
+
+    /**
+     * Build gender-disaggregated enrollment, completion, attendance, and grade statistics.
+     *
+     * @param  array<int, array<string, mixed>>  $roster
+     * @return array<int, array<string, mixed>>
+     */
+    protected function buildGenderBreakdown(array $roster): array
+    {
+        $total = count($roster);
+        $palette = [
+            'Female' => '#9333ea',
+            'Male' => '#0284c7',
+            'Other' => '#f59e0b',
+            'Unspecified' => '#94a3b8',
+        ];
+
+        $buckets = [];
+        foreach (['Female', 'Male', 'Other', 'Unspecified'] as $label) {
+            $group = array_values(array_filter($roster, fn (array $r): bool => ($r['gender'] ?? 'Unspecified') === $label));
+            $count = count($group);
+
+            if ($count === 0 && in_array($label, ['Other', 'Unspecified'], true)) {
+                continue;
+            }
+
+            $completed = count(array_filter($group, fn (array $r): bool => ! empty($r['is_completed']) && empty($r['is_dropped'])));
+            $dropped = count(array_filter($group, fn (array $r): bool => ! empty($r['is_dropped'])));
+            $active = max(0, $count - $completed - $dropped);
+
+            $attSum = array_sum(array_map(fn (array $r): float => (float) ($r['attendance_rate'] ?? 0), $group));
+            $attRate = $count > 0 ? round($attSum / $count, 1) : 0;
+
+            $graded = array_values(array_filter($group, fn (array $r): bool => isset($r['avg_assignment_grade']) && $r['avg_assignment_grade'] !== null));
+            $avgGrade = count($graded) > 0
+                ? round(array_sum(array_map(fn (array $r): float => (float) $r['avg_assignment_grade'], $graded)) / count($graded), 1)
+                : null;
+
+            $buckets[] = [
+                'label' => $label,
+                'count' => $count,
+                'share_pct' => $total > 0 ? round(($count / $total) * 100, 1) : 0,
+                'active_count' => $active,
+                'completed_count' => $completed,
+                'dropped_count' => $dropped,
+                'completion_rate' => $count > 0 ? round(($completed / $count) * 100, 1) : 0,
+                'attendance_rate' => $attRate,
+                'avg_assignment_grade' => $avgGrade,
+                'color' => $palette[$label] ?? '#64748b',
+            ];
+        }
+
+        return $buckets;
     }
 
     /**

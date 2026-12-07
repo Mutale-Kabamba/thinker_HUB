@@ -366,9 +366,12 @@
                 <div class="lg:col-span-8 edtech-card bg-white dark:bg-[#102028] rounded-2xl p-5 sm:p-6 border border-slate-100 dark:border-[#233842] shadow-sm">
                     @php
                         $targetCourse = $selectedCourseId ? \App\Models\Course::with(['enrollments', 'intakes'])->find($selectedCourseId) : null;
+                        $courseAnalytics = $targetCourse
+                            ? app(\App\Services\ReportGenerationService::class)->getCourseAnalyticsData($targetCourse, $selectedIntakeId)
+                            : null;
                     @endphp
 
-                    @if ($targetCourse)
+                    @if ($targetCourse && $courseAnalytics)
                         <div class="space-y-6">
                             <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-[#233842]">
                                 <div>
@@ -376,7 +379,7 @@
                                         {{ $targetCourse->title }}
                                     </h3>
                                     <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                                        Code: {{ $targetCourse->code }} • {{ $targetCourse->enrollments()->count() }} Active Learners Enrolled
+                                        Code: {{ $targetCourse->code }} • {{ $courseAnalytics['total_students'] }} Enrolled • {{ $courseAnalytics['attendance']['total_all_scheduled_sessions'] }} Total Scheduled ({{ $courseAnalytics['attendance']['total_sessions'] }} held to {{ $courseAnalytics['as_of_date'] }})
                                     </p>
                                 </div>
                                 <span class="px-2.5 py-1 text-xs font-black rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-900/50">
@@ -388,28 +391,71 @@
                                 <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b151a] border border-slate-100 dark:border-[#233842] text-center">
                                     <div class="text-xs font-black uppercase text-slate-400 dark:text-slate-500">Enrolled Students</div>
                                     <div class="text-base font-black text-slate-800 dark:text-slate-100 mt-0.5">
-                                        {{ $targetCourse->enrollments()->count() }}
+                                        {{ $courseAnalytics['total_students'] }}
                                     </div>
                                 </div>
                                 <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b151a] border border-slate-100 dark:border-[#233842] text-center">
                                     <div class="text-xs font-black uppercase text-slate-400 dark:text-slate-500">Completed</div>
                                     <div class="text-base font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
-                                        {{ $targetCourse->enrollments()->whereNotNull('completed_at')->count() }}
+                                        {{ $courseAnalytics['completed_students_count'] }}
                                     </div>
                                 </div>
                                 <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b151a] border border-slate-100 dark:border-[#233842] text-center">
-                                    <div class="text-xs font-black uppercase text-slate-400 dark:text-slate-500">Cohorts</div>
-                                    <div class="text-base font-black text-[#7C3AED] dark:text-purple-300 mt-0.5">
-                                        {{ $targetCourse->intakes()->count() }}
+                                    <div class="text-xs font-black uppercase text-slate-400 dark:text-slate-500">Attendance (To Date)</div>
+                                    <div class="text-base font-black text-[#3b0764] dark:text-purple-300 mt-0.5">
+                                        {{ $courseAnalytics['attendance']['rate'] }}%
                                     </div>
                                 </div>
                                 <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b151a] border border-slate-100 dark:border-[#233842] text-center">
-                                    <div class="text-xs font-black uppercase text-slate-400 dark:text-slate-500">Sessions</div>
-                                    <div class="text-base font-black text-blue-600 dark:text-blue-400 mt-0.5">
-                                        {{ $targetCourse->sessions()->count() }}
+                                    <div class="text-xs font-black uppercase text-slate-400 dark:text-slate-500">Dropped</div>
+                                    <div class="text-base font-black text-rose-600 dark:text-rose-400 mt-0.5">
+                                        {{ $courseAnalytics['dropped_students_count'] ?? 0 }}
                                     </div>
                                 </div>
                             </div>
+
+                            {{-- Live Charts Preview --}}
+                            @if (! empty($courseAnalytics['charts']))
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="p-4 rounded-xl border border-slate-100 dark:border-[#233842] bg-slate-50/40 dark:bg-[#0b151a]">
+                                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">
+                                            Attendance Composition
+                                        </div>
+                                        <img src="{{ $courseAnalytics['charts']['attendance_donut'] }}" class="w-full max-w-[260px] h-auto mx-auto rounded-lg" alt="Attendance Composition Chart">
+                                    </div>
+                                    <div class="p-4 rounded-xl border border-slate-100 dark:border-[#233842] bg-slate-50/40 dark:bg-[#0b151a]">
+                                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-2">
+                                            Gender Distribution
+                                        </div>
+                                        <img src="{{ $courseAnalytics['charts']['gender_donut'] }}" class="w-full max-w-[260px] h-auto mx-auto rounded-lg" alt="Gender Distribution Chart">
+                                    </div>
+                                </div>
+                            @endif
+
+                            {{-- Gender-Based Breakdown Preview --}}
+                            @if (! empty($courseAnalytics['gender_breakdown']))
+                                <div>
+                                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2.5">
+                                        Gender-Based Enrollment &amp; Performance
+                                    </h4>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                        @foreach ($courseAnalytics['gender_breakdown'] as $gRow)
+                                            <div class="p-3 rounded-xl border border-slate-100 dark:border-[#233842] bg-slate-50/60 dark:bg-[#0b151a]">
+                                                <div class="flex items-center justify-between">
+                                                    <span class="text-xs font-extrabold text-slate-900 dark:text-slate-100">{{ $gRow['label'] }}</span>
+                                                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-[#3b0764] dark:bg-purple-950/40 dark:text-purple-300">
+                                                        {{ $gRow['count'] }} ({{ $gRow['share_pct'] }}%)
+                                                    </span>
+                                                </div>
+                                                <div class="mt-2 space-y-1 text-[11px] text-slate-600 dark:text-slate-400 font-medium">
+                                                    <div>Attendance: <strong class="text-slate-900 dark:text-slate-100">{{ $gRow['attendance_rate'] }}%</strong></div>
+                                                    <div>Completed: <strong class="text-emerald-600">{{ $gRow['completed_count'] }}</strong> • Dropped: <strong class="text-rose-600">{{ $gRow['dropped_count'] }}</strong></div>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     @else
                         <div class="text-center py-12">

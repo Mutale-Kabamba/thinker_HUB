@@ -531,4 +531,132 @@ class AdminReportGenerationTest extends TestCase
         $this->assertStringContainsString('Dropped', $courseHtml);
         $this->assertStringContainsString('Missed 4 consecutive practical sessions without prior apology notice.', $courseHtml);
     }
+
+    public function test_reports_include_svg_charts_and_gender_based_reporting(): void
+    {
+        $femaleStudent = User::factory()->create([
+            'name' => 'Thandiwe Zulu',
+            'email' => 'thandiwe@thinker.test',
+            'role' => 'student',
+            'gender' => 'Female',
+            'is_active' => true,
+        ]);
+
+        $maleStudent = User::factory()->create([
+            'name' => 'Lombe Mwape',
+            'email' => 'lombe@thinker.test',
+            'role' => 'student',
+            'gender' => 'Male',
+            'is_active' => true,
+        ]);
+
+        $course = Course::create([
+            'title' => 'Applied Data Analytics',
+            'code' => 'DATA200',
+            'is_active' => true,
+        ]);
+
+        $intake = CourseIntake::create([
+            'course_id' => $course->id,
+            'name' => 'Cohort Dec 2026',
+            'start_date' => '2026-12-01',
+            'status' => CourseIntake::STATUS_ACTIVE,
+            'is_active' => true,
+        ]);
+
+        $femaleEnrollment = Enrollment::create([
+            'user_id' => $femaleStudent->id,
+            'course_id' => $course->id,
+            'course_intake_id' => $intake->id,
+            'completed_at' => now(),
+            'status' => Enrollment::ENROLLMENT_COMPLETED,
+        ]);
+
+        Enrollment::create([
+            'user_id' => $maleStudent->id,
+            'course_id' => $course->id,
+            'course_intake_id' => $intake->id,
+        ]);
+
+        $session = CourseSession::create([
+            'course_id' => $course->id,
+            'course_intake_id' => $intake->id,
+            'title' => 'Data Wrangling Lab',
+            'session_date' => Carbon::today()->subDays(2),
+            'start_time' => '10:00',
+            'end_time' => '12:00',
+        ]);
+
+        Attendance::create([
+            'user_id' => $femaleStudent->id,
+            'course_session_id' => $session->id,
+            'status' => Attendance::STATUS_PRESENT,
+        ]);
+
+        Attendance::create([
+            'user_id' => $maleStudent->id,
+            'course_session_id' => $session->id,
+            'status' => Attendance::STATUS_ABSENT,
+        ]);
+
+        $assignment = Assignment::create([
+            'course_id' => $course->id,
+            'course_intake_id' => $intake->id,
+            'name' => 'SQL Case Study',
+            'due_date' => Carbon::today()->subDay(),
+            'scope' => 'all',
+        ]);
+
+        AssignmentSubmission::create([
+            'assignment_id' => $assignment->id,
+            'user_id' => $femaleStudent->id,
+            'grade' => '88',
+            'status' => 'Graded',
+        ]);
+
+        $service = app(ReportGenerationService::class);
+
+        // 1. Student Report includes visual SVG charts and renders cleanly to PDF
+        $studentData = $service->getStudentAcademicData($femaleStudent, $course);
+        $this->assertArrayHasKey('attendance_donut', $studentData['charts']);
+        $this->assertArrayHasKey('performance_bar', $studentData['charts']);
+        $this->assertStringStartsWith('data:image/svg+xml;base64,', $studentData['charts']['attendance_donut']);
+        $this->assertStringStartsWith('data:image/svg+xml;base64,', $studentData['charts']['performance_bar']);
+        $this->assertSame('Female', $studentData['student_gender']);
+
+        $studentHtml = view('reports.student-report', $studentData)->render();
+        $this->assertStringContainsString('Attendance Composition Chart', $studentHtml);
+        $this->assertStringContainsString('Academic Performance Chart', $studentHtml);
+        $this->assertStringContainsString('data:image/svg+xml;base64,', $studentHtml);
+        $this->assertStringStartsWith('%PDF-', $service->renderStudentReportPdf($femaleStudent, $course)->output());
+
+        // 2. Course & Intake Analytics include gender breakdown and charts
+        $analytics = $service->getCourseAnalyticsData($course, $intake->id);
+        $genderRows = collect($analytics['gender_breakdown'])->keyBy('label');
+
+        $this->assertSame(1, $genderRows['Female']['count']);
+        $this->assertEquals(50.0, $genderRows['Female']['share_pct']);
+        $this->assertEquals(100.0, $genderRows['Female']['attendance_rate']);
+        $this->assertEquals(88.0, $genderRows['Female']['avg_assignment_grade']);
+        $this->assertSame(1, $genderRows['Female']['completed_count']);
+
+        $this->assertSame(1, $genderRows['Male']['count']);
+        $this->assertEquals(50.0, $genderRows['Male']['share_pct']);
+        $this->assertEquals(0.0, $genderRows['Male']['attendance_rate']);
+        $this->assertSame(0, $genderRows['Male']['completed_count']);
+
+        $courseHtml = view('reports.course-report', $analytics)->render();
+        $this->assertStringContainsString('GENDER-BASED ENROLLMENT', $courseHtml);
+        $this->assertStringContainsString('Gender Disaggregated', $courseHtml);
+        $this->assertStringContainsString('Attendance Composition Chart', $courseHtml);
+        $this->assertStringContainsString('Assignment Grade Distribution Chart', $courseHtml);
+        $this->assertStringContainsString('data:image/svg+xml;base64,', $courseHtml);
+
+        $intakeHtml = view('reports.intake-report', $analytics)->render();
+        $this->assertStringContainsString('GENDER-BASED ENROLLMENT', $intakeHtml);
+        $this->assertStringContainsString('data:image/svg+xml;base64,', $intakeHtml);
+
+        $this->assertStringStartsWith('%PDF-', $service->renderCourseReportPdf($course, $intake->id)->output());
+        $this->assertStringStartsWith('%PDF-', $service->renderIntakeReportPdf($intake)->output());
+    }
 }
