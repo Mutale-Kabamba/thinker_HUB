@@ -680,5 +680,111 @@ class AttendanceRegisterTest extends TestCase
         $this->session->refresh();
         $this->assertSame('completed', $this->session->status);
     }
+
+    public function test_individual_student_attendance_harmonizer_updates_selected_days_and_comments_at_once(): void
+    {
+        $session2 = CourseSession::query()->create([
+            'course_id' => $this->course->id,
+            'course_intake_id' => $this->intake->id,
+            'instructor_id' => $this->instructor->id,
+            'title' => 'Day 2 Lab',
+            'session_date' => now()->subDays(2)->toDateString(),
+            'start_time' => '10:00',
+            'end_time' => '12:00',
+        ]);
+
+        $session3 = CourseSession::query()->create([
+            'course_id' => $this->course->id,
+            'course_intake_id' => $this->intake->id,
+            'instructor_id' => $this->instructor->id,
+            'title' => 'Day 3 Workshop',
+            'session_date' => now()->subDay()->toDateString(),
+            'start_time' => '10:00',
+            'end_time' => '12:00',
+        ]);
+
+        // Unrelated instructor session must remain untouched by instructor harmonization
+        $otherInstructor = User::factory()->create(['role' => 'instructor']);
+        $otherCourse = Course::query()->create([
+            'title' => 'Unassigned Course',
+            'code' => 'OTH-999',
+            'is_active' => true,
+            'course_by' => (string) $otherInstructor->id,
+        ]);
+        $otherSession = CourseSession::query()->create([
+            'course_id' => $otherCourse->id,
+            'instructor_id' => $otherInstructor->id,
+            'title' => 'Unauthorized Session',
+            'session_date' => now()->subDay()->toDateString(),
+            'start_time' => '14:00',
+            'end_time' => '16:00',
+        ]);
+
+        // Student A was absent on session 1, unmarked on session 2 and session 3
+        Attendance::query()->create([
+            'course_session_id' => $this->session->id,
+            'user_id' => $this->studentA->id,
+            'status' => Attendance::STATUS_ABSENT,
+            'notes' => 'Old absent mark',
+        ]);
+
+        $this->actingAs($this->instructor);
+
+        $component = Livewire::test(InstructorAttendanceRegister::class)
+            ->call('openStudentHarmonizer', $this->studentA->id)
+            ->assertSet('viewMode', 'harmonize')
+            ->assertSee('Individual Student Attendance Harmonizer')
+            ->call('selectAbsentOrUnmarkedHarmonizerSessions')
+            ->set('selectedHarmonizeSessionIds', [(string) $this->session->id, (string) $session2->id, (string) $otherSession->id])
+            ->set('harmonizeBulkStatus', Attendance::STATUS_PRESENT)
+            ->set('harmonizeBulkNotes', 'Verified via signed physical attendance sheet')
+            ->set('harmonizeApplyNotes', true)
+            ->call('applyStudentHarmonization')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('attendances', [
+            'course_session_id' => $this->session->id,
+            'user_id' => $this->studentA->id,
+            'status' => Attendance::STATUS_PRESENT,
+            'notes' => 'Verified via signed physical attendance sheet',
+        ]);
+
+        $this->assertDatabaseHas('attendances', [
+            'course_session_id' => $session2->id,
+            'user_id' => $this->studentA->id,
+            'status' => Attendance::STATUS_PRESENT,
+            'notes' => 'Verified via signed physical attendance sheet',
+        ]);
+
+        // Unassigned other instructor's session must NOT be created/modified
+        $this->assertDatabaseMissing('attendances', [
+            'course_session_id' => $otherSession->id,
+            'user_id' => $this->studentA->id,
+        ]);
+
+        // Test comment-only bulk update preserving existing status, plus single-day inline status/note
+        $component
+            ->set('selectedHarmonizeSessionIds', [(string) $session2->id])
+            ->set('harmonizeBulkStatus', '')
+            ->set('harmonizeBulkNotes', 'Adjusted comment only')
+            ->set('harmonizeApplyNotes', true)
+            ->call('applyStudentHarmonization')
+            ->call('harmonizeMarkSingle', $session3->id, Attendance::STATUS_APOLOGY)
+            ->call('harmonizeUpdateSingleNote', $session3->id, 'Medical excuse letter submitted');
+
+        $this->assertDatabaseHas('attendances', [
+            'course_session_id' => $session2->id,
+            'user_id' => $this->studentA->id,
+            'status' => Attendance::STATUS_PRESENT,
+            'notes' => 'Adjusted comment only',
+        ]);
+
+        $this->assertDatabaseHas('attendances', [
+            'course_session_id' => $session3->id,
+            'user_id' => $this->studentA->id,
+            'status' => Attendance::STATUS_APOLOGY,
+            'notes' => 'Medical excuse letter submitted',
+        ]);
+    }
 }
 

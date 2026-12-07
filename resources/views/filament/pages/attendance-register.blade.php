@@ -34,6 +34,12 @@
                             <x-heroicon-o-calendar-days style="width: 0.95rem; height: 0.95rem;" />
                             All Sessions
                         </button>
+                        <button type="button"
+                                wire:click="setViewMode('harmonize')"
+                                style="font-size: 0.75rem; font-weight: 600; padding: 0.35rem 0.75rem; border-radius: 6px; border: none; cursor: pointer; background: {{ $viewMode === 'harmonize' ? '#3b0764' : 'transparent' }}; color: {{ $viewMode === 'harmonize' ? '#ffffff' : 'var(--hub-muted)' }}; transition: all 0.15s ease; display: inline-flex; align-items: center; gap: 0.35rem;">
+                            <x-heroicon-o-adjustments-horizontal style="width: 0.95rem; height: 0.95rem;" />
+                            Harmonize Student
+                        </button>
                     </div>
 
                     @if($this->selectedSession)
@@ -365,9 +371,18 @@
                                                 <div style="width: 2rem; height: 2rem; border-radius: 50%; background: var(--hub-primary-soft); color: var(--hub-primary); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.75rem; flex-shrink: 0;">
                                                     {{ strtoupper(substr($student?->name ?? 'S', 0, 2)) }}
                                                 </div>
-                                                <div>
-                                                    <div style="font-weight: 700; color: var(--hub-ink); font-size: 0.78rem;">
-                                                        {{ $student?->name ?? 'Student #' . $record->user_id }}
+                                                <div style="min-width: 0; flex: 1;">
+                                                    <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+                                                        <span style="font-weight: 700; color: var(--hub-ink); font-size: 0.78rem;">
+                                                            {{ $student?->name ?? 'Student #' . $record->user_id }}
+                                                        </span>
+                                                        @if($student)
+                                                            <button type="button"
+                                                                    wire:click="openStudentHarmonizer({{ $student->id }})"
+                                                                    style="font-size: 0.65rem; font-weight: 700; padding: 1px 7px; border-radius: 9999px; border: 1px solid #ddd6fe; background: #f5f3ff; color: #3b0764; cursor: pointer;">
+                                                                Harmonize
+                                                            </button>
+                                                        @endif
                                                     </div>
                                                     <div style="font-size: 0.68rem; color: var(--hub-muted);">
                                                         {{ $student?->email ?? '—' }}
@@ -460,6 +475,290 @@
                             style="font-size: 0.78rem; font-weight: 700; padding: 0.45rem 1rem; border-radius: 8px; border: none; background: var(--hub-primary); color: #ffffff; cursor: pointer;">
                         Browse All Sessions
                     </button>
+                </div>
+            @endif
+
+        @elseif($viewMode === 'harmonize')
+            {{-- ================================================================= --}}
+            {{-- INDIVIDUAL STUDENT ATTENDANCE HARMONIZER                           --}}
+            {{-- ================================================================= --}}
+            @php
+                $harmonizerStudents = $this->harmonizerStudents;
+                $activeStudent = $this->harmonizerStudent;
+                $harmonizerSessions = $this->harmonizerSessions;
+                $harmonizerSummary = $this->harmonizerSummary;
+                $selectedCount = count($selectedHarmonizeSessionIds);
+            @endphp
+
+            {{-- Student Selector & Window Controls --}}
+            <div class="hub-card" style="padding: 1rem 1.25rem; border-radius: 12px; margin-bottom: 0.9rem; background: var(--hub-surface); border: 1px solid var(--hub-border);">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
+                    <div>
+                        <div style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #3b0764;">
+                            Individual Student Attendance Harmonizer
+                        </div>
+                        <div style="font-size: 0.75rem; color: var(--hub-muted);">
+                            Select a student, check any combination of session days, and bulk-update their status or remarks at once.
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.65rem;">
+                    <div>
+                        <label style="display: block; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--hub-muted); margin-bottom: 0.25rem;">
+                            Search Student
+                        </label>
+                        <input type="text"
+                               wire:model.live.debounce.300ms="harmonizeStudentSearch"
+                               placeholder="Search by name or email..."
+                               style="width: 100%; font-size: 0.75rem; padding: 0.4rem 0.6rem; border-radius: 6px; border: 1px solid var(--hub-border); background: var(--hub-surface-soft); color: var(--hub-ink);" />
+                    </div>
+
+                    <div>
+                        <label style="display: block; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: #3b0764; margin-bottom: 0.25rem;">
+                            Select Student
+                        </label>
+                        <select wire:model.live="harmonizeStudentId"
+                                style="width: 100%; font-size: 0.75rem; padding: 0.4rem 0.6rem; border-radius: 6px; border: 1px solid #3b0764; background: var(--hub-surface); color: var(--hub-ink); font-weight: 600;">
+                            <option value="">-- Choose a student to harmonize --</option>
+                            @foreach($harmonizerStudents as $st)
+                                <option value="{{ $st->id }}">{{ $st->name }} ({{ $st->email }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label style="display: block; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--hub-muted); margin-bottom: 0.25rem;">
+                            Session Window
+                        </label>
+                        <select wire:model.live="harmonizeDateRange"
+                                style="width: 100%; font-size: 0.75rem; padding: 0.4rem 0.6rem; border-radius: 6px; border: 1px solid var(--hub-border); background: var(--hub-surface-soft); color: var(--hub-ink);">
+                            <option value="to_date">Held Up to Today (Recommended)</option>
+                            <option value="absent_or_unmarked">Absent or Unmarked Only</option>
+                            <option value="all">All Scheduled Sessions</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            @if($activeStudent)
+                {{-- Student Summary Strip --}}
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 0.65rem; margin-bottom: 0.9rem;">
+                    <div class="hub-card" style="padding: 0.7rem 0.9rem; border-radius: 12px; background: var(--hub-surface); border: 1px solid #ddd6fe;">
+                        <div style="font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: #3b0764;">Attendance Rate</div>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: #3b0764;">{{ $harmonizerSummary['attendance_rate'] }}%</div>
+                        <div style="font-size: 0.65rem; color: var(--hub-muted);">
+                            {{ $harmonizerSummary['attended'] }}/{{ $harmonizerSummary['held_total'] }} to date ({{ $harmonizerSummary['full_scheduled_total'] }} total)
+                        </div>
+                    </div>
+                    <div class="hub-card" style="padding: 0.7rem 0.9rem; border-radius: 12px; background: var(--hub-surface); border: 1px solid var(--hub-border);">
+                        <div style="font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: #059669;">Present</div>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: #059669;">{{ $harmonizerSummary['present'] }}</div>
+                    </div>
+                    <div class="hub-card" style="padding: 0.7rem 0.9rem; border-radius: 12px; background: var(--hub-surface); border: 1px solid var(--hub-border);">
+                        <div style="font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: #d97706;">Late</div>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: #d97706;">{{ $harmonizerSummary['late'] }}</div>
+                    </div>
+                    <div class="hub-card" style="padding: 0.7rem 0.9rem; border-radius: 12px; background: var(--hub-surface); border: 1px solid var(--hub-border);">
+                        <div style="font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: #2563eb;">Apology / Excused</div>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: #2563eb;">{{ $harmonizerSummary['apology'] }}</div>
+                    </div>
+                    <div class="hub-card" style="padding: 0.7rem 0.9rem; border-radius: 12px; background: var(--hub-surface); border: 1px solid var(--hub-border);">
+                        <div style="font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: #e11d48;">Absent</div>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: #e11d48;">{{ $harmonizerSummary['absent'] }}</div>
+                    </div>
+                    <div class="hub-card" style="padding: 0.7rem 0.9rem; border-radius: 12px; background: var(--hub-surface); border: 1px solid var(--hub-border);">
+                        <div style="font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: var(--hub-muted);">Unmarked</div>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: var(--hub-ink);">{{ $harmonizerSummary['unmarked'] }}</div>
+                    </div>
+                </div>
+
+                {{-- Bulk Selection & Harmonization Bar --}}
+                <div class="hub-card" style="padding: 0.85rem 1.15rem; border-radius: 12px; margin-bottom: 0.9rem; background: var(--hub-surface); border: 1px solid #ddd6fe;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.6rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--hub-border);">
+                        <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
+                            <span style="font-size: 0.75rem; font-weight: 800; color: #3b0764; padding: 0.25rem 0.65rem; border-radius: 9999px; background: #f5f3ff; border: 1px solid #ddd6fe;">
+                                {{ $selectedCount }} {{ \Illuminate\Support\Str::plural('day', $selectedCount) }} selected
+                            </span>
+                            <button type="button"
+                                    wire:click="selectAllHarmonizerSessions"
+                                    style="font-size: 0.7rem; font-weight: 600; padding: 0.3rem 0.65rem; border-radius: 6px; border: 1px solid var(--hub-border); background: var(--hub-surface-soft); color: var(--hub-ink); cursor: pointer;">
+                                Select All Visible
+                            </button>
+                            <button type="button"
+                                    wire:click="selectAbsentOrUnmarkedHarmonizerSessions"
+                                    style="font-size: 0.7rem; font-weight: 600; padding: 0.3rem 0.65rem; border-radius: 6px; border: 1px solid #fecdd3; background: #fff1f2; color: #9f1239; cursor: pointer;">
+                                Select Absent / Unmarked
+                            </button>
+                            @if($selectedCount > 0)
+                                <button type="button"
+                                        wire:click="clearHarmonizerSelection"
+                                        style="font-size: 0.7rem; font-weight: 600; padding: 0.3rem 0.65rem; border-radius: 6px; border: 1px solid var(--hub-border); background: transparent; color: var(--hub-muted); cursor: pointer;">
+                                    Clear
+                                </button>
+                            @endif
+                        </div>
+
+                        <div style="font-size: 0.72rem; color: var(--hub-muted);">
+                            Editing history for <strong style="color: var(--hub-ink);">{{ $activeStudent->name }}</strong>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.65rem; align-items: end; margin-top: 0.75rem;">
+                        <div>
+                            <label style="display: block; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--hub-muted); margin-bottom: 0.25rem;">
+                                Bulk Status Update
+                            </label>
+                            <select wire:model="harmonizeBulkStatus"
+                                    style="width: 100%; font-size: 0.75rem; padding: 0.42rem 0.6rem; border-radius: 6px; border: 1px solid var(--hub-border); background: var(--hub-surface-soft); color: var(--hub-ink); font-weight: 600;">
+                                <option value="present">Set to Present</option>
+                                <option value="late">Set to Late</option>
+                                <option value="apology">Set to Apology / Excused</option>
+                                <option value="absent">Set to Absent</option>
+                                <option value="">Keep Existing Status (Comment Only)</option>
+                            </select>
+                        </div>
+
+                        <div style="grid-column: span 2;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.25rem;">
+                                <label style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--hub-muted);">
+                                    Bulk Comment / Remarks
+                                </label>
+                                <label style="display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.68rem; font-weight: 600; color: var(--hub-ink); cursor: pointer;">
+                                    <input type="checkbox" wire:model="harmonizeApplyNotes" />
+                                    <span>Update comments on selected days</span>
+                                </label>
+                            </div>
+                            <input type="text"
+                                   wire:model="harmonizeBulkNotes"
+                                   placeholder="e.g. Verified signed attendance sheet / Excused medical leave..."
+                                   style="width: 100%; font-size: 0.75rem; padding: 0.42rem 0.6rem; border-radius: 6px; border: 1px solid var(--hub-border); background: var(--hub-surface-soft); color: var(--hub-ink);" />
+                        </div>
+
+                        <div>
+                            <button type="button"
+                                    wire:click="applyStudentHarmonization"
+                                    wire:loading.attr="disabled"
+                                    style="width: 100%; font-size: 0.75rem; font-weight: 800; padding: 0.48rem 0.9rem; border-radius: 8px; border: none; background: #3b0764; color: #ffffff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;">
+                                <x-heroicon-m-check-circle style="width: 0.95rem; height: 0.95rem;" />
+                                <span>Apply to Selected Days</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Student Session-by-Session Register Table --}}
+                <div class="hub-card" style="padding: 0; border-radius: 16px; overflow: hidden; background: var(--hub-surface); border: 1px solid var(--hub-border);">
+                    <div style="overflow-x: auto;">
+                        <table class="hub-table" style="width: 100%; border-collapse: collapse; font-size: 0.78rem;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 4%; text-align: center;">Pick</th>
+                                    <th style="width: 18%;">Date &amp; Time</th>
+                                    <th style="width: 24%;">Course &amp; Session</th>
+                                    <th style="width: 32%; text-align: center;">Day Attendance Status</th>
+                                    <th style="width: 22%;">Comment / Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($harmonizerSessions as $hSess)
+                                    @php
+                                        $hAtt = $hSess->getAttribute('harmonize_attendance');
+                                        $hStatus = $hAtt?->status;
+                                        $hNotes = $hAtt?->notes;
+                                        $isCancelled = strtolower((string) $hSess->status) === 'cancelled';
+                                    @endphp
+                                    <tr style="border-bottom: 1px solid var(--hub-border); {{ $isCancelled ? 'opacity: 0.6;' : '' }}">
+                                        <td style="padding: 0.65rem 0.6rem; text-align: center;">
+                                            @if(! $isCancelled)
+                                                <input type="checkbox"
+                                                       wire:model.live="selectedHarmonizeSessionIds"
+                                                       value="{{ $hSess->id }}"
+                                                       style="width: 1rem; height: 1rem; cursor: pointer;" />
+                                            @else
+                                                <span style="font-size: 0.65rem; font-weight: 700; color: #dc2626;">C</span>
+                                            @endif
+                                        </td>
+
+                                        <td style="padding: 0.65rem 0.8rem;">
+                                            <div style="font-weight: 700; color: var(--hub-ink); font-size: 0.75rem;">
+                                                {{ $hSess->getEffectiveDate()->format('D, M j, Y') }}
+                                            </div>
+                                            <div style="font-size: 0.68rem; color: var(--hub-muted);">
+                                                {{ $hSess->getEffectiveStartTime() }} – {{ $hSess->getEffectiveEndTime() }}
+                                            </div>
+                                        </td>
+
+                                        <td style="padding: 0.65rem 0.8rem;">
+                                            <div style="font-weight: 700; color: var(--hub-ink); font-size: 0.75rem;">
+                                                {{ $hSess->title ?: 'Class Session' }}
+                                            </div>
+                                            <div style="font-size: 0.68rem; color: var(--hub-muted);">
+                                                {{ $hSess->course?->title ?? 'Course' }}@if($hSess->intake) • {{ $hSess->intake->name }}@endif
+                                            </div>
+                                        </td>
+
+                                        <td style="padding: 0.65rem 0.75rem; text-align: center;">
+                                            @if($isCancelled)
+                                                <span style="font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: #fee2e2; color: #b91c1c;">
+                                                    Cancelled
+                                                </span>
+                                            @else
+                                                <div style="display: inline-flex; align-items: center; gap: 0.3rem; background: var(--hub-surface-soft); padding: 3px 4px; border-radius: 8px; border: 1px solid var(--hub-border);">
+                                                    <button type="button"
+                                                            wire:click="harmonizeMarkSingle({{ $hSess->id }}, 'present')"
+                                                            style="font-size: 0.7rem; font-weight: 700; padding: 0.26rem 0.55rem; border-radius: 6px; cursor: pointer; border: none; background: {{ $hStatus === 'present' ? '#059669' : 'transparent' }}; color: {{ $hStatus === 'present' ? '#ffffff' : 'var(--hub-muted)' }};">
+                                                        Present
+                                                    </button>
+                                                    <button type="button"
+                                                            wire:click="harmonizeMarkSingle({{ $hSess->id }}, 'absent')"
+                                                            style="font-size: 0.7rem; font-weight: 700; padding: 0.26rem 0.55rem; border-radius: 6px; cursor: pointer; border: none; background: {{ $hStatus === 'absent' ? '#e11d48' : 'transparent' }}; color: {{ $hStatus === 'absent' ? '#ffffff' : 'var(--hub-muted)' }};">
+                                                        Absent
+                                                    </button>
+                                                    <button type="button"
+                                                            wire:click="harmonizeMarkSingle({{ $hSess->id }}, 'late')"
+                                                            style="font-size: 0.7rem; font-weight: 700; padding: 0.26rem 0.55rem; border-radius: 6px; cursor: pointer; border: none; background: {{ $hStatus === 'late' ? '#d97706' : 'transparent' }}; color: {{ $hStatus === 'late' ? '#ffffff' : 'var(--hub-muted)' }};">
+                                                        Late
+                                                    </button>
+                                                    <button type="button"
+                                                            wire:click="harmonizeMarkSingle({{ $hSess->id }}, 'apology')"
+                                                            style="font-size: 0.7rem; font-weight: 700; padding: 0.26rem 0.55rem; border-radius: 6px; cursor: pointer; border: none; background: {{ $hStatus === 'apology' ? '#2563eb' : 'transparent' }}; color: {{ $hStatus === 'apology' ? '#ffffff' : 'var(--hub-muted)' }};">
+                                                        Apology
+                                                    </button>
+                                                </div>
+                                            @endif
+                                        </td>
+
+                                        <td style="padding: 0.65rem 0.8rem;">
+                                            @if(! $isCancelled)
+                                                <input type="text"
+                                                       value="{{ $hNotes }}"
+                                                       placeholder="Add / update day comment..."
+                                                       wire:change="harmonizeUpdateSingleNote({{ $hSess->id }}, $event.target.value)"
+                                                       style="width: 100%; font-size: 0.72rem; padding: 0.3rem 0.5rem; border-radius: 6px; border: 1px solid var(--hub-border); background: var(--hub-surface); color: var(--hub-ink);" />
+                                            @else
+                                                <span style="font-size: 0.68rem; color: var(--hub-muted);">—</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" style="text-align: center; padding: 2.5rem 1rem; color: var(--hub-muted);">
+                                            No sessions found matching your selected filters and window.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            @else
+                <div class="hub-card" style="padding: 3rem 1.5rem; text-align: center; border-radius: 12px; background: var(--hub-surface); border: 1px solid var(--hub-border);">
+                    <x-heroicon-o-user-circle style="width: 3rem; height: 3rem; margin: 0 auto 0.75rem auto; color: #3b0764;" />
+                    <div style="font-size: 0.95rem; font-weight: 800; color: var(--hub-ink);">Select a Student to Harmonize Attendance</div>
+                    <div style="font-size: 0.78rem; color: var(--hub-muted); max-width: 420px; margin: 0.35rem auto 0 auto;">
+                        Pick a learner above (or click <strong>Harmonize</strong> next to any name in Markable Register) to select multiple session days and update attendance statuses or remarks at once.
+                    </div>
                 </div>
             @endif
 
