@@ -186,8 +186,15 @@
                                     @if($stObj && (!empty($isPlayItForward) || $stObj->nrc_passport))
                                         • NRC: {{ $stObj->nrc_passport ?: '—' }}
                                     @endif
-                                    @if(!empty($s['is_dropped']) && !empty($s['drop_reason']))
-                                        <div style="color: #be123c; margin-top: 2px;"><strong>Dropped Reason:</strong> {{ $s['drop_reason'] }}</div>
+                                    @if(!empty($s['is_dropped']) && (!empty($s['drop_reason']) || !empty($s['dropped_at'])))
+                                        <div style="color: #be123c; margin-top: 2px;">
+                                            @if(!empty($s['dropped_at']))
+                                                <strong>Date Dropped:</strong> {{ $s['dropped_at'] }}@if(!empty($s['drop_reason'])) • @endif
+                                            @endif
+                                            @if(!empty($s['drop_reason']))
+                                                <strong>Reason:</strong> {{ $s['drop_reason'] }}
+                                            @endif
+                                        </div>
                                     @endif
                                 </div>
                             </td>
@@ -216,6 +223,9 @@
                             <td class="text-center">
                                 @if (!empty($s['is_dropped']))
                                     <span class="badge badge-danger">Dropped</span>
+                                    @if (!empty($s['dropped_at']))
+                                        <div class="text-muted" style="font-size: 6pt; margin-top: 2px;">{{ $s['dropped_at'] }}</div>
+                                    @endif
                                 @elseif (!empty($s['is_completed']) || !empty($s['completed']))
                                     <span class="badge badge-success">Completed</span>
                                 @else

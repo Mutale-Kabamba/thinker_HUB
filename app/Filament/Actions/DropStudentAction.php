@@ -6,6 +6,7 @@ use App\Models\Enrollment;
 use App\Models\User;
 use Closure;
 use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -26,6 +27,11 @@ class DropStudentAction
             ->modalDescription('Dropping a student retains their academic history and displays your instructor comments on their report.')
             ->modalSubmitActionLabel('Confirm Drop Student')
             ->form([
+                DatePicker::make('dropped_date')
+                    ->label('Date Dropped')
+                    ->default(fn (): string => now()->toDateString())
+                    ->format('Y-m-d')
+                    ->required(),
                 Textarea::make('drop_reason')
                     ->label('Instructor Comments / Reason for Dropping Student')
                     ->placeholder('Explain why the student was dropped from this course or cohort...')
@@ -34,11 +40,15 @@ class DropStudentAction
                     ->required(),
             ])
             ->action(function (Enrollment $record, array $data): void {
-                $record->markAsDropped(auth()->user(), (string) ($data['drop_reason'] ?? ''));
+                $record->markAsDropped(
+                    auth()->user(),
+                    (string) ($data['drop_reason'] ?? ''),
+                    $data['dropped_date'] ?? null
+                );
 
                 Notification::make()
                     ->title(($record->user?->name ?? 'Student') . ' marked as dropped.')
-                    ->body('Your instructor comments will appear on generated student & cohort reports.')
+                    ->body('Your drop date and instructor comments will appear on generated student & cohort reports.')
                     ->warning()
                     ->send();
             });
@@ -121,6 +131,12 @@ class DropStudentAction
                     ->required()
                     ->searchable(),
 
+                DatePicker::make('dropped_date')
+                    ->label('Date Dropped')
+                    ->default(fn (): string => now()->toDateString())
+                    ->format('Y-m-d')
+                    ->required(),
+
                 Textarea::make('drop_reason')
                     ->label('Instructor Comments / Reason for Dropping Student')
                     ->placeholder('Explain why the student was dropped from this course or cohort...')
@@ -134,7 +150,11 @@ class DropStudentAction
                     return;
                 }
 
-                $enrollment->markAsDropped(auth()->user(), (string) ($data['drop_reason'] ?? ''));
+                $enrollment->markAsDropped(
+                    auth()->user(),
+                    (string) ($data['drop_reason'] ?? ''),
+                    $data['dropped_date'] ?? null
+                );
 
                 Notification::make()
                     ->title("{$record->name} dropped from " . ($enrollment->course?->title ?? 'course') . '.')

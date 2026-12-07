@@ -11,6 +11,8 @@ trait ManagesReportStudentActions
 
     public ?int $dropEnrollmentId = null;
 
+    public string $dropDate = '';
+
     public string $dropReason = '';
 
     public bool $showDropModal = false;
@@ -61,6 +63,7 @@ trait ManagesReportStudentActions
         }
 
         $this->dropEnrollmentId = $enrollment->id;
+        $this->dropDate = ($enrollment->dropped_at ?? now())->format('Y-m-d');
         $this->dropReason = (string) ($enrollment->drop_reason ?? '');
         $this->showDropModal = true;
     }
@@ -69,6 +72,7 @@ trait ManagesReportStudentActions
     {
         $this->showDropModal = false;
         $this->dropEnrollmentId = null;
+        $this->dropDate = '';
         $this->dropReason = '';
     }
 
@@ -76,8 +80,10 @@ trait ManagesReportStudentActions
     {
         $this->validate([
             'dropEnrollmentId' => ['required', 'integer', 'exists:enrollments,id'],
+            'dropDate' => ['required', 'date'],
             'dropReason' => ['required', 'string', 'min:3', 'max:2000'],
         ], [
+            'dropDate.required' => 'Please select the date the student is being dropped.',
             'dropReason.required' => 'Please enter instructor comments explaining why the student is being dropped.',
         ]);
 
@@ -88,7 +94,7 @@ trait ManagesReportStudentActions
             return;
         }
 
-        $enrollment->markAsDropped(auth()->user(), $this->dropReason);
+        $enrollment->markAsDropped(auth()->user(), $this->dropReason, $this->dropDate);
 
         $this->closeDropModal();
 
