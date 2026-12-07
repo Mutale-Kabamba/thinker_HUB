@@ -451,22 +451,29 @@ class AdminReportGenerationTest extends TestCase
         $this->assertSame('Nov 02, 2026', $data['enrollment_date']);
         $this->assertSame(1, $data['courses_data'][0]['sessions_attended']);
         $this->assertSame(2, $data['courses_data'][0]['sessions_total']);
+        $this->assertSame(5, $data['courses_data'][0]['sessions_all_scheduled']);
         $this->assertEquals(50, $data['courses_data'][0]['attendance_rate']);
         $this->assertEquals(50, $data['overall_stats']['overall_attendance_rate']);
 
         $html = view('reports.student-report', $data)->render();
         $this->assertStringContainsString('Nov 02, 2026', $html);
+        $this->assertStringContainsString('1/2 to date (5 total)', $html);
+        $this->assertStringContainsString('5 total scheduled sessions', $html);
         $this->assertStringContainsString('(1/2 held to', $html);
         $this->assertStringNotContainsString('XP & Coins:', $html);
         $this->assertStringNotContainsString('Active Streak:', $html);
         $this->assertStringNotContainsString('450 XP', $html);
         $this->assertStringNotContainsString('120 Coins', $html);
 
-        // Course analytics also excludes future sessions from denominator and uses cohort start date
+        // Course analytics also excludes future sessions from denominator while showing full course scheduled total
         $courseAnalytics = $service->getCourseAnalyticsData($course, $intake->id);
         $this->assertEquals(50, $courseAnalytics['attendance']['rate']);
         $this->assertSame(2, $courseAnalytics['attendance']['total_sessions']);
+        $this->assertSame(5, $courseAnalytics['attendance']['total_all_scheduled_sessions']);
         $this->assertSame('Nov 02, 2026', $courseAnalytics['roster'][0]['enrolled_at']);
+        $courseHtml = view('reports.course-report', $courseAnalytics)->render();
+        $this->assertStringContainsString('5 Total Scheduled', $courseHtml);
+        $this->assertStringContainsString('1/2 to date (5 total)', $courseHtml);
     }
 
     public function test_instructor_can_drop_student_with_comments_and_add_narrative_to_report(): void

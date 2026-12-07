@@ -349,6 +349,10 @@ class ReportGenerationService
                 ?? $course->intakes->sortByDesc('start_date')->first()?->start_date;
             $courseEnrollmentDate = $courseIntakeStart ?? $enrollment->created_at ?? $student->created_at;
 
+            $nonCancelledSessionsCount = $sessions
+                ->reject(fn ($s) => strtolower((string) $s->status) === 'cancelled')
+                ->count();
+
             $coursesData[] = [
                 'course' => $course,
                 'enrollment' => $enrollment,
@@ -365,7 +369,7 @@ class ReportGenerationService
                 'attendance_rate' => $attendanceRate,
                 'sessions_attended' => $attendedUpToDate,
                 'sessions_total' => $totalHeldToDate,
-                'sessions_all_scheduled' => $sessions->count(),
+                'sessions_all_scheduled' => $nonCancelledSessionsCount,
                 'present_count' => $presentCount,
                 'late_count' => $lateCount,
                 'apology_count' => $apologyCount,
@@ -553,6 +557,9 @@ class ReportGenerationService
         $quizPassRate = $quizAttempts->count() > 0 ? round(($quizAttempts->where('passed', true)->count() / $quizAttempts->count()) * 100, 1) : null;
 
         // 5. Per-Student Roster Matrix
+        $fullCourseScheduledCount = $sessions
+            ->reject(fn ($s) => strtolower((string) $s->status) === 'cancelled')
+            ->count();
         $studentRoster = [];
         foreach ($enrollments as $enrollment) {
             $student = $students->get($enrollment->user_id);
@@ -589,6 +596,7 @@ class ReportGenerationService
                 'sessions_attended' => $stAttended,
                 'total_sessions' => $stTotalSessions,
                 'sessions_total' => $stTotalSessions,
+                'sessions_all_scheduled' => $fullCourseScheduledCount,
                 'assignments_submitted' => $stSubs->count(),
                 'avg_assignment_grade' => $stAvgGrade,
                 'quizzes_passed' => $stQuizzesPassed,
@@ -608,6 +616,7 @@ class ReportGenerationService
             'isPlayItForward' => $isPlayItForward,
             'pifLogo' => $pifLogo,
             'generated_at' => Carbon::now()->format('F d, Y • H:i T'),
+            'as_of_date' => $asOfDate->format('M d, Y'),
             'total_students' => $enrollments->count(),
             'completed_students_count' => $completedStudentsCount,
             'completion_rate' => $completionRate,
@@ -619,7 +628,7 @@ class ReportGenerationService
                 'absent' => $absentTotal,
                 'total_marked' => $totalMarked,
                 'total_sessions' => $eligibleSessions->count(),
-                'total_all_scheduled_sessions' => $sessions->count(),
+                'total_all_scheduled_sessions' => $fullCourseScheduledCount,
             ],
             'assignments' => [
                 'total' => $assignments->count(),
