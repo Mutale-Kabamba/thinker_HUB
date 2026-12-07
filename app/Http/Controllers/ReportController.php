@@ -52,6 +52,7 @@ class ReportController extends Controller
         $options = [
             'include_answer_sheets' => $request->boolean('include_answer_sheets', true),
             'include_attendance_log' => $request->boolean('include_attendance_log', true),
+            'instructor_narrative' => $request->query('instructor_narrative'),
         ];
 
         try {

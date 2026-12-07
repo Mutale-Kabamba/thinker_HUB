@@ -17,6 +17,10 @@ class Enrollment extends Model
     public const STATUS_FREE = 'free';
     public const STATUS_PENDING = 'pending';
 
+    public const ENROLLMENT_ACTIVE = 'active';
+    public const ENROLLMENT_COMPLETED = 'completed';
+    public const ENROLLMENT_DROPPED = 'dropped';
+
     public const CHANNEL_DIRECT_CHECKOUT = 'direct_checkout';
     public const CHANNEL_ADMIN_MANUAL = 'admin_manual';
     public const CHANNEL_INSTRUCTOR_MANUAL = 'instructor_manual';
@@ -29,6 +33,11 @@ class Enrollment extends Model
         'progress_percentage',
         'completed_at',
         'completed_by_user_id',
+        'status',
+        'dropped_at',
+        'dropped_by_user_id',
+        'drop_reason',
+        'instructor_narrative',
         'payment_status',
         'is_free',
         'fee_amount',
@@ -43,6 +52,7 @@ class Enrollment extends Model
     protected $casts = [
         'progress_percentage' => 'integer',
         'completed_at' => 'datetime',
+        'dropped_at' => 'datetime',
         'is_free' => 'boolean',
         'fee_amount' => 'decimal:2',
         'paid_at' => 'datetime',
@@ -68,6 +78,11 @@ class Enrollment extends Model
         return $this->belongsTo(User::class, 'completed_by_user_id');
     }
 
+    public function droppedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'dropped_by_user_id');
+    }
+
     public function registeredBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'registered_by_user_id');
@@ -80,7 +95,12 @@ class Enrollment extends Model
 
     public function isCompleted(): bool
     {
-        return $this->completed_at !== null;
+        return ! $this->isDropped() && ($this->completed_at !== null || $this->status === self::ENROLLMENT_COMPLETED);
+    }
+
+    public function isDropped(): bool
+    {
+        return $this->dropped_at !== null || $this->status === self::ENROLLMENT_DROPPED;
     }
 
     public function isFree(): bool
@@ -139,16 +159,42 @@ class Enrollment extends Model
     public function markAsCompleted(?User $instructor = null): void
     {
         $this->update([
+            'status' => self::ENROLLMENT_COMPLETED,
             'completed_at' => now(),
             'completed_by_user_id' => $instructor?->id,
+            'dropped_at' => null,
+            'dropped_by_user_id' => null,
         ]);
     }
 
     public function markAsIncomplete(): void
     {
         $this->update([
+            'status' => self::ENROLLMENT_ACTIVE,
             'completed_at' => null,
             'completed_by_user_id' => null,
+        ]);
+    }
+
+    public function markAsDropped(?User $actor = null, ?string $reason = null): void
+    {
+        $cleanReason = filled($reason) ? trim((string) $reason) : null;
+
+        $this->update([
+            'status' => self::ENROLLMENT_DROPPED,
+            'dropped_at' => now(),
+            'dropped_by_user_id' => $actor?->id,
+            'drop_reason' => $cleanReason,
+        ]);
+    }
+
+    public function reinstate(): void
+    {
+        $this->update([
+            'status' => $this->completed_at ? self::ENROLLMENT_COMPLETED : self::ENROLLMENT_ACTIVE,
+            'dropped_at' => null,
+            'dropped_by_user_id' => null,
+            'drop_reason' => null,
         ]);
     }
 }

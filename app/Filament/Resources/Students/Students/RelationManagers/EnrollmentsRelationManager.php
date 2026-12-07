@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Students\Students\RelationManagers;
 
+use App\Filament\Actions\DropStudentAction;
 use App\Models\Certificate;
 use App\Models\Course;
 use App\Models\CourseIntake;
@@ -118,10 +119,13 @@ class EnrollmentsRelationManager extends RelationManager
                     ->sortable(),
 
                 TextColumn::make('completed_at')
-                    ->label('Completion')
+                    ->label('Standing')
                     ->badge()
-                    ->color(fn ($state) => $state ? 'success' : 'warning')
-                    ->formatStateUsing(fn ($state) => $state ? 'Completed (' . $state->format('M d, Y') . ')' : 'In Progress'),
+                    ->color(fn (Enrollment $record): string => $record->isDropped() ? 'danger' : ($record->isCompleted() ? 'success' : 'warning'))
+                    ->formatStateUsing(fn (Enrollment $record): string => $record->isDropped()
+                        ? 'Dropped (' . ($record->dropped_at?->format('M d, Y') ?? 'Dropped') . ')'
+                        : ($record->isCompleted() ? 'Completed (' . $record->completed_at?->format('M d, Y') . ')' : 'In Progress'))
+                    ->description(fn (Enrollment $record): ?string => $record->isDropped() && $record->drop_reason ? $record->drop_reason : null),
             ])
             ->defaultSort('created_at', 'desc')
             ->headerActions([
@@ -533,6 +537,8 @@ class EnrollmentsRelationManager extends RelationManager
                                     ->send();
                             }
                         }),
+                    DropStudentAction::forEnrollment(),
+                    DropStudentAction::reinstateForEnrollment(),
                     DeleteAction::make()->label('Unenrol')->icon('heroicon-m-trash'),
                 ])
                     ->icon('heroicon-m-ellipsis-vertical')

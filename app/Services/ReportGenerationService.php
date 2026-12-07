@@ -30,9 +30,10 @@ class ReportGenerationService
     {
         $includeAnswerSheets = $options['include_answer_sheets'] ?? true;
         $includeAttendanceLog = $options['include_attendance_log'] ?? true;
+        $asOfDate = Carbon::today();
 
         $enrollmentsQuery = Enrollment::query()
-            ->with(['course.instructors', 'course.intakes'])
+            ->with(['course.instructors', 'course.intakes', 'intake', 'droppedBy'])
             ->where('user_id', $student->id);
 
         if ($scopedCourse) {
@@ -65,16 +66,20 @@ class ReportGenerationService
                 continue;
             }
 
-            if ($enrollment->completed_at !== null) {
+            if ($enrollment->isCompleted()) {
                 $overallStats['completed_courses_count']++;
             }
 
-            // 1. Attendance & Sessions
-            $sessions = CourseSession::query()
+            // 1. Attendance & Sessions (scoped to enrollment intake when sessions exist for it; attendance rate calculated up to report generation day)
+            $allCourseSessions = CourseSession::query()
                 ->where('course_id', $course->id)
                 ->orderBy('session_date', 'asc')
                 ->orderBy('start_time', 'asc')
                 ->get();
+
+            $sessions = ($enrollment->course_intake_id && $allCourseSessions->where('course_intake_id', $enrollment->course_intake_id)->isNotEmpty())
+                ? $allCourseSessions->where('course_intake_id', $enrollment->course_intake_id)->values()
+                : $allCourseSessions;
 
             $attendances = Attendance::query()
                 ->where('user_id', $student->id)
@@ -87,29 +92,47 @@ class ReportGenerationService
             $lateCount = 0;
             $apologyCount = 0;
             $absentCount = 0;
+            $sessionsUpToDateCount = 0;
+            $attendedUpToDate = 0;
 
             foreach ($sessions as $session) {
                 $att = $attendances->get($session->id);
                 $sessionDate = $session->session_date ? Carbon::parse($session->session_date) : null;
+                $isCancelled = strtolower((string) $session->status) === 'cancelled';
+                $isUpToReportDate = ! $isCancelled && $sessionDate !== null && $sessionDate->copy()->startOfDay()->lte($asOfDate);
                 $rawStatus = $att?->status !== null ? strtolower(trim((string) $att->status)) : null;
 
-                if ($rawStatus === Attendance::STATUS_PRESENT || $rawStatus === 'present') {
+                if ($isCancelled) {
+                    $status = 'Cancelled';
+                } elseif ($rawStatus === Attendance::STATUS_PRESENT || $rawStatus === 'present') {
                     $status = 'Present';
                     $presentCount++;
+                    if ($isUpToReportDate) {
+                        $attendedUpToDate++;
+                    }
                 } elseif ($rawStatus === Attendance::STATUS_LATE || $rawStatus === 'late') {
                     $status = 'Late';
                     $lateCount++;
+                    if ($isUpToReportDate) {
+                        $attendedUpToDate++;
+                    }
                 } elseif ($rawStatus === Attendance::STATUS_APOLOGY || $rawStatus === 'apology' || $rawStatus === 'excused') {
                     $status = 'Apology';
                     $apologyCount++;
                 } elseif ($rawStatus === Attendance::STATUS_ABSENT || $rawStatus === 'absent') {
                     $status = 'Absent';
-                    $absentCount++;
+                    if ($isUpToReportDate) {
+                        $absentCount++;
+                    }
                 } else {
-                    $status = ($sessionDate && $sessionDate->isPast()) ? 'Absent' : 'Upcoming';
+                    $status = ($isUpToReportDate && $sessionDate->isPast()) ? 'Absent' : 'Upcoming';
                     if ($status === 'Absent') {
                         $absentCount++;
                     }
+                }
+
+                if ($isUpToReportDate) {
+                    $sessionsUpToDateCount++;
                 }
 
                 $sessionLog[] = [
@@ -119,16 +142,15 @@ class ReportGenerationService
                     'time' => $session->start_time ? Carbon::parse($session->start_time)->format('H:i') : null,
                     'status' => $status,
                     'remarks' => $att?->notes ?? $att?->remarks,
-                    'is_past' => $sessionDate ? $sessionDate->isPast() : false,
+                    'is_past' => $isUpToReportDate,
                 ];
             }
 
-            $totalScheduled = $sessions->count();
-            $attendedTotal = $presentCount + $lateCount;
-            $attendanceRate = $totalScheduled > 0 ? round(($attendedTotal / $totalScheduled) * 100) : 100;
+            $totalHeldToDate = $sessionsUpToDateCount;
+            $attendanceRate = $totalHeldToDate > 0 ? round(($attendedUpToDate / $totalHeldToDate) * 100) : 100;
 
-            $overallStats['total_sessions_attended'] += $attendedTotal;
-            $overallStats['total_sessions_scheduled'] += $totalScheduled;
+            $overallStats['total_sessions_attended'] += $attendedUpToDate;
+            $overallStats['total_sessions_scheduled'] += $totalHeldToDate;
 
             // 2. Assignments & Submissions
             $assignments = Assignment::query()
@@ -322,15 +344,28 @@ class ReportGenerationService
             $completedCourseItems += collect($quizzesLog)->where('passed', true)->count();
             $academicProgressRate = $totalCourseItems > 0 ? round(($completedCourseItems / $totalCourseItems) * 100) : 0;
 
+            $courseIntakeStart = $enrollment->intake?->start_date
+                ?? $course->intakes->firstWhere('is_active', true)?->start_date
+                ?? $course->intakes->sortByDesc('start_date')->first()?->start_date;
+            $courseEnrollmentDate = $courseIntakeStart ?? $enrollment->created_at ?? $student->created_at;
+
             $coursesData[] = [
                 'course' => $course,
                 'enrollment' => $enrollment,
                 'instructors' => $course->instructors,
-                'is_completed' => $enrollment->completed_at !== null,
+                'cohort_name' => $enrollment->intake?->name,
+                'enrollment_date' => $courseEnrollmentDate ? Carbon::parse($courseEnrollmentDate)->format('M d, Y') : '-',
+                'is_completed' => $enrollment->isCompleted(),
                 'completed_at' => $enrollment->completed_at ? Carbon::parse($enrollment->completed_at)->format('M d, Y') : null,
+                'is_dropped' => $enrollment->isDropped(),
+                'dropped_at' => $enrollment->dropped_at ? Carbon::parse($enrollment->dropped_at)->format('M d, Y') : null,
+                'drop_reason' => $enrollment->drop_reason,
+                'dropped_by_name' => $enrollment->droppedBy?->name,
+                'instructor_narrative' => $enrollment->instructor_narrative,
                 'attendance_rate' => $attendanceRate,
-                'sessions_attended' => $attendedTotal,
-                'sessions_total' => $totalScheduled,
+                'sessions_attended' => $attendedUpToDate,
+                'sessions_total' => $totalHeldToDate,
+                'sessions_all_scheduled' => $sessions->count(),
                 'present_count' => $presentCount,
                 'late_count' => $lateCount,
                 'apology_count' => $apologyCount,
@@ -359,15 +394,37 @@ class ReportGenerationService
                 $isPlayItForward = true;
             }
         }
+        $hideGamification = $isPlayItForward;
         $pifLogo = $isPlayItForward ? $this->getPlayItForwardLogoDataUri() : null;
+
+        $primaryEnrollment = $scopedCourse
+            ? ($enrollments->firstWhere('course_id', $scopedCourse->id) ?? $enrollments->first())
+            : $enrollments->first();
+        $primaryIntakeStart = $primaryEnrollment?->intake?->start_date
+            ?? $primaryEnrollment?->course?->intakes?->firstWhere('is_active', true)?->start_date
+            ?? $primaryEnrollment?->course?->intakes?->sortByDesc('start_date')->first()?->start_date;
+        $primaryEnrollmentDate = $primaryIntakeStart ?? $primaryEnrollment?->created_at ?? $student->created_at;
+
+        $droppedCourses = collect($coursesData)->filter(fn (array $c): bool => ! empty($c['is_dropped']))->values()->all();
+        $narrativeInput = filled($options['instructor_narrative'] ?? null)
+            ? trim((string) $options['instructor_narrative'])
+            : (filled($primaryEnrollment?->instructor_narrative)
+                ? trim((string) $primaryEnrollment->instructor_narrative)
+                : ($enrollments->pluck('instructor_narrative')->filter()->map(fn ($v) => trim((string) $v))->first() ?: null));
 
         return [
             'student' => $student,
             'generated_at' => Carbon::now()->format('F d, Y • H:i T'),
+            'as_of_date' => $asOfDate->format('M d, Y'),
             'scoped_course' => $scopedCourse,
             'options' => $options,
             'overall_stats' => $overallStats,
             'courses_data' => $coursesData,
+            'enrollment_date' => $primaryEnrollmentDate ? Carbon::parse($primaryEnrollmentDate)->format('M d, Y') : '-',
+            'cohort_name' => $primaryEnrollment?->intake?->name,
+            'dropped_courses' => $droppedCourses,
+            'instructor_narrative' => $narrativeInput,
+            'hide_gamification' => $hideGamification,
             'isPlayItForward' => $isPlayItForward,
             'pifLogo' => $pifLogo,
         ];
@@ -378,8 +435,10 @@ class ReportGenerationService
      */
     public function getCourseAnalyticsData(Course $course, ?int $intakeId = null, array $options = []): array
     {
+        $asOfDate = Carbon::today();
+
         $enrollmentsQuery = Enrollment::query()
-            ->with('user')
+            ->with(['user', 'intake', 'droppedBy'])
             ->where('course_id', $course->id);
 
         if ($intakeId) {
@@ -397,15 +456,24 @@ class ReportGenerationService
 
         $intake = $intakeId ? CourseIntake::find($intakeId) : null;
 
-        // 1. Sessions & Aggregate Attendance
+        // 1. Sessions & Aggregate Attendance (calculated up to report generation date)
         $sessions = CourseSession::query()
             ->where('course_id', $course->id)
             ->when($intakeId, fn ($q) => $q->where('course_intake_id', $intakeId))
             ->orderBy('session_date', 'asc')
             ->get();
 
+        $eligibleSessions = $sessions->filter(function ($s) use ($asOfDate): bool {
+            if (strtolower((string) $s->status) === 'cancelled') {
+                return false;
+            }
+
+            return $s->session_date && Carbon::parse($s->session_date)->startOfDay()->lte($asOfDate);
+        });
+        $eligibleSessionIds = $eligibleSessions->pluck('id');
+
         $allAttendances = Attendance::query()
-            ->whereIn('course_session_id', $sessions->pluck('id'))
+            ->whereIn('course_session_id', $eligibleSessionIds)
             ->get();
 
         $presentTotal = $allAttendances->filter(fn ($a) => in_array(strtolower(trim((string) $a->status)), ['present', Attendance::STATUS_PRESENT]))->count();
@@ -494,13 +562,14 @@ class ReportGenerationService
 
             $stAttendances = $allAttendances->where('user_id', $student->id);
             $stAttended = $stAttendances->filter(fn ($a) => in_array(strtolower(trim((string) $a->status)), ['present', 'late', Attendance::STATUS_PRESENT, Attendance::STATUS_LATE]))->count();
-            $stTotalSessions = $sessions->count();
+            $stTotalSessions = $eligibleSessions->count();
             $stAttRate = $stTotalSessions > 0 ? round(($stAttended / $stTotalSessions) * 100) : 100;
 
             $stSubs = $submissions->where('user_id', $student->id);
             $stAvgGrade = $stSubs->whereNotNull('grade')->count() > 0 ? round($stSubs->whereNotNull('grade')->avg('grade'), 1) : null;
 
             $stQuizzesPassed = $quizAttempts->where('user_id', $student->id)->where('passed', true)->pluck('quiz_id')->unique()->count();
+            $enrolledDateCarbon = $enrollment->intake?->start_date ?? $intake?->start_date ?? $enrollment->created_at;
 
             $studentRoster[] = [
                 'student' => $student,
@@ -508,10 +577,13 @@ class ReportGenerationService
                 'name' => $student->name,
                 'email' => $student->email,
                 'track' => $student->track ?? 'Beginner',
-                'enrolled_at' => $enrollment->created_at ? Carbon::parse($enrollment->created_at)->format('M d, Y') : '-',
-                'completed' => $enrollment->completed_at !== null,
-                'is_completed' => $enrollment->completed_at !== null,
+                'enrolled_at' => $enrolledDateCarbon ? Carbon::parse($enrolledDateCarbon)->format('M d, Y') : '-',
+                'completed' => $enrollment->isCompleted(),
+                'is_completed' => $enrollment->isCompleted(),
                 'completed_at' => $enrollment->completed_at ? Carbon::parse($enrollment->completed_at)->format('M d, Y') : null,
+                'is_dropped' => $enrollment->isDropped(),
+                'dropped_at' => $enrollment->dropped_at ? Carbon::parse($enrollment->dropped_at)->format('M d, Y') : null,
+                'drop_reason' => $enrollment->drop_reason,
                 'attendance_rate' => $stAttRate,
                 'attended_sessions' => $stAttended,
                 'sessions_attended' => $stAttended,
@@ -546,7 +618,8 @@ class ReportGenerationService
                 'apology' => $apologyTotal,
                 'absent' => $absentTotal,
                 'total_marked' => $totalMarked,
-                'total_sessions' => $sessions->count(),
+                'total_sessions' => $eligibleSessions->count(),
+                'total_all_scheduled_sessions' => $sessions->count(),
             ],
             'assignments' => [
                 'total' => $assignments->count(),

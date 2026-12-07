@@ -107,18 +107,41 @@
                         </label>
                     </div>
 
+                    <div class="pt-3 border-t border-slate-100 dark:border-[#233842] space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">
+                                Instructor Narrative Input
+                            </label>
+                            @if ($selectedStudentId)
+                                <button
+                                    type="button"
+                                    wire:click="saveNarrative"
+                                    class="text-[11px] font-bold text-[#3b0764] dark:text-purple-300 hover:underline cursor-pointer"
+                                >
+                                    Save Remarks
+                                </button>
+                            @endif
+                        </div>
+                        <textarea
+                            wire:model.live.debounce.400ms="instructorNarrative"
+                            rows="3"
+                            placeholder="Write qualitative observations, strengths, progress notes, or recommendations to include in the PDF report..."
+                            class="w-full text-xs font-medium rounded-xl border border-slate-200 dark:border-[#233842] bg-white dark:bg-[#0b151a] text-slate-800 dark:text-slate-100 px-3.5 py-2.5 focus:ring-2 focus:ring-[#3b0764]"
+                        ></textarea>
+                    </div>
+
                     <div class="pt-4 border-t border-slate-100 dark:border-[#233842] flex flex-col gap-2.5">
                         <button
                             type="button"
                             wire:click="downloadStudentPdf"
-                            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-extrabold text-xs shadow-2xs transition-all bg-[#7C3AED] hover:bg-[#6D28D9] text-white"
+                            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-extrabold text-xs shadow-2xs transition-all bg-[#3b0764] hover:bg-[#2e1065] text-white"
                         >
                             <x-heroicon-o-arrow-down-tray class="w-4 h-4" />
                             Download Official PDF Report
                         </button>
                         @if ($selectedStudentId)
                             <a
-                                href="{{ route('reports.student', ['student' => $selectedStudentId, 'course_id' => $selectedCourseId, 'include_answer_sheets' => $includeAnswerSheets ? 1 : 0, 'include_attendance_log' => $includeAttendanceLog ? 1 : 0, 'stream' => 1]) }}"
+                                href="{{ route('reports.student', ['student' => $selectedStudentId, 'course_id' => $selectedCourseId, 'include_answer_sheets' => $includeAnswerSheets ? 1 : 0, 'include_attendance_log' => $includeAttendanceLog ? 1 : 0, 'instructor_narrative' => $instructorNarrative, 'stream' => 1]) }}"
                                 target="_blank"
                                 class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-extrabold text-xs transition-all border border-slate-200 dark:border-[#233842] bg-slate-50 dark:bg-[#0b151a] text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-[#162933]"
                             >
@@ -132,7 +155,13 @@
                 {{-- Live Dossier Preview (8 cols) --}}
                 <div class="lg:col-span-8 edtech-card bg-white dark:bg-[#102028] rounded-2xl p-5 sm:p-6 border border-slate-100 dark:border-[#233842] shadow-sm">
                     @php
-                        $targetStudent = $selectedStudentId ? \App\Models\User::find($selectedStudentId) : null;
+                        $targetStudent = $selectedStudentId
+                            ? \App\Models\User::with(['enrollments.course.intakes', 'enrollments.intake'])->find($selectedStudentId)
+                            : null;
+                        $scopedReportCourse = $selectedCourseId ? \App\Models\Course::find($selectedCourseId) : null;
+                        $hideGamificationPreview = $scopedReportCourse
+                            ? $scopedReportCourse->isPlayItForward()
+                            : ($targetStudent && $targetStudent->enrollments->count() === 1 && ($targetStudent->enrollments->first()?->course?->isPlayItForward() ?? false));
                     @endphp
 
                     @if ($targetStudent)
@@ -160,58 +189,99 @@
                             </div>
 
                             {{-- Aggregate Stat Tiles --}}
-                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b151a] border border-slate-100 dark:border-[#233842] text-center">
-                                    <div class="text-xs font-black uppercase text-slate-400 dark:text-slate-500">XP Points</div>
-                                    <div class="text-base font-black text-slate-800 dark:text-slate-100 mt-0.5">
-                                        {{ number_format($targetStudent->lifetime_xp ?? 0) }}
+                            @if (! $hideGamificationPreview)
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b151a] border border-slate-100 dark:border-[#233842] text-center">
+                                        <div class="text-xs font-black uppercase text-slate-400 dark:text-slate-500">XP Points</div>
+                                        <div class="text-base font-black text-slate-800 dark:text-slate-100 mt-0.5">
+                                            {{ number_format($targetStudent->lifetime_xp ?? 0) }}
+                                        </div>
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b151a] border border-slate-100 dark:border-[#233842] text-center">
+                                        <div class="text-xs font-black uppercase text-slate-400 dark:text-slate-500">Spendable Coins</div>
+                                        <div class="text-base font-black text-[#7C3AED] dark:text-purple-300 mt-0.5">
+                                            🪙 {{ number_format($targetStudent->spendable_coins ?? 0) }}
+                                        </div>
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b151a] border border-slate-100 dark:border-[#233842] text-center">
+                                        <div class="text-xs font-black uppercase text-slate-400 dark:text-slate-500">Streak</div>
+                                        <div class="text-base font-black text-orange-600 dark:text-orange-400 mt-0.5">
+                                            🔥 {{ $targetStudent->current_streak ?? 0 }} Days
+                                        </div>
+                                    </div>
+                                    <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b151a] border border-slate-100 dark:border-[#233842] text-center">
+                                        <div class="text-xs font-black uppercase text-slate-400 dark:text-slate-500">Enrolled Courses</div>
+                                        <div class="text-base font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
+                                            {{ $targetStudent->enrollments->count() }}
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b151a] border border-slate-100 dark:border-[#233842] text-center">
-                                    <div class="text-xs font-black uppercase text-slate-400 dark:text-slate-500">Spendable Coins</div>
-                                    <div class="text-base font-black text-[#7C3AED] dark:text-purple-300 mt-0.5">
-                                        🪙 {{ number_format($targetStudent->spendable_coins ?? 0) }}
-                                    </div>
-                                </div>
-                                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b151a] border border-slate-100 dark:border-[#233842] text-center">
-                                    <div class="text-xs font-black uppercase text-slate-400 dark:text-slate-500">Streak</div>
-                                    <div class="text-base font-black text-orange-600 dark:text-orange-400 mt-0.5">
-                                        🔥 {{ $targetStudent->current_streak ?? 0 }} Days
-                                    </div>
-                                </div>
-                                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0b151a] border border-slate-100 dark:border-[#233842] text-center">
-                                    <div class="text-xs font-black uppercase text-slate-400 dark:text-slate-500">Enrolled Courses</div>
-                                    <div class="text-base font-black text-emerald-600 dark:text-emerald-400 mt-0.5">
-                                        {{ $targetStudent->enrollments()->count() }}
-                                    </div>
-                                </div>
-                            </div>
+                            @endif
 
                             {{-- Enrolled Courses List --}}
                             <div>
                                 <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-3">
-                                    Enrolled Curriculum & Progress
+                                    Enrolled Curriculum &amp; Standing
                                 </h4>
                                 <div class="space-y-2.5">
                                     @forelse ($targetStudent->enrollments as $enr)
-                                        <div class="p-3.5 rounded-xl border border-slate-100 dark:border-[#233842] bg-slate-50/50 dark:bg-[#0b151a] flex items-center justify-between">
+                                        @php
+                                            $enrCohortStart = $enr->intake?->start_date
+                                                ?? $enr->course?->intakes?->firstWhere('is_active', true)?->start_date
+                                                ?? $enr->created_at;
+                                        @endphp
+                                        <div class="p-3.5 rounded-xl border {{ $enr->isDropped() ? 'border-rose-200 dark:border-rose-900/50 bg-rose-50/40 dark:bg-rose-950/20' : 'border-slate-100 dark:border-[#233842] bg-slate-50/50 dark:bg-[#0b151a]' }} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                             <div>
                                                 <div class="text-xs font-extrabold text-slate-800 dark:text-slate-200">
                                                     {{ $enr->course->title ?? 'Course' }}
                                                 </div>
                                                 <div class="text-[11px] text-slate-400 dark:text-slate-500 font-medium">
-                                                    Code: {{ $enr->course->code ?? 'N/A' }} • Enrolled: {{ $enr->created_at ? $enr->created_at->format('M d, Y') : '-' }}
+                                                    Code: {{ $enr->course->code ?? 'N/A' }}
+                                                    • Enrollment Date (Cohort Start): {{ $enrCohortStart ? \Carbon\Carbon::parse($enrCohortStart)->format('M d, Y') : '-' }}
+                                                    @if ($enr->intake?->name)
+                                                        • {{ $enr->intake->name }}
+                                                    @endif
                                                 </div>
+                                                @if ($enr->isDropped() && $enr->drop_reason)
+                                                    <div class="mt-1.5 text-[11px] font-semibold text-rose-700 dark:text-rose-300">
+                                                        Drop Comments: {{ $enr->drop_reason }}
+                                                    </div>
+                                                @endif
                                             </div>
-                                            <div>
-                                                @if ($enr->completed_at)
+                                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                                @if ($enr->isDropped())
+                                                    <span class="px-2.5 py-1 text-[11px] font-extrabold rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300 border border-rose-200 dark:border-rose-900/50">
+                                                        Dropped{{ $enr->dropped_at ? ' (' . $enr->dropped_at->format('M d, Y') . ')' : '' }}
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        wire:click="reinstateStudentEnrollment({{ $enr->id }})"
+                                                        class="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 cursor-pointer"
+                                                    >
+                                                        Re-instate
+                                                    </button>
+                                                @elseif ($enr->isCompleted())
                                                     <span class="px-2.5 py-1 text-[11px] font-extrabold rounded-lg bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-900/50">
                                                         ✓ Completed ({{ $enr->completed_at->format('M Y') }})
                                                     </span>
+                                                    <button
+                                                        type="button"
+                                                        wire:click="openDropModal({{ $enr->id }})"
+                                                        class="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
+                                                    >
+                                                        Drop Student
+                                                    </button>
                                                 @else
                                                     <span class="px-2.5 py-1 text-[11px] font-extrabold rounded-lg bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-100 dark:border-amber-900/50">
                                                         In Progress
                                                     </span>
+                                                    <button
+                                                        type="button"
+                                                        wire:click="openDropModal({{ $enr->id }})"
+                                                        class="px-2.5 py-1 text-[11px] font-bold rounded-lg border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer"
+                                                    >
+                                                        Drop Student
+                                                    </button>
                                                 @endif
                                             </div>
                                         </div>
@@ -376,6 +446,9 @@
                     </div>
                 </div>
 
+                @php
+                    $rosterHideGamification = $this->courses->isNotEmpty() && $this->courses->every(fn ($c) => $c->isPlayItForward());
+                @endphp
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
                         <thead>
@@ -383,7 +456,9 @@
                                 <th class="py-2.5 px-3">Student</th>
                                 <th class="py-2.5 px-3">Track</th>
                                 <th class="py-2.5 px-3">Enrolled Courses</th>
-                                <th class="py-2.5 px-3">XP / Coins</th>
+                                @if (! $rosterHideGamification)
+                                    <th class="py-2.5 px-3">XP / Coins</th>
+                                @endif
                                 <th class="py-2.5 px-3 text-right">Actions</th>
                             </tr>
                         </thead>
@@ -402,9 +477,11 @@
                                     <td class="py-3 px-3 font-semibold text-slate-700 dark:text-slate-300">
                                         {{ $st->enrollments->count() }} Courses
                                     </td>
-                                    <td class="py-3 px-3 text-slate-700 dark:text-slate-300 font-medium">
-                                        {{ number_format($st->lifetime_xp ?? 0) }} XP • 🪙 {{ number_format($st->spendable_coins ?? 0) }}
-                                    </td>
+                                    @if (! $rosterHideGamification)
+                                        <td class="py-3 px-3 text-slate-700 dark:text-slate-300 font-medium">
+                                            {{ number_format($st->lifetime_xp ?? 0) }} XP • 🪙 {{ number_format($st->spendable_coins ?? 0) }}
+                                        </td>
+                                    @endif
                                     <td class="py-3 px-3 text-right">
                                         <div class="flex items-center justify-end gap-1.5">
                                             <button
@@ -492,6 +569,50 @@
                             </div>
                         </div>
                     @endforeach
+                </div>
+            </div>
+        @endif
+
+        {{-- Drop Student Modal --}}
+        @if ($showDropModal)
+            <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+                <div class="w-full max-w-md rounded-2xl bg-white dark:bg-[#102028] border border-slate-200 dark:border-[#233842] p-5 space-y-4">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-900 dark:text-slate-100">Drop Student from Course</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                            Enter instructor comments explaining why the student was dropped. This reason appears on the student's report.
+                        </p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
+                            Instructor Comments (Reason Dropped) <span class="text-rose-500">*</span>
+                        </label>
+                        <textarea
+                            wire:model="dropReason"
+                            rows="3"
+                            placeholder="Explain why this student is being dropped..."
+                            class="w-full text-xs rounded-xl border border-slate-200 dark:border-[#233842] bg-white dark:bg-[#0b151a] text-slate-800 dark:text-slate-100 px-3.5 py-2.5"
+                        ></textarea>
+                        @error('dropReason')
+                            <p class="mt-1 text-[11px] font-semibold text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                        <button
+                            type="button"
+                            wire:click="closeDropModal"
+                            class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#233842] text-xs font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="button"
+                            wire:click="confirmDropStudent"
+                            class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-xs font-extrabold text-white cursor-pointer"
+                        >
+                            Confirm Drop Student
+                        </button>
+                    </div>
                 </div>
             </div>
         @endif
