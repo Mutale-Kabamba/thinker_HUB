@@ -30,7 +30,10 @@
                         {{ $course->instructors->pluck('name')->join(', ') ?: ($course->course_by ?: 'Faculty Team') }}
                     </td>
                     <td style="width: 20%; padding: 2px 0; color: #64748b;"><strong>Scheduled Sessions:</strong></td>
-                    <td style="width: 30%; padding: 2px 0;">{{ $attendance['total_sessions'] ?? 0 }} Sessions</td>
+                    <td style="width: 30%; padding: 2px 0;">
+                        {{ $attendance['total_all_scheduled_sessions'] ?? $attendance['total_sessions'] ?? 0 }} Total Scheduled
+                        <span class="text-muted">({{ $attendance['total_sessions'] ?? 0 }} held to {{ $as_of_date ?? date('M d, Y') }})</span>
+                    </td>
                 </tr>
                 <tr>
                     <td style="padding: 2px 0; color: #64748b;"><strong>Status:</strong></td>
@@ -169,7 +172,9 @@
                             </td>
                             <td class="text-center">
                                 <strong>{{ $s['attendance_rate'] ?? 0 }}%</strong>
-                                <div class="text-muted" style="font-size: 6pt;">{{ $s['sessions_attended'] ?? $s['attended_sessions'] ?? 0 }}/{{ $s['sessions_total'] ?? $s['total_sessions'] ?? 0 }}</div>
+                                <div class="text-muted" style="font-size: 6pt;">
+                                    {{ $s['sessions_attended'] ?? $s['attended_sessions'] ?? 0 }}/{{ $s['sessions_total'] ?? $s['total_sessions'] ?? 0 }} to date ({{ $s['sessions_all_scheduled'] ?? $s['sessions_total'] ?? $s['total_sessions'] ?? 0 }} total)
+                                </div>
                             </td>
                             <td class="text-center">
                                 @if (isset($s['avg_assignment_grade']) && $s['avg_assignment_grade'] !== null)

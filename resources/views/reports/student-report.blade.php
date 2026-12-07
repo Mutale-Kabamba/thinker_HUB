@@ -121,7 +121,9 @@
                             <td>{{ $cOverview['course']->code ?? 'N/A' }}</td>
                             <td class="text-center">
                                 <strong>{{ $cOverview['attendance_rate'] }}%</strong>
-                                <span class="text-muted" style="font-size: 6pt;">({{ $cOverview['sessions_attended'] }}/{{ $cOverview['sessions_total'] }})</span>
+                                <div class="text-muted" style="font-size: 6pt;">
+                                    {{ $cOverview['sessions_attended'] }}/{{ $cOverview['sessions_total'] }} to date ({{ $cOverview['sessions_all_scheduled'] ?? $cOverview['sessions_total'] }} total)
+                                </div>
                             </td>
                             <td class="text-center">
                                 @if ($cOverview['avg_assignment_grade'] !== null)
@@ -235,6 +237,12 @@
                     </table>
                 </div>
                 <div class="section-body">
+                    <div style="margin-bottom: 6px; padding: 4px 6px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 3px; font-size: 7pt; color: #334155;">
+                        <strong>Full Course Schedule:</strong> {{ $cData['sessions_all_scheduled'] ?? $cData['sessions_total'] }} total scheduled sessions
+                        <span class="text-muted" style="margin: 0 4px;">•</span>
+                        <strong>Reported Start-to-Date:</strong> {{ $cData['sessions_attended'] }}/{{ $cData['sessions_total'] }} sessions attended ({{ $cData['attendance_rate'] }}%) as of {{ $as_of_date ?? date('M d, Y') }}
+                    </div>
+
                     {{-- Summary stats strip --}}
                     <table style="width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 7pt;">
                         <tr>
