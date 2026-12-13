@@ -152,4 +152,10 @@ return [
 
     // Employer inbox page for a listing. {id} is replaced. Used in emails.
     'inbox_url' => env('JOB_MODULE_INBOX_URL'),
+
+    // Admin review page for a listing. {id} is replaced. Used in approval alerts.
+    'admin_url' => env('JOB_MODULE_ADMIN_URL'),
+
+    // Employer edit page for a listing. {id} is replaced. Used when a listing is unpublished.
+    'edit_url' => env('JOB_MODULE_EDIT_URL'),
 ];
