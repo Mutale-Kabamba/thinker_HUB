@@ -63,7 +63,7 @@
                     @endif
                 </div>
 
-                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight tracking-tight">
+                <h1 class="text-[1.65rem] sm:text-4xl lg:text-5xl font-black text-white leading-snug sm:leading-tight tracking-tight">
                     {{ $post->title }}
                 </h1>
 
@@ -236,7 +236,7 @@
 
                 {{-- Excerpt / Core Summary Box --}}
                 @if ($post->excerpt)
-                    <div id="sec-overview" data-hub-section="1" class="mb-8 p-6 bg-teal-50/80 border-l-4 border-teal-600 rounded-r-3xl text-slate-800 text-base sm:text-lg font-medium leading-relaxed">
+                    <div id="sec-overview" data-hub-section="1" class="mb-8 p-4 sm:p-6 bg-teal-50/80 border-l-4 border-teal-600 rounded-r-2xl sm:rounded-r-3xl text-slate-800 text-[0.95rem] sm:text-lg font-medium leading-relaxed">
                         {{ $post->excerpt }}
                     </div>
                 @endif
@@ -297,31 +297,24 @@
 
                 {{-- Formatted Body Content --}}
                 @if (! empty($renderedContent))
-                    <div wire:ignore class="hub-article-prose prose prose-lg max-w-none text-slate-800 leading-relaxed space-y-5" data-hub-article-body="1" data-post-slug="{{ $post->slug }}">
+                    <div wire:ignore class="hub-article-prose prose prose-base sm:prose-lg max-w-none text-slate-800 leading-relaxed" data-hub-article-body="1" data-post-slug="{{ $post->slug }}">
                         {!! $renderedContent !!}
                     </div>
                 @endif
 
                 {{-- Featured Quote Section (Unboxed with Subtle Hairline Separators) --}}
                 @if (! empty($quoteText))
-                    <aside id="sec-quote" data-hub-section="1" class="hub-featured-quote my-12 py-8 border-t border-b border-slate-200/80">
-                        <div class="flex items-start gap-4 sm:gap-5">
-                            <span class="text-4xl font-serif leading-none text-[#6d28d9]/65 select-none pt-1" aria-hidden="true">&ldquo;</span>
-                            <div class="min-w-0 flex-1">
-                                <blockquote class="text-xl sm:text-2xl font-medium italic text-slate-800 leading-relaxed">
-                                    {{ $quoteText }}
-                                </blockquote>
-                                <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
-                                    <span class="font-extrabold uppercase tracking-[0.15em] text-[#6d28d9]">
-                                        Featured Quote
-                                    </span>
-                                    @if (! empty($quoteAuthor))
-                                        <span class="text-slate-300">&middot;</span>
-                                        <span class="font-bold text-slate-700">&mdash; {{ $quoteAuthor }}</span>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
+                    <aside id="sec-quote" data-hub-section="1" class="hub-featured-quote my-8 sm:my-10">
+                        <figure class="relative pl-4 sm:pl-5 border-l-2 border-[#6d28d9]/70">
+                            <blockquote class="text-base sm:text-lg italic text-slate-700 leading-relaxed">
+                                {{ $quoteText }}
+                            </blockquote>
+                            @if (! empty($quoteAuthor))
+                                <figcaption class="mt-2 text-xs sm:text-sm font-semibold text-slate-500">
+                                    &mdash; {{ $quoteAuthor }}
+                                </figcaption>
+                            @endif
+                        </figure>
                     </aside>
                 @endif
 
@@ -1106,14 +1099,73 @@
             font-weight: 700;
             border-left-color: #6d28d9;
         }
+        /* Minimal in-article quotes */
         .hub-article-prose blockquote {
-            border-left: 4px solid #7c3aed;
-            background: #f5f3ff;
-            padding: 1rem 1.35rem;
-            border-radius: 0 1rem 1rem 0;
+            border-left: 2px solid #7c3aed;
+            background: transparent;
+            padding: 0.15rem 0 0.15rem 1.1rem;
+            border-radius: 0;
             font-style: italic;
-            color: #334155;
-            margin: 1.4rem 0;
+            font-weight: 400;
+            color: #475569;
+            margin: 1.5rem 0;
+            quotes: none;
+        }
+        .hub-article-prose blockquote p { margin: 0.35rem 0; }
+        .hub-article-prose blockquote p::before,
+        .hub-article-prose blockquote p::after { content: none; }
+
+        /* Embedded links: distinct colour, clearly clickable */
+        .hub-article-prose a {
+            color: #6d28d9;
+            font-weight: 600;
+            text-decoration: underline;
+            text-decoration-color: rgba(109, 40, 217, 0.35);
+            text-decoration-thickness: 1.5px;
+            text-underline-offset: 3px;
+            word-break: break-word;
+            cursor: pointer;
+            transition: color .15s ease, text-decoration-color .15s ease;
+        }
+        .hub-article-prose a:hover,
+        .hub-article-prose a:focus-visible {
+            color: #0d9488;
+            text-decoration-color: currentColor;
+        }
+
+        /* Clean, readable outline for body content */
+        .hub-article-prose p { margin: 0 0 1.1em; }
+        .hub-article-prose ul,
+        .hub-article-prose ol { padding-left: 1.35em; margin: 0 0 1.1em; }
+        .hub-article-prose li { margin: 0.3em 0; }
+        .hub-article-prose li::marker { color: #6d28d9; }
+        .hub-article-prose img { border-radius: 0.75rem; max-width: 100%; height: auto; }
+        .hub-article-prose hr { margin: 2em 0; border-color: #e2e8f0; }
+        .hub-article-prose table { display: block; overflow-x: auto; font-size: 0.9em; }
+        .hub-article-prose :not(pre) > code {
+            background: #f1f5f9;
+            color: #6d28d9;
+            padding: 0.12em 0.4em;
+            border-radius: 0.35rem;
+            font-size: 0.875em;
+            font-weight: 500;
+        }
+        .hub-article-prose :not(pre) > code::before,
+        .hub-article-prose :not(pre) > code::after { content: none; }
+
+        /* Mobile: comfortable, not oversized */
+        @media (max-width: 639px) {
+            .hub-article-prose { font-size: 1rem; line-height: 1.7; }
+            .hub-article-prose h1 { font-size: 1.5rem; margin: 1.5rem 0 0.6rem; }
+            .hub-article-prose h2 { font-size: 1.3rem; margin: 1.4rem 0 0.55rem; padding-bottom: 0.3rem; border-bottom: 1px solid #e2e8f0; }
+            .hub-article-prose h3 { font-size: 1.15rem; margin: 1.2rem 0 0.45rem; }
+            .hub-article-prose h4 { font-size: 1.05rem; margin: 1.05rem 0 0.4rem; }
+            .hub-article-prose h5 { font-size: 0.9rem; }
+            .hub-article-prose h6 { font-size: 0.8rem; }
+            .hub-article-prose [style*="text-align: justify"] { text-align: left; }
+            .hub-article-prose blockquote { padding-left: 0.9rem; margin: 1.25rem 0; }
+            .hub-code-editor pre { font-size: 12.5px !important; padding: 1rem !important; }
+            .hub-code-editor > div:first-child { padding: 0.6rem 1rem; }
         }
 
         /* Dark Code Editor Syntax Highlighting Palette (Python / JS / PHP / SQL / Multi-Language) */
@@ -1166,6 +1218,29 @@
                 dart: 'Dart', yaml: 'YAML'
             };
 
+            // Restrict auto-detection to languages the hub supports (prevents shell being labelled as Lua, etc.)
+            const AUTO_SUBSET = ['bash', 'python', 'javascript', 'typescript', 'php', 'xml', 'css', 'sql', 'json', 'java', 'cpp', 'csharp', 'go', 'rust', 'dart', 'yaml'];
+            const LANG_ALIASES = {
+                sh: 'bash', shell: 'bash', zsh: 'bash', console: 'bash', terminal: 'bash', shellsession: 'bash',
+                html: 'xml', js: 'javascript', ts: 'typescript', py: 'python', yml: 'yaml', 'c++': 'cpp', cs: 'csharp', 'c#': 'csharp'
+            };
+            const SHELL_CMD = /^\s*(?:\$\s+|#\s+)?(?:sudo\s+)?(?:apt(?:-get)?|brew|npm|npx|yarn|pnpm|pip3?|pipx|git|cd|ls|mkdir|rm|cp|mv|curl|wget|chmod|chown|export|echo|docker(?:-compose)?|composer|php\s+artisan|python3?\s+-m|node|cat|touch|source|systemctl|service|ssh|scp|tar|unzip|kubectl|make|cargo|go\s+(?:run|build|get|mod)|flutter|dart\s+pub|conda|virtualenv|grep|find|which|whoami|pwd|nano|vim|code|history|alias|set|unset|env|ln|ps|kill|top|df|du|head|tail|less|sed|awk|xargs|tee|ping|nslookup|ifconfig|ip|winget|choco|pm2|nginx|supervisorctl|crontab|mysql|psql|redis-cli|heroku|vercel|gh|ufw)(?=\s|$)/;
+
+            function normalizeLang(lang) {
+                const l = String(lang || '').toLowerCase().trim();
+                return LANG_ALIASES[l] || l;
+            }
+
+            function looksLikeShell(text) {
+                const lines = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('//'));
+                if (!lines.length) return false;
+                if (/^#!.*\b(ba|z)?sh\b/.test(lines[0])) return true;
+                const code = lines.filter((l) => !l.startsWith('#'));
+                if (!code.length) return false;
+                const hits = code.filter((l) => SHELL_CMD.test(l) && !/[;{]\s*$/.test(l)).length;
+                return hits / code.length >= 0.5;
+            }
+
             function bindCodeCardActions(card) {
                 if (card.dataset.actionsBound) return;
                 card.dataset.actionsBound = '1';
@@ -1213,7 +1288,7 @@
                     if (pre.closest('[data-hub-code-card="1"]')) return;
                     const code = pre.querySelector('code') || pre;
                     const langMatch = (code.className || '').match(/language-([a-z0-9_+-]+)/i);
-                    const detectedLang = langMatch ? langMatch[1].toLowerCase() : 'auto';
+                    const detectedLang = langMatch ? normalizeLang(langMatch[1]) : 'auto';
                     const label = LABEL_MAP[detectedLang] || (detectedLang !== 'auto' ? detectedLang.toUpperCase() : 'Code');
 
                     const wrapper = document.createElement('div');
@@ -1249,15 +1324,34 @@
                     const codeEl = card.querySelector('pre code');
                     if (!codeEl || codeEl.dataset.highlighted) return;
 
-                    if (window.hljs && typeof window.hljs.highlightElement === 'function') {
-                        window.hljs.highlightElement(codeEl);
-                        const hljsResult = codeEl.result?.language || codeEl.className.match(/language-([a-z0-9_+-]+)/i)?.[1];
-                        if (hljsResult && (card.dataset.codeLang === 'auto' || !card.dataset.codeLang)) {
-                            const norm = hljsResult.toLowerCase();
-                            card.dataset.codeLang = norm;
-                            const lbl = card.querySelector('.hub-code-lang-label');
-                            if (lbl) lbl.textContent = LABEL_MAP[norm] || (norm.charAt(0).toUpperCase() + norm.slice(1));
+                    if (!window.hljs || typeof window.hljs.highlight !== 'function') return;
+
+                    const text = codeEl.textContent || '';
+                    const declared = normalizeLang(card.dataset.codeLang || '');
+                    let lang = (declared && declared !== 'auto') ? declared : '';
+                    if (!lang && looksLikeShell(text)) lang = 'bash';
+
+                    let result = null;
+                    try {
+                        if (lang && window.hljs.getLanguage(lang)) {
+                            result = window.hljs.highlight(text, { language: lang, ignoreIllegals: true });
+                        } else if (!lang) {
+                            const subset = AUTO_SUBSET.filter((l) => window.hljs.getLanguage(l));
+                            result = window.hljs.highlightAuto(text, subset);
+                            lang = (result && result.language) || '';
                         }
+                    } catch (_) { result = null; }
+
+                    if (result) {
+                        codeEl.innerHTML = result.value;
+                        codeEl.classList.add('hljs');
+                    }
+                    codeEl.dataset.highlighted = 'yes';
+
+                    if (lang && (!declared || declared === 'auto')) {
+                        card.dataset.codeLang = lang;
+                        const lbl = card.querySelector('.hub-code-lang-label');
+                        if (lbl) lbl.textContent = LABEL_MAP[lang] || (lang.charAt(0).toUpperCase() + lang.slice(1));
                     }
                 });
             }
