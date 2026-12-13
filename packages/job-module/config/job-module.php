@@ -143,6 +143,13 @@ return [
         'auth_middleware' => ['auth'],
     ],
 
+    // Session-authenticated download routes (documents, ZIP, CSV) used by the Filament plugin.
+    'web' => [
+        'enabled' => true,
+        'prefix' => 'job-module',
+        'middleware' => ['web', 'auth'],
+    ],
+
     'livewire' => [
         'enabled' => true,
     ],

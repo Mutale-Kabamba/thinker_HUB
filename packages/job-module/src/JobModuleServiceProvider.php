@@ -40,12 +40,18 @@ class JobModuleServiceProvider extends ServiceProvider
             $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
         }
 
+        if (config('job-module.web.enabled', true)) {
+            $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+        }
+
         $this->registerLivewireComponents();
     }
 
     protected function registerLivewireComponents(): void
     {
-        if (! config('job-module.livewire.enabled', true) || ! class_exists(\Livewire\Livewire::class)) {
+        if (! config('job-module.livewire.enabled', true)
+            || ! class_exists(\Livewire\LivewireServiceProvider::class)
+            || ! $this->app->getProvider(\Livewire\LivewireServiceProvider::class)) {
             return;
         }
 

@@ -8,6 +8,12 @@ use Thinker\JobModule\Models\JobListing;
 
 class JobListingPolicy
 {
+    /** Panels list only the user's own listings (admins see all). */
+    public function viewAny(Authenticatable $user): bool
+    {
+        return JobModule::isAdmin($user) || JobModule::canPost($user);
+    }
+
     public function view(?Authenticatable $user, JobListing $listing): bool
     {
         return $listing->isPubliclyVisible() || $this->manage($user, $listing);
