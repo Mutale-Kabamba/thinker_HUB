@@ -536,6 +536,9 @@ Route::get('/courses', function (Request $request) use ($loadPublicCourses, $loa
 
 Route::get('/hub', App\Livewire\Public\HubIndex::class)->name('hub.index');
 Route::get('/hub/{post:slug}', App\Livewire\Public\HubShow::class)->name('hub.show');
+Route::post('/hub/{post:slug}/share', App\Http\Controllers\HubShareController::class)
+    ->middleware('throttle:30,1')
+    ->name('hub.share');
 Route::get('/hub-media/{path}', function (string $path) {
     $normalized = \App\Support\PublicDiskPath::normalize($path);
 

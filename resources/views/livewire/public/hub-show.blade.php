@@ -104,7 +104,7 @@
                             class="inline-flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-1.5 text-[11px] font-bold text-white transition"
                         >
                             <i class="fa-solid fa-share-nodes text-teal-300"></i>
-                            <span>{{ $sharesCount > 0 ? $sharesCount : 'Share' }}</span>
+                            <span data-share-count="hero">{{ $sharesCount > 0 ? $sharesCount : 'Share' }}</span>
                         </a>
                     </div>
                 </div>
@@ -317,6 +317,14 @@
                         </figure>
                     </aside>
                 @endif
+
+                {{-- Publisher (minimal byline) --}}
+                <div class="mt-6 mb-2 flex items-center gap-2.5 text-[13px] text-slate-500">
+                    <span class="h-7 w-7 shrink-0 rounded-full bg-[#6d28d9] text-white text-xs font-bold flex items-center justify-center" aria-hidden="true">
+                        {{ strtoupper(mb_substr($post->author->name ?? 'T', 0, 1)) }}
+                    </span>
+                    <span>Written by <span class="font-semibold text-slate-800">{{ $post->author->name ?? 'Thinker HUB Mentor' }}</span></span>
+                </div>
 
                 {{-- Media Attachments Section --}}
                 @if ($post->media && $post->media->isNotEmpty())
@@ -738,7 +746,7 @@
                     @keydown.escape.window="openPopover = null"
                     class="my-10 py-4 border-t border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-4"
                 >
-                    <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="flex items-center gap-1 sm:gap-3">
                         {{-- 1. Reaction Icon + Floating Picker --}}
                         <div class="relative">
                             <button
@@ -746,7 +754,7 @@
                                 @click="openPopover = (openPopover === 'react' ? null : 'react')"
                                 data-engage-trigger="react"
                                 title="React to this article"
-                                class="inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold transition cursor-pointer {{ $myReaction ? 'bg-purple-50 text-[#6d28d9]' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
+                                class="inline-flex items-center gap-2 rounded-full px-2.5 sm:px-3.5 py-2 text-sm font-semibold transition cursor-pointer {{ $myReaction ? 'bg-purple-50 text-[#6d28d9]' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
                             >
                                 <span class="text-lg leading-none">{{ $activeReactionEmoji }}</span>
                                 <span class="text-xs font-bold tabular-nums">{{ number_format($totalReactions) }}</span>
@@ -780,6 +788,11 @@
 
                         <span class="h-5 w-px bg-slate-200" aria-hidden="true"></span>
 
+                        {{-- Comment Icon + Pop-up Composer --}}
+                        <livewire:public.hub-comment-composer :post="$post" :key="'hub-composer-' . $post->id" />
+
+                        <span class="h-5 w-px bg-slate-200" aria-hidden="true"></span>
+
                         {{-- 2. Rate Icon + Floating Star Bar --}}
                         <div class="relative">
                             <button
@@ -787,7 +800,7 @@
                                 @click="openPopover = (openPopover === 'rate' ? null : 'rate')"
                                 data-engage-trigger="rate"
                                 title="Rate this article (1–5 stars)"
-                                class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition cursor-pointer {{ $myRating ? 'bg-amber-50 text-amber-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
+                                class="inline-flex items-center gap-1.5 rounded-full px-2.5 sm:px-3.5 py-2 text-sm font-semibold transition cursor-pointer {{ $myRating ? 'bg-amber-50 text-amber-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}"
                             >
                                 <svg class="w-[18px] h-[18px] fill-current {{ ($myRating || $ratingsCount > 0) ? 'text-amber-400' : 'text-slate-400' }}" viewBox="0 0 20 20" aria-hidden="true">
                                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
@@ -845,6 +858,7 @@
                         <div
                             class="relative"
                             data-hub-share-group="1"
+                            data-share-endpoint="{{ route('hub.share', $post) }}"
                             data-share-url="{{ $postUrl }}"
                             data-share-title="{{ $post->title }}"
                         >
@@ -853,12 +867,12 @@
                                 @click="openPopover = (openPopover === 'share' ? null : 'share')"
                                 data-engage-trigger="share"
                                 title="Share this article"
-                                class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
+                                class="inline-flex items-center gap-1.5 rounded-full px-2.5 sm:px-3.5 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition cursor-pointer"
                             >
                                 <svg class="w-[18px] h-[18px] text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
                                 </svg>
-                                <span class="text-xs font-bold tabular-nums">{{ number_format($sharesCount) }}</span>
+                                <span class="text-xs font-bold tabular-nums" data-share-count="bar">{{ number_format($sharesCount) }}</span>
                             </button>
 
                             <div
@@ -870,7 +884,6 @@
                                 <button
                                     type="button"
                                     data-share-action="copy"
-                                    wire:click="recordShare('copy')"
                                     @click="openPopover = null"
                                     title="Copy article link"
                                     class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#3b0764] hover:bg-[#2e1065] text-white transition cursor-pointer"
@@ -896,7 +909,7 @@
                                     href="https://wa.me/?text={{ urlencode($post->title . ' — ' . $postUrl) }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    wire:click="recordShare('whatsapp')"
+                                    data-share-channel="whatsapp"
                                     @click="openPopover = null"
                                     title="Share on WhatsApp"
                                     style="background-color: #25D366; color: #ffffff;"
@@ -911,7 +924,7 @@
                                     href="https://www.linkedin.com/sharing/share-offsite/?url={{ urlencode($postUrl) }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    wire:click="recordShare('linkedin')"
+                                    data-share-channel="linkedin"
                                     @click="openPopover = null"
                                     title="Share on LinkedIn"
                                     style="background-color: #0A66C2; color: #ffffff;"
@@ -926,7 +939,7 @@
                                     href="https://twitter.com/intent/tweet?text={{ urlencode($post->title) }}&url={{ urlencode($postUrl) }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    wire:click="recordShare('x')"
+                                    data-share-channel="x"
                                     @click="openPopover = null"
                                     title="Share on X"
                                     style="background-color: #0F172A; color: #ffffff;"
@@ -941,7 +954,7 @@
                                     href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode($postUrl) }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    wire:click="recordShare('facebook')"
+                                    data-share-channel="facebook"
                                     @click="openPopover = null"
                                     title="Share on Facebook"
                                     style="background-color: #1877F2; color: #ffffff;"
@@ -959,25 +972,14 @@
                         @if ($ratingNotice)
                             <span class="font-semibold text-emerald-600">✓ {{ $ratingNotice }}</span>
                         @elseif ($shareNotice)
-                            <span class="font-semibold text-teal-600">✓ {{ $shareNotice }}</span>
+                            <span class="font-semibold text-teal-600" data-share-notice="1">✓ {{ $shareNotice }}</span>
                         @else
-                            <span class="text-slate-400 font-medium">Tap an icon to react, rate, or share</span>
+                            <span class="text-slate-400 font-medium" data-share-notice="1">Tap an icon to react, rate, or share</span>
                         @endif
                     </div>
                 </div>
 
-                {{-- Author Bio Card --}}
-                <div class="mt-12 p-6 rounded-[2rem] bg-slate-50 border border-slate-200/80 flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-full bg-[#6d28d9] text-white font-bold text-lg flex items-center justify-center shrink-0">
-                        {{ strtoupper(substr($post->author->name ?? 'T', 0, 1)) }}
-                    </div>
-                    <div>
-                        <h4 class="text-sm font-bold text-slate-900">Written by {{ $post->author->name ?? 'Thinker HUB Mentor' }}</h4>
-                        <p class="text-xs text-slate-500 mt-0.5">Contributing practical insights and opportunities to the Thinker HUB learning community.</p>
-                    </div>
-                </div>
-
-                {{-- Public Comments --}}
+                {{-- Conversation (most liked / replied first) --}}
                 <livewire:public.hub-comments :post="$post" :key="'hub-comments-' . $post->id" />
 
                 {{-- Related Posts Grid --}}
@@ -1070,7 +1072,7 @@
                                 <span class="h-3.5 w-px bg-slate-200" aria-hidden="true"></span>
                                 <a href="#sec-engage" data-hub-jump="sec-engage" class="inline-flex items-center gap-1 hover:text-teal-600 transition">
                                     <span>↗</span>
-                                    <span class="tabular-nums">{{ $sharesCount }}</span>
+                                    <span class="tabular-nums" data-share-count="tracker">{{ $sharesCount }}</span>
                                 </a>
                             </div>
                         </aside>
@@ -1102,6 +1104,14 @@
             font-weight: 700;
             border-left-color: #6d28d9;
         }
+        /* Conversation thread */
+        .hub-conversation-scroll { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+        .hub-conversation-scroll::-webkit-scrollbar { width: 6px; }
+        .hub-conversation-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        .hub-comment-flash { animation: hubCommentFlash 2.2s ease-out; }
+        @keyframes hubCommentFlash { 0%, 35% { background-color: #ede9fe; } 100% { background-color: transparent; } }
+        [x-cloak] { display: none !important; }
+
         /* Minimal in-article quotes */
         .hub-article-prose blockquote {
             border-left: 2px solid #7c3aed;
@@ -1562,39 +1572,92 @@
                 updateProgressAndActive();
             }
 
+            // Share counting: sendBeacon survives the page being left for WhatsApp / LinkedIn / X /
+            // Facebook / the native share sheet, unlike a Livewire round-trip.
+            function recordHubShare(group, channel) {
+                const endpoint = group?.dataset.shareEndpoint;
+                if (!endpoint) return;
+
+                const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+                const data = new FormData();
+                data.append('_token', token);
+                data.append('channel', channel);
+
+                let sent = false;
+                try {
+                    sent = typeof navigator.sendBeacon === 'function' && navigator.sendBeacon(endpoint, data);
+                } catch (_) { sent = false; }
+
+                if (!sent) {
+                    fetch(endpoint, {
+                        method: 'POST',
+                        body: data,
+                        keepalive: true,
+                        credentials: 'same-origin',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' },
+                    }).catch(() => {});
+                }
+
+                // Optimistically bump every visible share counter.
+                document.querySelectorAll('[data-share-count]').forEach((el) => {
+                    const current = parseInt(String(el.textContent).replace(/[^0-9]/g, ''), 10) || 0;
+                    el.textContent = (current + 1).toLocaleString();
+                });
+
+                document.querySelectorAll('[data-share-notice="1"]').forEach((el) => {
+                    el.textContent = channel === 'copy' ? '✓ Link copied to clipboard!' : '✓ Thanks for sharing this article!';
+                    el.className = 'font-semibold text-teal-600';
+                });
+            }
+
             function bindShareButtons() {
-                document.querySelectorAll('[data-hub-share-group="1"]').forEach((group) => {
+                document.querySelectorAll('[data-hub-share-group="1"] [data-share-action="native"]').forEach((btn) => {
+                    if (!navigator.share) btn.classList.add('hidden');
+                });
+
+                if (window.__hubShareDelegated) return;
+                window.__hubShareDelegated = true;
+
+                document.addEventListener('click', async (event) => {
+                    const target = event.target.closest('[data-share-channel], [data-share-action]');
+                    if (!target) return;
+                    const group = target.closest('[data-hub-share-group="1"]');
+                    if (!group) return;
+
                     const shareUrl = group.dataset.shareUrl || window.location.href;
                     const shareTitle = group.dataset.shareTitle || document.title;
-                    const copyBtn = group.querySelector('[data-share-action="copy"]');
-                    const nativeBtn = group.querySelector('[data-share-action="native"]');
 
-                    if (copyBtn && copyBtn.dataset.bound !== '1') {
-                        copyBtn.dataset.bound = '1';
-                        copyBtn.addEventListener('click', async () => {
-                            try {
-                                if (navigator.clipboard?.writeText) {
-                                    await navigator.clipboard.writeText(shareUrl);
-                                }
-                            } catch (_) {}
-                        });
+                    if (target.dataset.shareChannel) {
+                        // Social link: count it, then let the link open normally.
+                        recordHubShare(group, target.dataset.shareChannel);
+                        return;
                     }
 
-                    if (nativeBtn && nativeBtn.dataset.bound !== '1') {
-                        nativeBtn.dataset.bound = '1';
-                        if (!navigator.share) {
-                            nativeBtn.classList.add('hidden');
-                        } else {
-                            nativeBtn.addEventListener('click', async () => {
-                                try {
-                                    await navigator.share({ title: shareTitle, url: shareUrl });
-                                    const componentEl = group.closest('[wire\\:id]');
-                                    if (componentEl && window.Livewire?.find) {
-                                        window.Livewire.find(componentEl.getAttribute('wire:id'))?.call('recordShare', 'native');
-                                    }
-                                } catch (_) {}
-                            });
-                        }
+                    if (target.dataset.shareAction === 'copy') {
+                        try {
+                            if (navigator.clipboard?.writeText) {
+                                await navigator.clipboard.writeText(shareUrl);
+                            } else {
+                                const ta = document.createElement('textarea');
+                                ta.value = shareUrl;
+                                ta.setAttribute('readonly', '');
+                                ta.style.position = 'fixed';
+                                ta.style.opacity = '0';
+                                document.body.appendChild(ta);
+                                ta.select();
+                                document.execCommand('copy');
+                                ta.remove();
+                            }
+                        } catch (_) {}
+                        recordHubShare(group, 'copy');
+                        return;
+                    }
+
+                    if (target.dataset.shareAction === 'native' && navigator.share) {
+                        try {
+                            await navigator.share({ title: shareTitle, url: shareUrl });
+                            recordHubShare(group, 'native');
+                        } catch (_) { /* cancelled */ }
                     }
                 });
             }

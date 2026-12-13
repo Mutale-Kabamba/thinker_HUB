@@ -42,6 +42,11 @@ class ResourceComment extends Model
         return $this->hasMany(self::class, 'parent_id')->oldest();
     }
 
+    public function likes(): HasMany
+    {
+        return $this->hasMany(ResourceCommentLike::class);
+    }
+
     /**
      * Public display name: the member's name, or the name a guest entered.
      */
