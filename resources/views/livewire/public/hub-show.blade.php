@@ -1136,8 +1136,15 @@
         /* Clean, readable outline for body content */
         .hub-article-prose p { margin: 0 0 1.1em; }
         .hub-article-prose ul,
-        .hub-article-prose ol { padding-left: 1.35em; margin: 0 0 1.1em; }
-        .hub-article-prose li { margin: 0.3em 0; }
+        .hub-article-prose ol { padding-left: 1.5em; margin: 0 0 1.1em; list-style-position: outside; }
+        .hub-article-prose ul { list-style-type: disc; }
+        .hub-article-prose ol { list-style-type: decimal; }
+        .hub-article-prose ul ul { list-style-type: circle; margin: 0.3em 0; }
+        .hub-article-prose ul ul ul { list-style-type: square; }
+        .hub-article-prose ol ol { list-style-type: lower-alpha; margin: 0.3em 0; }
+        .hub-article-prose ol ol ol { list-style-type: lower-roman; }
+        .hub-article-prose li { display: list-item; margin: 0.3em 0; padding-left: 0.2em; }
+        .hub-article-prose li > p { margin: 0; }
         .hub-article-prose li::marker { color: #6d28d9; }
         .hub-article-prose img { border-radius: 0.75rem; max-width: 100%; height: auto; }
         .hub-article-prose hr { margin: 2em 0; border-color: #e2e8f0; }
@@ -1209,20 +1216,21 @@
             const EXT_MAP = {
                 python: 'py', javascript: 'js', typescript: 'ts', php: 'php', html: 'html',
                 xml: 'html', css: 'css', sql: 'sql', bash: 'sh', shell: 'sh', json: 'json',
-                java: 'java', cpp: 'cpp', csharp: 'cs', go: 'go', rust: 'rs', dart: 'dart', yaml: 'yml'
+                java: 'java', cpp: 'cpp', csharp: 'cs', go: 'go', rust: 'rs', dart: 'dart', yaml: 'yml', ini: 'env'
             };
             const LABEL_MAP = {
                 python: 'Python', javascript: 'JavaScript', typescript: 'TypeScript', php: 'PHP',
                 html: 'HTML', xml: 'HTML', css: 'CSS', sql: 'SQL', bash: 'Bash', shell: 'Shell',
                 json: 'JSON', java: 'Java', cpp: 'C++', csharp: 'C#', go: 'Go', rust: 'Rust',
-                dart: 'Dart', yaml: 'YAML'
+                dart: 'Dart', yaml: 'YAML', ini: 'ENV / Config'
             };
 
             // Restrict auto-detection to languages the hub supports (prevents shell being labelled as Lua, etc.)
-            const AUTO_SUBSET = ['bash', 'python', 'javascript', 'typescript', 'php', 'xml', 'css', 'sql', 'json', 'java', 'cpp', 'csharp', 'go', 'rust', 'dart', 'yaml'];
+            const AUTO_SUBSET = ['bash', 'python', 'javascript', 'typescript', 'php', 'xml', 'css', 'sql', 'json', 'java', 'cpp', 'csharp', 'go', 'rust', 'dart', 'yaml', 'ini'];
             const LANG_ALIASES = {
                 sh: 'bash', shell: 'bash', zsh: 'bash', console: 'bash', terminal: 'bash', shellsession: 'bash',
-                html: 'xml', js: 'javascript', ts: 'typescript', py: 'python', yml: 'yaml', 'c++': 'cpp', cs: 'csharp', 'c#': 'csharp'
+                html: 'xml', js: 'javascript', ts: 'typescript', py: 'python', yml: 'yaml', 'c++': 'cpp', cs: 'csharp', 'c#': 'csharp',
+                env: 'ini', dotenv: 'ini', properties: 'ini', toml: 'ini', conf: 'ini', config: 'ini'
             };
             const SHELL_CMD = /^\s*(?:\$\s+|#\s+)?(?:sudo\s+)?(?:apt(?:-get)?|brew|npm|npx|yarn|pnpm|pip3?|pipx|git|cd|ls|mkdir|rm|cp|mv|curl|wget|chmod|chown|export|echo|docker(?:-compose)?|composer|php\s+artisan|python3?\s+-m|node|cat|touch|source|systemctl|service|ssh|scp|tar|unzip|kubectl|make|cargo|go\s+(?:run|build|get|mod)|flutter|dart\s+pub|conda|virtualenv|grep|find|which|whoami|pwd|nano|vim|code|history|alias|set|unset|env|ln|ps|kill|top|df|du|head|tail|less|sed|awk|xargs|tee|ping|nslookup|ifconfig|ip|winget|choco|pm2|nginx|supervisorctl|crontab|mysql|psql|redis-cli|heroku|vercel|gh|ufw)(?=\s|$)/;
 
@@ -1239,6 +1247,19 @@
                 if (!code.length) return false;
                 const hits = code.filter((l) => SHELL_CMD.test(l) && !/[;{]\s*$/.test(l)).length;
                 return hits / code.length >= 0.5;
+            }
+
+            // KEY=value config lines (.env, ini, properties), with optional [section] headers
+            function looksLikeEnv(text) {
+                const lines = String(text || '').split(/\r?\n/).map((l) => l.trim())
+                    .filter((l) => l && !l.startsWith('#') && !l.startsWith(';'));
+                if (!lines.length) return false;
+                const hits = lines.filter((l) =>
+                    /^\[[^\]]+\]$/.test(l) ||
+                    /^(?:export\s+)?[A-Z_][A-Z0-9_]*\s*=/.test(l) ||
+                    /^[A-Za-z_][\w.-]*=(?!=)/.test(l)
+                ).length;
+                return hits / lines.length >= 0.7;
             }
 
             function bindCodeCardActions(card) {
@@ -1330,6 +1351,7 @@
                     const declared = normalizeLang(card.dataset.codeLang || '');
                     let lang = (declared && declared !== 'auto') ? declared : '';
                     if (!lang && looksLikeShell(text)) lang = 'bash';
+                    if (!lang && looksLikeEnv(text)) lang = 'ini';
 
                     let result = null;
                     try {
