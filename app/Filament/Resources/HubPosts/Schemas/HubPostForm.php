@@ -385,9 +385,12 @@ class HubPostForm
 
                         TextInput::make('slug')
                             ->required()
-                            ->maxLength(255)
+                            ->maxLength(180)
+                            ->live(onBlur: true)
+                            ->afterStateUpdated(fn ($state, callable $set) => $set('slug', Str::slug((string) $state)))
+                            ->dehydrateStateUsing(fn ($state): string => Str::slug((string) $state))
                             ->unique(HubPost::class, 'slug', ignoreRecord: true)
-                            ->helperText('Unique URL-friendly string.'),
+                            ->helperText('Short web address, e.g. "laravel-deployment-tips". Spaces and punctuation are converted automatically.'),
 
                         Select::make('type')
                             ->required()

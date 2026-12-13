@@ -92,8 +92,12 @@ class HubPost extends Model
         parent::boot();
 
         static::saving(function (HubPost $post): void {
+            // Always store a clean, URL-safe slug. Free text (spaces, commas, trailing dots)
+            // breaks shared links: chat apps cut URLs at spaces and drop trailing punctuation.
             if (empty($post->slug)) {
                 $post->slug = static::generateUniqueSlug($post->title, $post->id);
+            } elseif ($post->slug !== Str::slug($post->slug) || static::slugTaken($post->slug, $post->id)) {
+                $post->slug = static::generateUniqueSlug($post->slug, $post->id);
             }
 
             if (! empty($post->youtube_url)) {
@@ -281,15 +285,26 @@ class HubPost extends Model
             $baseSlug = 'post';
         }
 
+        $baseSlug = Str::limit($baseSlug, 180, '');
+        $baseSlug = rtrim($baseSlug, '-') ?: 'post';
+
         $slug = $baseSlug;
         $count = 1;
 
-        while (static::where('slug', $slug)->where('id', '!=', $ignoreId)->exists()) {
+        while (static::slugTaken($slug, $ignoreId)) {
             $slug = "{$baseSlug}-{$count}";
             $count++;
         }
 
         return $slug;
+    }
+
+    public static function slugTaken(string $slug, ?int $ignoreId = null): bool
+    {
+        return static::query()
+            ->where('slug', $slug)
+            ->when($ignoreId, fn (Builder $q) => $q->whereKeyNot($ignoreId))
+            ->exists();
     }
 
     public function getReadingTimeAttribute(): int

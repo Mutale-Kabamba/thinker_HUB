@@ -535,7 +535,24 @@ Route::get('/courses', function (Request $request) use ($loadPublicCourses, $loa
 })->name('landing.courses');
 
 Route::get('/hub', App\Livewire\Public\HubIndex::class)->name('hub.index');
-Route::get('/hub/{post:slug}', App\Livewire\Public\HubShow::class)->name('hub.show');
+Route::get('/hub/{post:slug}', App\Livewire\Public\HubShow::class)
+    ->name('hub.show')
+    // Old free-text slugs (e.g. "My Post, Part 1.") were normalized; send those links to the clean URL.
+    ->missing(function (Illuminate\Http\Request $request) {
+        $requested = (string) $request->route()?->originalParameter('post');
+        $clean = Illuminate\Support\Str::slug(rawurldecode($requested));
+
+        if ($clean !== '' && $clean !== $requested) {
+            $post = App\Models\HubPost::query()->where('slug', $clean)->first()
+                ?? App\Models\HubPost::query()->where('slug', Illuminate\Support\Str::limit($clean, 180, ''))->first();
+
+            if ($post) {
+                return redirect()->route('hub.show', $post, 301);
+            }
+        }
+
+        abort(404);
+    });
 Route::post('/hub/{post:slug}/share', App\Http\Controllers\HubShareController::class)
     ->middleware('throttle:30,1')
     ->name('hub.share');
