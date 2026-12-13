@@ -16,10 +16,16 @@ class ResourceCommentsTable
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with(['user', 'commentable', 'parent']))
             ->columns([
-                TextColumn::make('user.name')
+                TextColumn::make('author_name')
                     ->label('Author')
-                    ->searchable()
-                    ->sortable(),
+                    ->getStateUsing(fn ($record): string => $record->author_name)
+                    ->description(fn ($record): ?string => $record->isGuest()
+                        ? trim('Guest ' . ($record->guest_email ? '· ' . $record->guest_email : ''))
+                        : null)
+                    ->searchable(query: fn ($query, string $search) => $query->where(fn ($q) => $q
+                        ->where('guest_name', 'like', "%{$search}%")
+                        ->orWhere('guest_email', 'like', "%{$search}%")
+                        ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")))),
                 TextColumn::make('body')
                     ->label('Comment')
                     ->wrap()
@@ -31,6 +37,7 @@ class ResourceCommentsTable
                         'ResourceVideo' => 'Video',
                         'LearningMaterial' => 'Lesson',
                         'Opportunity' => 'Opportunity',
+                        'HubPost' => 'Hub Post',
                         default => class_basename((string) $state),
                     })
                     ->badge(),
@@ -51,6 +58,7 @@ class ResourceCommentsTable
                         \App\Models\ResourceVideo::class => 'Video',
                         \App\Models\LearningMaterial::class => 'Lesson',
                         \App\Models\Opportunity::class => 'Opportunity',
+                        \App\Models\HubPost::class => 'Hub Post',
                     ]),
             ])
             ->recordActions([

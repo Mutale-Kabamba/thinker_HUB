@@ -539,6 +539,12 @@ class HubShow extends Component
             'level' => 2,
         ];
 
+        $sections[] = [
+            'id' => 'sec-comments',
+            'label' => 'Comments',
+            'level' => 2,
+        ];
+
         return [$html, $sections];
     }
 

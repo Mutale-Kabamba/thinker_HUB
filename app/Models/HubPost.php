@@ -109,6 +109,11 @@ class HubPost extends Model
         return $this->belongsTo(User::class, 'author_id');
     }
 
+    public function comments(): \Illuminate\Database\Eloquent\Relations\MorphMany
+    {
+        return $this->morphMany(ResourceComment::class, 'commentable');
+    }
+
     public function media(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
         return $this->morphMany(Media::class, 'mediable');

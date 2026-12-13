@@ -33,7 +33,7 @@
             <div style="border:1px solid var(--hub-border);border-radius:0.6rem;padding:0.55rem 0.7rem;">
                 <div style="display:flex;justify-content:space-between;gap:0.5rem;align-items:baseline;">
                     <p style="margin:0;font-weight:600;font-size:0.82rem;color:var(--hub-ink);">
-                        {{ $comment->user?->name ?? 'Unknown' }}
+                        {{ $comment->author_name }}
                         <span style="font-weight:400;color:var(--hub-muted);font-size:0.72rem;">· {{ $comment->created_at?->diffForHumans() }}</span>
                     </p>
                     @if ($comment->canBeDeletedBy($currentUser))
@@ -80,7 +80,7 @@
                             <div>
                                 <div style="display:flex;justify-content:space-between;gap:0.5rem;align-items:baseline;">
                                     <p style="margin:0;font-weight:600;font-size:0.79rem;color:var(--hub-ink);">
-                                        {{ $reply->user?->name ?? 'Unknown' }}
+                                        {{ $reply->author_name }}
                                         <span style="font-weight:400;color:var(--hub-muted);font-size:0.7rem;">· {{ $reply->created_at?->diffForHumans() }}</span>
                                     </p>
                                     @if ($reply->canBeDeletedBy($currentUser))

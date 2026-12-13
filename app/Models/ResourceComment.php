@@ -16,6 +16,8 @@ class ResourceComment extends Model
         'commentable_type',
         'commentable_id',
         'user_id',
+        'guest_name',
+        'guest_email',
         'parent_id',
         'body',
     ];
@@ -41,6 +43,19 @@ class ResourceComment extends Model
     }
 
     /**
+     * Public display name: the member's name, or the name a guest entered.
+     */
+    public function getAuthorNameAttribute(): string
+    {
+        return $this->user?->name ?? ($this->guest_name ?: 'Guest');
+    }
+
+    public function isGuest(): bool
+    {
+        return $this->user_id === null;
+    }
+
+    /**
      * Whether the given user may delete this comment.
      */
     public function canBeDeletedBy(?User $user): bool
@@ -49,6 +64,13 @@ class ResourceComment extends Model
             return false;
         }
 
-        return $user->isAdmin() || $this->user_id === $user->id;
+        if ($user->isAdmin() || ($this->user_id !== null && $this->user_id === $user->id)) {
+            return true;
+        }
+
+        // Hub post authors may moderate comments on their own posts.
+        $commentable = $this->commentable;
+
+        return $commentable instanceof HubPost && (int) $commentable->author_id === (int) $user->id;
     }
 }

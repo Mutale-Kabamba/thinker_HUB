@@ -977,6 +977,9 @@
                     </div>
                 </div>
 
+                {{-- Public Comments --}}
+                <livewire:public.hub-comments :post="$post" :key="'hub-comments-' . $post->id" />
+
                 {{-- Related Posts Grid --}}
                 @if ($relatedPosts->count() > 0)
                     <div class="mt-16 pt-12 border-t border-slate-200">
