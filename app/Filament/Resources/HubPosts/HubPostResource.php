@@ -28,6 +28,38 @@ class HubPostResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
+    /**
+     * Contributor posts waiting for admin approval (they stay hidden until approved).
+     */
+    public static function pendingApprovalCount(): int
+    {
+        return HubPost::query()
+            ->where('is_published', false)
+            ->whereHas('author', fn ($q) => $q->where('role', '!=', 'admin'))
+            ->count();
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        if (! (auth()->user()?->isAdmin() ?? false)) {
+            return null;
+        }
+
+        $count = static::pendingApprovalCount();
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Awaiting approval';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return HubPostForm::configure($schema);

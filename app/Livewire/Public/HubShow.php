@@ -279,47 +279,7 @@ class HubShow extends Component
 
     protected function sendApplicationMail(string $toEmail, \Illuminate\Mail\Mailable $mailable, string $context, string $referenceCode): bool
     {
-        $toEmail = trim($toEmail);
-        if ($toEmail === '') {
-            return false;
-        }
-
-        try {
-            Mail::to($toEmail)->send($mailable);
-            \Illuminate\Support\Facades\Log::info("Hub application email sent [{$context}]", [
-                'to' => $toEmail,
-                'reference' => $referenceCode,
-                'mailer' => config('mail.default'),
-            ]);
-
-            return true;
-        } catch (\Throwable $primaryException) {
-            \Illuminate\Support\Facades\Log::warning("Primary mailer failed for [{$context}] ({$referenceCode}): {$primaryException->getMessage()}", [
-                'to' => $toEmail,
-                'mailer' => config('mail.default'),
-            ]);
-
-            $isFake = Mail::getFacadeRoot() instanceof \Illuminate\Support\Testing\Fakes\MailFake;
-            $smtpHost = trim((string) config('mail.mailers.smtp.host', ''));
-
-            if (! $isFake && config('mail.default') !== 'smtp' && $smtpHost !== '') {
-                try {
-                    Mail::mailer('smtp')->to($toEmail)->send($mailable);
-                    \Illuminate\Support\Facades\Log::info("Hub application email sent via SMTP failover [{$context}]", [
-                        'to' => $toEmail,
-                        'reference' => $referenceCode,
-                    ]);
-
-                    return true;
-                } catch (\Throwable $fallbackException) {
-                    \Illuminate\Support\Facades\Log::error("SMTP failover also failed for [{$context}] ({$referenceCode}): {$fallbackException->getMessage()}", [
-                        'to' => $toEmail,
-                    ]);
-                }
-            }
-
-            return false;
-        }
+        return \App\Services\HubApplicationMailer::send($toEmail, $mailable, $context, $referenceCode);
     }
 
     public function toggleReaction(string $reaction): void

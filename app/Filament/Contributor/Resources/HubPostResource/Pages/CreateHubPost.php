@@ -31,4 +31,11 @@ class CreateHubPost extends BaseCreateRecord
 
         return $data;
     }
+
+    protected function getCreatedNotificationTitle(): ?string
+    {
+        return (auth()->user()?->isAdmin() ?? false)
+            ? parent::getCreatedNotificationTitle()
+            : "Submitted for review. You'll be notified when an admin approves it.";
+    }
 }

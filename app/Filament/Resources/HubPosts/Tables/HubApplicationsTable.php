@@ -5,6 +5,7 @@ namespace App\Filament\Resources\HubPosts\Tables;
 use App\Models\HubOpportunityApplication;
 use App\Models\HubPost;
 use App\Services\HubApplicationDocumentService;
+use App\Services\HubApplicationStatusNotifier;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkAction;
@@ -16,6 +17,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
@@ -162,6 +164,7 @@ class HubApplicationsTable
 
                             return [
                                 'status' => $record->status,
+                                'notify_applicant' => true,
                                 'interview_rounds_count' => $schedule['rounds_count'] ?? max(1, count($rounds)),
                                 'interview_rounds' => $rounds,
                                 'reviewer_notes' => $record->reviewer_notes,
@@ -172,6 +175,11 @@ class HubApplicationsTable
                                 ->options(HubOpportunityApplication::STATUSES)
                                 ->live()
                                 ->required(),
+                            Toggle::make('notify_applicant')
+                                ->label('Email the applicant about this update')
+                                ->helperText('Sent when the status changes, or when interview details change. Your private notes are never included.')
+                                ->default(true)
+                                ->dehydrated(),
                             Section::make('Interview Details')
                                 ->description('Specify how many interview rounds apply and configure each round. Shown on the public Application Tracker while at the Interview stage.')
                                 ->visible(fn (Get $get): bool => $get('status') === 'interview')
@@ -308,6 +316,8 @@ class HubApplicationsTable
                                 ->rows(3),
                         ])
                         ->action(function (HubOpportunityApplication $record, array $data): void {
+                            $previousStatus = (string) $record->status;
+                            $previousInterview = is_array($record->interview_details) ? $record->interview_details : null;
                             $interviewDetails = $record->interview_details;
 
                             if (($data['status'] ?? null) === 'interview') {
@@ -364,8 +374,17 @@ class HubApplicationsTable
                                 'reviewed_at' => now(),
                             ]);
 
+                            $wouldNotify = HubApplicationStatusNotifier::shouldNotify($record, $previousStatus, $previousInterview);
+                            $emailed = (bool) ($data['notify_applicant'] ?? true)
+                                && HubApplicationStatusNotifier::notify($record, $previousStatus, $previousInterview);
+
                             Notification::make()
-                                ->title('Application status updated.')
+                                ->title(match (true) {
+                                    $emailed => 'Status updated · applicant emailed',
+                                    $wouldNotify && (bool) ($data['notify_applicant'] ?? true) => 'Status updated · email could not be sent',
+                                    $wouldNotify => 'Status updated · email not sent',
+                                    default => 'Application status updated.',
+                                })
                                 ->success()
                                 ->send();
                         }),

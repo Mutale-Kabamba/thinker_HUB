@@ -185,6 +185,7 @@ class AppServiceProvider extends ServiceProvider
         CourseRating::observe(CourseRatingObserver::class);
         CourseSession::observe(CourseSessionObserver::class);
         Friendship::observe(FriendshipObserver::class);
+        \App\Models\HubPost::observe(\App\Observers\HubPostObserver::class);
         LearningMaterial::observe(LearningMaterialObserver::class);
         Quiz::observe(\App\Observers\QuizObserver::class);
         QuizAttempt::observe(QuizAttemptObserver::class);
