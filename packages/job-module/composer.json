@@ -14,6 +14,7 @@
         "ext-zip": "*"
     },
     "require-dev": {
+        "livewire/livewire": "^3.6|^4.0",
         "orchestra/testbench": "^9.0|^10.0",
         "phpunit/phpunit": "^10.5|^11.0"
     },
